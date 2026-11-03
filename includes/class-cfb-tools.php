@@ -363,7 +363,7 @@ class CFB_Tools {
 			wp_safe_redirect( add_query_arg( 'cfb_error', rawurlencode( __( 'No file was uploaded.', 'visual-custom-fields' ) ), $back ) );
 			exit;
 		}
-		if ( (int) $_FILES['cfb_import']['size'] > self::MAX_IMPORT_SIZE ) {
+		if ( isset( $_FILES['cfb_import']['size'] ) && (int) $_FILES['cfb_import']['size'] > self::MAX_IMPORT_SIZE ) {
 			wp_safe_redirect( add_query_arg( 'cfb_error', rawurlencode( __( 'The file is too large.', 'visual-custom-fields' ) ), $back ) );
 			exit;
 		}

@@ -212,21 +212,33 @@ class CFB_Content_Types {
 			'name'          => $many,
 			'singular_name' => $one,
 			'menu_name'     => $many,
+			/* translators: %s: singular or plural name */
 			'all_items'     => $l( __( 'All %s', 'visual-custom-fields' ), $many ),
+			/* translators: %s: singular or plural name */
 			'edit_item'     => $l( __( 'Edit %s', 'visual-custom-fields' ), $one ),
+			/* translators: %s: singular or plural name */
 			'view_item'     => $l( __( 'View %s', 'visual-custom-fields' ), $one ),
+			/* translators: %s: singular or plural name */
 			'add_new_item'  => $l( __( 'Add New %s', 'visual-custom-fields' ), $one ),
+			/* translators: %s: singular or plural name */
 			'new_item'      => $l( __( 'New %s', 'visual-custom-fields' ), $one ),
+			/* translators: %s: singular or plural name */
 			'search_items'  => $l( __( 'Search %s', 'visual-custom-fields' ), $many ),
+			/* translators: %s: singular or plural name */
 			'not_found'     => $l( __( 'No %s found', 'visual-custom-fields' ), strtolower( $many ) ),
 		);
 		if ( 'taxonomy' === $kind ) {
+			/* translators: %s: singular or plural name */
 			$labels['update_item']   = $l( __( 'Update %s', 'visual-custom-fields' ), $one );
+			/* translators: %s: singular or plural name */
 			$labels['new_item_name'] = $l( __( 'New %s Name', 'visual-custom-fields' ), $one );
+			/* translators: %s: singular or plural name */
 			$labels['parent_item']   = $l( __( 'Parent %s', 'visual-custom-fields' ), $one );
 		} else {
 			$labels['add_new']            = __( 'Add New', 'visual-custom-fields' );
+			/* translators: %s: singular or plural name */
 			$labels['not_found_in_trash'] = $l( __( 'No %s found in Trash', 'visual-custom-fields' ), strtolower( $many ) );
+			/* translators: %s: singular or plural name */
 			$labels['archives']           = $l( __( '%s Archives', 'visual-custom-fields' ), $one );
 		}
 		return $labels;

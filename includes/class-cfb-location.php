@@ -2,7 +2,7 @@
 /**
  * Where a field group is shown: container types and their location rules.
  *
- * Rules are stored as an OR-list of AND-lists (the same model ACF uses):
+ * Rules are stored as an OR-list of AND-lists :
  *   [ [ rule, rule ],  [ rule ] ]  =>  (rule AND rule) OR (rule)
  * Each rule is { param, operator, value } and maps 1:1 to a Carbon Fields `where()` condition.
  */
@@ -101,7 +101,7 @@ class CFB_Location {
 		}
 		$statuses['auto-draft'] = __( 'New (not saved yet)', 'visual-custom-fields' );
 
-		// Blocks already registered on this site (theme, ACF, other plugins), so a group can take over one by name.
+		// Blocks already registered on this site (theme, other plugins), so a group can take over one by name.
 		$blocks = array( '' => __( 'All', 'visual-custom-fields' ) );
 		if ( class_exists( 'WP_Block_Type_Registry' ) ) {
 			foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type ) {

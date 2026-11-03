@@ -86,7 +86,6 @@ class CFB_Registry {
 					'menu_order' => 'ASC',
 					'ID'         => 'ASC',
 				),
-				'suppress_filters' => true,
 				'no_found_rows'    => true,
 			)
 		);

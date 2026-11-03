@@ -126,7 +126,7 @@ class CFB_Options_Pages {
 
 		$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$slug  = isset( $_POST['slug'] ) ? sanitize_title( wp_unslash( $_POST['slug'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		$cap   = isset( $_POST['capability'] ) ? preg_replace( '/[^A-Za-z0-9_]/', '', wp_unslash( $_POST['capability'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$cap   = isset( $_POST['capability'] ) ? preg_replace( '/[^A-Za-z0-9_]/', '', sanitize_text_field( wp_unslash( $_POST['capability'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$orig  = isset( $_POST['original'] ) ? sanitize_title( wp_unslash( $_POST['original'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$slug  = '' !== $orig ? $orig : ( '' !== $slug ? $slug : sanitize_title( $title ) );
 

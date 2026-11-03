@@ -1,6 +1,6 @@
 {
   "name": "suposa/visual-custom-fields",
-  "description": "ACF-style visual builder for Carbon Fields.",
+  "description": "Visual builder for Carbon Fields.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
   "require": {

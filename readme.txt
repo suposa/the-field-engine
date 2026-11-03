@@ -42,6 +42,15 @@ or endorsed by htmlburger or the Carbon Fields project.
 <?php the_sfield( 'footer_text', 'option' ); ?>
 `
 
+== External services ==
+
+This plugin does not contact any external service by itself. The one exception is the optional **Google Map** field, provided by the bundled Carbon Fields library.
+
+* **What it is:** the Google Maps JavaScript API (https://maps.googleapis.com), used to show the map and search for places.
+* **When it loads:** only on an admin screen that displays a Google Map field, and only if you add that field to a group and enter your own Google Maps API key. If you never use a Google Map field, nothing is loaded from Google.
+* **What is sent:** the browser of the person editing connects directly to Google's servers, so Google receives the usual request data (such as IP address and browser details), your API key, and any place searches made in the field. Nothing is sent from your server.
+* **Terms and privacy:** [Google Maps Platform Terms of Service](https://cloud.google.com/maps-platform/terms) and [Google Privacy Policy](https://policies.google.com/privacy).
+
 == Installation ==
 
 1. Upload the `visual-custom-fields` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
@@ -81,3 +90,11 @@ It bundles the following third-party libraries. Their licence notices are kept i
   Licence: MIT (`assets/js/vendor/Sortable.LICENSE.txt`).
 
 The MIT licence is compatible with the GPL.
+
+= Upstream source repositories =
+
+The bundled JavaScript in `assets/js/vendor/` and the Carbon Fields assets are built files. Their human-readable source is available here:
+
+* Vue: https://github.com/vuejs/core
+* SortableJS: https://github.com/SortableJS/Sortable
+* Carbon Fields: https://github.com/htmlburger/carbon-fields

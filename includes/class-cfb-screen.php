@@ -20,7 +20,33 @@ class CFB_Screen {
 		wp_register_style( 'cfb-icons', CFB_URL . 'assets/css/icons.css', array(), CFB_VERSION . '.' . filemtime( CFB_DIR . 'assets/css/icons.css' ) );
 	}
 
+	/**
+	 * Whether the current admin screen can show a Carbon Fields container: post editors, term, user,
+	 * comment and menu screens, widgets, and options pages (top-level or submenu).
+	 */
+	private static function is_field_screen() {
+		$screen = get_current_screen();
+		if ( ! $screen ) {
+			return false;
+		}
+		$bases = array( 'post', 'term', 'edit-tags', 'user', 'user-edit', 'profile', 'comment', 'nav-menus', 'widgets' );
+		$match = in_array( $screen->base, $bases, true )
+			|| 0 === strpos( $screen->base, 'toplevel_page_' )
+			|| false !== strpos( $screen->base, '_page_' );
+
+		/**
+		 * Filters whether the field styles and script load on the current admin screen.
+		 *
+		 * @param bool       $match  Whether the screen is one that can show fields.
+		 * @param WP_Screen  $screen The current screen.
+		 */
+		return (bool) apply_filters( 'cfb_enqueue_field_assets', $match, $screen );
+	}
+
 	public static function enqueue() {
+		if ( ! self::is_field_screen() ) {
+			return;
+		}
 		// Versioned by file time so a style tweak never hides behind a cached copy.
 		wp_enqueue_style( 'cfb-fields', CFB_URL . 'assets/css/fields.css', array(), CFB_VERSION . '.' . filemtime( CFB_DIR . 'assets/css/fields.css' ) );
 		wp_enqueue_script( 'cfb-fields', CFB_URL . 'assets/js/fields.js', array(), CFB_VERSION . '.' . filemtime( CFB_DIR . 'assets/js/fields.js' ), true );

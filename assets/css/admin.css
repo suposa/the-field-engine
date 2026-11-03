@@ -345,7 +345,7 @@
 	.cfb-field, .cfb-typecard, .cfb-tile { transition: none; }
 }
 
-/* ------------------------------------------------------------------ ACF-style screen chrome */
+/* ------------------------------------------------------------------ screen chrome */
 
 .cfb-screen #wpcontent { padding-left: 0; }
 .cfb-screen .wrap { margin: 0; }
@@ -508,7 +508,7 @@
 	.cfb-screen.edit-php #wpbody-content > .wrap > .subsubsub { height: auto; }
 }
 
-/* ------------------------------------------------------------------ edit screen: ACF-style bar, table, tabbed settings */
+/* ------------------------------------------------------------------ edit screen: bar, table, tabbed settings */
 
 .cfb-screen.post-php .wrap > h1.wp-heading-inline,
 .cfb-screen.post-new-php .wrap > h1.wp-heading-inline,
@@ -639,7 +639,7 @@
 .cfb-seg button.active { background: #f0f7fc; color: var(--cfb-accent); font-weight: 600; }
 .cfb-optionspage { margin-top: 8px; padding-top: 4px; border-top: 1px solid #eaecf0; }
 
-/* location rules, laid out like ACF: labels above flat rows, no boxes */
+/* location rules, laid out: labels above flat rows, no boxes */
 .cfb-sub--rules { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; font-size: 13px; font-weight: 600; }
 .cfb-sub--rules .dashicons { color: #8c8f94; cursor: help; }
 .cfb-ruleset { display: block; margin: 0 0 4px; }
@@ -649,7 +649,7 @@
 .cfb-card__body > .cfb-ruleset__label:last-of-type { margin-top: 8px; }
 @media (max-width: 782px) { .cfb-rule { grid-template-columns: 1fr; } }
 
-/* ------------------------------------------------------------------ field row + panel, ACF-style */
+/* ------------------------------------------------------------------ field row + panel */
 
 .cfb-field__main { align-items: flex-start; }
 .cfb-field__main .cfb-caret { margin-top: 2px; }
@@ -737,7 +737,7 @@
 .cfb-pane--stack .cfb-logic__rule .cfb-icon-btn { width: 28px; min-width: 28px; height: 28px; padding: 0; margin: 0; }
 .cfb-pane--stack .cfb-logic__rule .cfb-icon-btn .dashicons { margin: 0; }
 
-/* Conditional Logic: match ACF's measured rule row (and = 56x40, remove = 22px circle) */
+/* Conditional Logic: match measured rule row (and = 56x40, remove = 22px circle) */
 .cfb-pane--stack .cfb-logic__rule { grid-template-columns: minmax(0, 341fr) minmax(0, 195fr) minmax(0, 338fr) 56px 22px; column-gap: 8px; max-width: none; }
 .cfb-pane--stack .cfb-logic__rule .button { width: 56px; height: 40px; min-height: 40px; line-height: 38px; padding: 0; font-size: 13px; border: 1px solid #0783be; border-radius: 6px; color: #0783be; background: transparent; box-shadow: none; }
 .cfb-pane--stack .cfb-logic__rule .button:hover { background: #f0f7fb; color: #066a99; border-color: #066a99; }

@@ -1172,7 +1172,7 @@
 	};
 
 	// Every rule group ("set") belongs to one location type, so a single field group can be shown on e.g. posts AND an options page.
-	// One flat, grouped dropdown like ACF: every rule type is listed, and picking one that belongs to another
+	// One flat, grouped dropdown : every rule type is listed, and picking one that belongs to another
 	// location type switches that rule group over. "Forms" entries switch the location type itself.
 	var PARAM_GROUPS = [
 		['Post', ['post_type', 'post_template', 'post_status', 'post_format', 'post_category', 'post_term', 'post_id']],
