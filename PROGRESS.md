@@ -2,7 +2,7 @@
 
 Author: Suposa Technology · Version 1.0.0 · Last updated: 2026-10-26
 
-An ACF-style visual field builder for WordPress, powered by Carbon Fields 3.6 (bundled via Composer).
+A visual field builder for WordPress, powered by Carbon Fields 3.6 (bundled via Composer).
 Field groups are stored as JSON and registered at runtime as real Carbon Fields containers.
 
 ## Status summary
@@ -14,7 +14,7 @@ Field groups are stored as JSON and registered at runtime as real Carbon Fields 
 | Location rules & container types | Done, tested (post/page, options page); others registered OK |
 | Front-end helper functions | Done, renamed to `*_sfield` (renamed code not re-run in browser) |
 | Import / Export / Duplicate | Done, tested |
-| ACF-style admin chrome (top bar, logo, white title strip) | Done, list + edit screens checked |
+| Admin chrome (top bar, logo, white title strip) | Done, list + edit screens checked |
 | Empty-state card, Tools & Settings restyle | Built, not visually re-checked |
 
 ## Features
@@ -77,7 +77,7 @@ Duplicate-name warning across groups · PHP-code export · field-group ordering 
 `visual-custom-fields.php`, `includes/` (field types, location, sanitizer, registry, registrar, admin, tools, functions),
 `assets/js/app.js` (Vue 3 + SortableJS), `assets/css/admin.css`, `assets/img/logo.png`, `uninstall.php`, `README.md`, this file.
 
-## 2026-10-27: ACF-inspired additions (built, lint-checked, builder UI checked; not saved end-to-end)
+## 2026-10-27: Additions (built, lint-checked, builder UI checked; not saved end-to-end)
 - **Field types:** Range, True / False (toggle), Button Group, Link, Group (one set of sub fields), Post Object, Page Link, User,
   Taxonomy (new "Relational" category), Clone (reuses another group's fields, optional name prefix). Built on Carbon types
   (`carbon` key in the type schema); `get_sfield()` normalises them (bool, link array/URL, group row, IDs/objects/URLs).
