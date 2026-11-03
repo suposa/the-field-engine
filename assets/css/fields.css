@@ -1,0 +1,124 @@
+/*
+ * Visual Custom Fields: looks for fields built on top of Carbon's own inputs.
+ * Loaded on every admin screen that can show fields; everything is scoped to classes the builder adds.
+ */
+
+/* True / False shown as a toggle switch */
+.cf-field.cfb-ui-toggle .cf-field__body { display: flex; align-items: center; }
+.cf-field.cfb-ui-toggle .cf-checkbox__input {
+	-webkit-appearance: none;
+	appearance: none;
+	position: relative;
+	width: 40px;
+	height: 22px;
+	margin: 0 10px 0 0;
+	border: 0;
+	border-radius: 11px;
+	background: #c3c4c7;
+	box-shadow: none;
+	cursor: pointer;
+	transition: background .15s;
+}
+.cf-field.cfb-ui-toggle .cf-checkbox__input::before {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+	transition: transform .15s;
+}
+.cf-field.cfb-ui-toggle .cf-checkbox__input:checked { background: #2271b1; }
+.cf-field.cfb-ui-toggle .cf-checkbox__input:checked::before { content: ""; transform: translateX(18px); }
+.cf-field.cfb-ui-toggle .cf-checkbox__input:focus-visible { outline: 2px solid #2271b1; outline-offset: 2px; }
+
+/* Button Group: radio options shown as joined buttons */
+.cf-field.cfb-ui-buttons .cf-radio__list { display: inline-flex; flex-wrap: wrap; margin: 0; }
+.cf-field.cfb-ui-buttons .cf-radio__list-item { position: relative; margin: 0; }
+.cf-field.cfb-ui-buttons .cf-radio__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.cf-field.cfb-ui-buttons .cf-radio__label {
+	display: block;
+	margin: 0 0 0 -1px;
+	padding: 6px 14px;
+	border: 1px solid #8c8f94;
+	background: #f6f7f7;
+	color: #2c3338;
+	line-height: 1.5;
+	cursor: pointer;
+}
+.cf-field.cfb-ui-buttons .cf-radio__list-item:first-child .cf-radio__label { margin-left: 0; border-radius: 4px 0 0 4px; }
+.cf-field.cfb-ui-buttons .cf-radio__list-item:last-child .cf-radio__label { border-radius: 0 4px 4px 0; }
+.cf-field.cfb-ui-buttons .cf-radio__label:hover { background: #f0f0f1; }
+.cf-field.cfb-ui-buttons .cf-radio__input:checked + .cf-radio__label { position: relative; z-index: 1; border-color: #2271b1; background: #2271b1; color: #fff; }
+.cf-field.cfb-ui-buttons .cf-radio__input:focus-visible + .cf-radio__label { outline: 2px solid #2271b1; outline-offset: 1px; z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+	.cf-field.cfb-ui-toggle .cf-checkbox__input,
+	.cf-field.cfb-ui-toggle .cf-checkbox__input::before { transition: none; }
+}
+
+/* Range: a comfortable width plus a value readout (added by fields.js) */
+.cf-field.cfb-ui-range .cf-field__body { display: flex; align-items: center; gap: 12px; max-width: 520px; }
+.cf-field.cfb-ui-range input[type="range"] { flex: 1 1 auto; min-width: 0; margin: 0; accent-color: #2271b1; }
+.cfb-range-value {
+	flex: 0 0 auto;
+	min-width: 44px;
+	padding: 3px 8px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+
+/* Link and Group hold one entry: drop the repeater chrome (row number, title bar, collapse) */
+.cf-field.cfb-ui-single .cf-complex__group-head,
+.cf-field.cfb-ui-single .cf-complex__actions,
+.cf-field.cfb-ui-single .cf-complex__group-action[title="Collapse"] { display: none; }
+.cf-field.cfb-ui-single .cf-complex__group { margin: 0; }
+.cf-field.cfb-ui-single .cf-complex__group-body {
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #f9f9f9;
+}
+.cf-field.cfb-ui-single .cf-complex__group-body .cf-field { padding-top: 10px; padding-bottom: 10px; }
+.cf-field.cfb-ui-single .cf-complex__group-actions--grid { position: static; justify-content: flex-end; margin-top: 6px; }
+.cf-field.cfb-ui-single .cf-complex__group-action { margin-left: 0; font-size: 12px; }
+.cf-field.cfb-ui-single .cf-complex__group-action-text {
+	position: static;
+	width: auto;
+	height: auto;
+	margin: 0 0 0 4px;
+	clip: auto;
+	overflow: visible;
+}
+.cf-field.cfb-ui-single .cf-complex__group-action:hover { color: #b32d2e; }
+
+/* A Group's sub fields only exist together, so it has no Remove: clear the values instead */
+.cf-field.cfb-ui-group .cf-complex__group-actions { display: none; }
+
+/* Link: the "open in a new tab" box sits level with the inputs */
+.cf-field.cfb-ui-link .cf-checkbox .cf-field__body { display: flex; align-items: center; min-height: 30px; margin-top: 22px; }
+
+/* Empty Link: one tidy dashed box with the add button, instead of "There are no entries yet." */
+.cf-field.cfb-ui-single .cf-complex__placeholder {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 4px;
+	background: #fcfcfc;
+}
+.cf-field.cfb-ui-single .cf-complex__placeholder-label { display: none; }
+.cf-field.cfb-ui-single .cf-complex__inserter { margin: 0; }
+.cf-field.cfb-ui-link .cf-complex__inserter-button::before {
+	content: "\f103";
+	margin-right: 4px;
+	font: normal 16px/1 dashicons;
+	vertical-align: -3px;
+}

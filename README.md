@@ -1,0 +1,125 @@
+# Visual Custom Fields
+
+A **visual field builder** for WordPress, powered by [Carbon Fields](https://github.com/htmlburger/carbon-fields).
+Create field groups from the admin with a drag-and-drop interface — no PHP required. Behind the scenes every
+group is registered as a real Carbon Fields container, so you get Carbon Fields' editing UI, storage and
+`carbon_get_*()` functions.
+
+## Requirements
+
+* WordPress 5.8+
+* PHP 7.4+ (tested on PHP 8.3 / WordPress 7.1)
+
+## Install
+
+1. Copy the `visual-custom-fields` folder into `wp-content/plugins/` (it already contains `vendor/` with Carbon Fields 3.6).
+2. Activate **Visual Custom Fields**.
+3. A new **Visual Fields** menu appears in the admin.
+
+If you cloned without `vendor/`, run `composer install --no-dev` inside the plugin folder.
+
+## Building a field group
+
+**Visual Fields → Add New Field Group**
+
+1. Give the group a title.
+2. **Fields** — click **+ Add field**, pick a type (searchable; press Enter to take the highlighted one). Each field has:
+   * *General*: label, name (auto-generated from the label), type, default value, instructions, required
+   * *Options*: everything type-specific (choices, formats, min/max, allowed file types…)
+   * *Appearance*: width %, CSS classes, REST API visibility
+   * *Conditional logic*: show the field only when sibling fields match
+3. Drag fields by the handle to reorder — also **into and out of** repeaters. Duplicate / delete / move up-down buttons are on each row.
+4. **Location** — choose what the group attaches to, then add rules (`rule AND rule` inside a group, `— or —` between groups).
+5. **Settings** — active toggle, box position/priority (posts), tab layout.
+6. **Publish**. The fields are live immediately.
+
+### Field types
+
+| Basic | Choice | Content | Date & Time | Advanced | Layout |
+|---|---|---|---|---|---|
+| Text (email, URL, number…) | Checkbox | Image | Date | Color | Repeater / Layouts |
+| Text Area | Radio | File | Time | Google Map | Tab |
+| Rich Text | Select | Media Gallery | Date & Time | Relationship | |
+| Hidden | Multi Select | oEmbed | | Sidebar | |
+| HTML Block | Checkbox Set | | | | |
+| Separator | Radio Image | | | | |
+
+*Repeater / Layouts* maps to Carbon Fields' `complex` field: one layout behaves like a repeater, several layouts
+give you flexible content. They nest as deep as you like. *Tab* fields split the box (or options page) into tabs.
+
+### Where groups can appear
+
+Posts / pages / custom post types (rules: post type, page template, post format, taxonomy term, post ID, parent,
+ancestor, depth, logged-in role) · taxonomy terms · users · comments · menu items · **options pages**
+(menu title, slug, parent menu or top-level, icon, position, capability).
+
+## Using the values
+
+```php
+// Current post / term / user — or an options page, auto-detected from where the field lives
+$subtitle = get_sfield( 'subtitle' );
+
+get_sfield( 'subtitle', 42 );        // post 42
+get_sfield( 'footer_text', 'option' ); // options page
+get_sfield( 'color', 'term_7' );     // term 7   (also user_3, comment_9, menu_item_5)
+
+the_sfield( 'subtitle' );            // echo, escaped according to the field type
+
+// Repeaters come back as arrays:
+foreach ( (array) get_sfield( 'speakers' ) as $row ) {
+	echo esc_html( $row['speaker_name'] );
+}
+```
+
+Shortcode: `[sfield name="subtitle" source="option"]`
+
+Everything Carbon Fields offers also works: `carbon_get_post_meta( $id, 'name' )`,
+`carbon_get_theme_option( 'name' )`, `carbon_get_term_meta()`, `carbon_get_user_meta()` …
+Each field panel shows the exact snippet to copy.
+
+## Tools & Settings
+
+* **Google Maps API key** for the Map field.
+* **Export / Import** field groups as JSON (groups with a matching key are updated, others created).
+* **Duplicate** a group from the list table's row actions.
+
+## Notes & limits
+
+* Changing a field's **name** after data has been saved detaches that data (the builder warns you). Deactivating
+  or deleting a group never deletes stored values.
+* Field names must be unique per level and cannot start with `_` or `-`; inside repeaters `value` and `_type` are reserved by Carbon Fields.
+* A *post* group with no location rule is shown nowhere.
+* If another plugin or your theme already loads Carbon Fields, that copy is used.
+* Stored configuration is data only — nothing a user types in the builder is ever executed as PHP.
+
+## Structure
+
+```
+visual-custom-fields.php        bootstrap
+includes/
+  class-cfb-field-types.php      single schema driving the UI, sanitizer and mapping
+  class-cfb-location.php         container types & location rules
+  class-cfb-sanitizer.php        validates every config (builder + import)
+  class-cfb-registry.php         storage (post meta JSON) + compiled option cache
+  class-cfb-registrar.php        config -> Carbon Fields containers/fields
+  class-cfb-admin.php            post type, edit screen, list table, duplicate
+  class-cfb-tools.php            settings, export, import
+  functions.php                  get_sfield() & friends, shortcode
+assets/js/app.js                 the builder (Vue 3 + SortableJS, bundled — no CDN)
+assets/css/admin.css
+```
+
+### Adding a field type
+
+Add an entry to `CFB_Field_Types::all()` (label, category, settings schema — the UI form is generated from it) and a
+`case` in `CFB_Registrar::build_field()` mapping it to Carbon Fields calls.
+
+## Licences
+
+Plugin: GPL-2.0-or-later (see `license.txt`). Bundled, each with its licence notice kept in place:
+
+* Carbon Fields 3.6.11: GPL v2 or later per its licence notice (package metadata says GPL-2.0-only); compatible either way.
+* Vue 3.5.13: MIT, `assets/js/vendor/vue.LICENSE.txt`.
+* SortableJS 1.15.6: MIT, `assets/js/vendor/Sortable.LICENSE.txt`.
+
+Full credits are in `readme.txt`. Visual Custom Fields is not affiliated with the Carbon Fields project.

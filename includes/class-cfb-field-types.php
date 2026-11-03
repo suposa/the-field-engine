@@ -1,0 +1,875 @@
+<?php
+/**
+ * Field type schema.
+ *
+ * This single definition drives three things: the type picker and settings forms in the
+ * builder UI, the server-side sanitizer, and (together with CFB_Registrar) the mapping to
+ * Carbon Fields calls.
+ *
+ * Setting types understood by the UI and the sanitizer:
+ *   text | textarea | number | checkbox | select | choices | checks
+ *
+ * "default" describes the control used for the field's default value:
+ *   text | textarea | bool | choice | choices | none
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class CFB_Field_Types {
+
+	/** Names Carbon Fields reserves inside complex field groups. */
+	const RESERVED_CHILD_NAMES = array( 'value', '_type' );
+
+	public static function categories() {
+		return array(
+			'basic'    => __( 'Basic', 'visual-custom-fields' ),
+			'choice'   => __( 'Choice', 'visual-custom-fields' ),
+			'content'  => __( 'Content', 'visual-custom-fields' ),
+			'datetime' => __( 'Date & Time', 'visual-custom-fields' ),
+			'relational' => __( 'Relational', 'visual-custom-fields' ),
+			'advanced' => __( 'Advanced', 'visual-custom-fields' ),
+			'layout'   => __( 'Layout', 'visual-custom-fields' ),
+		);
+	}
+
+	/**
+	 * @return array<string,array>
+	 */
+	public static function all() {
+		static $types = null;
+		if ( null !== $types ) {
+			return $types;
+		}
+
+		$choices = array(
+			'key'   => 'choices',
+			'label' => __( 'Choices', 'visual-custom-fields' ),
+			'type'  => 'choices',
+		);
+		$multiple = array(
+			'key'   => 'multiple',
+			'label' => __( 'Allow multiple selections', 'visual-custom-fields' ),
+			'type'  => 'checkbox',
+		);
+		$return_object = array(
+			'key'     => 'return',
+			'label'   => __( 'Return format', 'visual-custom-fields' ),
+			'type'    => 'select',
+			'default' => 'id',
+			'options' => array(
+				'id'     => 'ID',
+				'object' => 'Object',
+			),
+			'help'    => __( 'What get_sfield() gives back.', 'visual-custom-fields' ),
+		);
+
+		$types = array(
+			'text'          => array(
+				'label'    => __( 'Text', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-editor-textcolor',
+				'desc'     => __( 'Single line of text, email, URL, number…', 'visual-custom-fields' ),
+				'default'  => 'text',
+				'settings' => array(
+					array(
+						'key'     => 'input_type',
+						'label'   => __( 'Input type', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'text',
+						'options' => array(
+							'text'     => 'Text',
+							'email'    => 'Email',
+							'url'      => 'URL',
+							'tel'      => 'Phone',
+							'number'   => 'Number',
+							'password' => 'Password',
+							'search'   => 'Search',
+						),
+					),
+					array(
+						'key'   => 'placeholder',
+						'label' => __( 'Placeholder Text', 'visual-custom-fields' ),
+						'help' => __( 'Appears within the input', 'visual-custom-fields' ),
+						'type'  => 'text',
+					),
+					array(
+						'key'     => 'maxlength',
+						'label'   => __( 'Character Limit', 'visual-custom-fields' ),
+						'help'   => __( 'Leave blank for no limit', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'show_if' => array( 'key' => 'input_type', 'not_in' => array( 'number' ) ),
+					),
+					array(
+						'key'     => 'min',
+						'label'   => __( 'Minimum value', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'show_if' => array( 'key' => 'input_type', 'in' => array( 'number' ) ),
+					),
+					array(
+						'key'     => 'max',
+						'label'   => __( 'Maximum value', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'show_if' => array( 'key' => 'input_type', 'in' => array( 'number' ) ),
+					),
+					array(
+						'key'     => 'step',
+						'label'   => __( 'Step', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'show_if' => array( 'key' => 'input_type', 'in' => array( 'number' ) ),
+					),
+					array(
+						'key'   => 'readonly',
+						'label' => __( 'Read only', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+				),
+			),
+			'textarea'      => array(
+				'label'    => __( 'Text Area', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-text',
+				'desc'     => __( 'Multi-line plain text.', 'visual-custom-fields' ),
+				'default'  => 'textarea',
+				'settings' => array(
+					array(
+						'key'     => 'rows',
+						'label'   => __( 'Rows', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'default' => 4,
+					),
+					array(
+						'key'   => 'placeholder',
+						'label' => __( 'Placeholder Text', 'visual-custom-fields' ),
+						'help' => __( 'Appears within the input', 'visual-custom-fields' ),
+						'type'  => 'text',
+					),
+					array(
+						'key'   => 'maxlength',
+						'label' => __( 'Character Limit', 'visual-custom-fields' ),
+						'help' => __( 'Leave blank for no limit', 'visual-custom-fields' ),
+						'type'  => 'number',
+					),
+					array(
+						'key'   => 'readonly',
+						'label' => __( 'Read only', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+				),
+			),
+			'rich_text'     => array(
+				'label'    => __( 'Rich Text', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-edit-page',
+				'desc'     => __( 'WordPress visual (TinyMCE) editor.', 'visual-custom-fields' ),
+				'default'  => 'textarea',
+				'settings' => array(
+					array(
+						'key'     => 'media_buttons',
+						'label'   => __( 'Show "Add Media" button', 'visual-custom-fields' ),
+						'type'    => 'checkbox',
+						'default' => true,
+					),
+				),
+			),
+			'range'         => array(
+				'label'    => __( 'Range', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-leftright',
+				'desc'     => __( 'A slider for picking a number between a minimum and a maximum.', 'visual-custom-fields' ),
+				'carbon'   => 'text',
+				'default'  => 'text',
+				'settings' => array(
+					array(
+						'key'     => 'min',
+						'label'   => __( 'Minimum value', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'default' => 0,
+					),
+					array(
+						'key'     => 'max',
+						'label'   => __( 'Maximum value', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'default' => 100,
+					),
+					array(
+						'key'     => 'step',
+						'label'   => __( 'Step', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'default' => 1,
+					),
+				),
+			),
+			'hidden'        => array(
+				'label'    => __( 'Hidden', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-hidden',
+				'desc'     => __( 'Stores a value without showing an input.', 'visual-custom-fields' ),
+				'default'  => 'text',
+				'settings' => array(),
+			),
+			'html'          => array(
+				'label'    => __( 'HTML Block', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-editor-code',
+				'desc'     => __( 'Static HTML shown in the editor, stores nothing.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'required' => false,
+				'settings' => array(
+					array(
+						'key'   => 'content',
+						'label' => __( 'HTML content', 'visual-custom-fields' ),
+						'type'  => 'textarea',
+						'html'  => true,
+					),
+				),
+			),
+			'separator'     => array(
+				'label'    => __( 'Separator', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-minus',
+				'desc'     => __( 'A heading line that splits the fields visually.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'required' => false,
+				'settings' => array(),
+			),
+
+			'checkbox'      => array(
+				'label'    => __( 'Checkbox', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-yes-alt',
+				'desc'     => __( 'A single on/off tick box.', 'visual-custom-fields' ),
+				'default'  => 'bool',
+				'settings' => array(
+					array(
+						'key'     => 'option_value',
+						'label'   => __( 'Value when ticked', 'visual-custom-fields' ),
+						'type'    => 'text',
+						'default' => 'yes',
+					),
+				),
+			),
+			'true_false'    => array(
+				'label'    => __( 'True / False', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-controls-pause',
+				'desc'     => __( 'A yes/no switch. get_sfield() returns true or false.', 'visual-custom-fields' ),
+				'carbon'   => 'checkbox',
+				'default'  => 'bool',
+				'settings' => array(
+					array(
+						'key'     => 'ui',
+						'label'   => __( 'Show as a toggle switch', 'visual-custom-fields' ),
+						'type'    => 'checkbox',
+						'default' => true,
+					),
+				),
+			),
+			'button_group'  => array(
+				'label'    => __( 'Button Group', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-ellipsis',
+				'desc'     => __( 'Pick one option from a row of buttons.', 'visual-custom-fields' ),
+				'carbon'   => 'radio',
+				'default'  => 'choice',
+				'settings' => array( $choices ),
+			),
+			'radio'         => array(
+				'label'    => __( 'Radio', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-marker',
+				'desc'     => __( 'Pick one option from a list.', 'visual-custom-fields' ),
+				'default'  => 'choice',
+				'settings' => array( $choices ),
+			),
+			'select'        => array(
+				'label'    => __( 'Select', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-menu-alt3',
+				'desc'     => __( 'Dropdown with a single choice.', 'visual-custom-fields' ),
+				'default'  => 'choice',
+				'settings' => array( $choices ),
+			),
+			'multiselect'   => array(
+				'label'    => __( 'Multi Select', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-list-view',
+				'desc'     => __( 'Dropdown allowing several choices.', 'visual-custom-fields' ),
+				'default'  => 'choices',
+				'settings' => array( $choices ),
+			),
+			'set'           => array(
+				'label'    => __( 'Checkbox Set', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-forms',
+				'desc'     => __( 'A group of checkboxes.', 'visual-custom-fields' ),
+				'default'  => 'choices',
+				'settings' => array(
+					$choices,
+					array(
+						'key'   => 'limit_options',
+						'label' => __( 'Show first N options, collapse the rest', 'visual-custom-fields' ),
+						'type'  => 'number',
+					),
+				),
+			),
+			'radio_image'   => array(
+				'label'    => __( 'Radio Image', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-format-image',
+				'desc'     => __( 'Pick one option from a set of images.', 'visual-custom-fields' ),
+				'default'  => 'choice',
+				'settings' => array(
+					array(
+						'key'   => 'choices',
+						'label' => __( 'Choices', 'visual-custom-fields' ),
+						'type'  => 'choices',
+						'image' => true,
+					),
+				),
+			),
+
+			'image'         => array(
+				'label'    => __( 'Image', 'visual-custom-fields' ),
+				'category' => 'content',
+				'icon'     => 'dashicons-format-image',
+				'desc'     => __( 'Choose one image from the media library.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'value_type',
+						'label'   => __( 'Store as', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'id',
+						'options' => array(
+							'id'  => 'Attachment ID',
+							'url' => 'File URL',
+						),
+					),
+				),
+			),
+			'file'          => array(
+				'label'    => __( 'File', 'visual-custom-fields' ),
+				'category' => 'content',
+				'icon'     => 'dashicons-media-default',
+				'desc'     => __( 'Choose one file from the media library.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'value_type',
+						'label'   => __( 'Store as', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'id',
+						'options' => array(
+							'id'  => 'Attachment ID',
+							'url' => 'File URL',
+						),
+					),
+					array(
+						'key'   => 'file_types',
+						'label' => __( 'Allowed file types', 'visual-custom-fields' ),
+						'type'  => 'text',
+						'help'  => __( 'Comma separated, e.g. audio, video, application/pdf. Leave empty for all.', 'visual-custom-fields' ),
+					),
+				),
+			),
+			'media_gallery' => array(
+				'label'    => __( 'Media Gallery', 'visual-custom-fields' ),
+				'category' => 'content',
+				'icon'     => 'dashicons-images-alt2',
+				'desc'     => __( 'A sortable list of media files.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'   => 'file_types',
+						'label' => __( 'Allowed file types', 'visual-custom-fields' ),
+						'type'  => 'text',
+						'help'  => __( 'Comma separated, e.g. image, video. Leave empty for all.', 'visual-custom-fields' ),
+					),
+					array(
+						'key'   => 'duplicates',
+						'label' => __( 'Allow the same file more than once', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+					array(
+						'key'   => 'edit_inline',
+						'label' => __( 'Allow editing items inline', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+				),
+			),
+			'link'          => array(
+				'label'    => __( 'Link', 'visual-custom-fields' ),
+				'category' => 'content',
+				'icon'     => 'dashicons-admin-links',
+				'desc'     => __( 'URL, link text and "open in a new tab". get_sfield() returns an array.', 'visual-custom-fields' ),
+				'carbon'   => 'complex',
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'return',
+						'label'   => __( 'Return format', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'array',
+						'options' => array(
+							'array' => 'Array (url, title, target)',
+							'url'   => 'URL only',
+						),
+					),
+				),
+			),
+			'oembed'        => array(
+				'label'    => __( 'oEmbed', 'visual-custom-fields' ),
+				'category' => 'content',
+				'icon'     => 'dashicons-video-alt3',
+				'desc'     => __( 'Paste a YouTube, Vimeo, Twitter… URL and preview it.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'settings' => array(),
+			),
+
+			'date'          => array(
+				'label'    => __( 'Date', 'visual-custom-fields' ),
+				'category' => 'datetime',
+				'icon'     => 'dashicons-calendar-alt',
+				'desc'     => __( 'Date picker.', 'visual-custom-fields' ),
+				'default'  => 'text',
+				'settings' => array( self::format_setting( 'date' ) ),
+			),
+			'time'          => array(
+				'label'    => __( 'Time', 'visual-custom-fields' ),
+				'category' => 'datetime',
+				'icon'     => 'dashicons-clock',
+				'desc'     => __( 'Time picker.', 'visual-custom-fields' ),
+				'default'  => 'text',
+				'settings' => array( self::format_setting( 'time' ) ),
+			),
+			'date_time'     => array(
+				'label'    => __( 'Date & Time', 'visual-custom-fields' ),
+				'category' => 'datetime',
+				'icon'     => 'dashicons-calendar',
+				'desc'     => __( 'Date and time picker.', 'visual-custom-fields' ),
+				'default'  => 'text',
+				'settings' => array( self::format_setting( 'date_time' ) ),
+			),
+
+			'color'         => array(
+				'label'    => __( 'Color', 'visual-custom-fields' ),
+				'category' => 'advanced',
+				'icon'     => 'dashicons-art',
+				'desc'     => __( 'Color picker.', 'visual-custom-fields' ),
+				'default'  => 'text',
+				'settings' => array(
+					array(
+						'key'   => 'alpha',
+						'label' => __( 'Allow transparency (alpha)', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+					array(
+						'key'   => 'palette',
+						'label' => __( 'Palette', 'visual-custom-fields' ),
+						'type'  => 'text',
+						'help'  => __( 'Comma separated hex colors, e.g. #ff0000, #00ff00. Leave empty for the default palette.', 'visual-custom-fields' ),
+					),
+				),
+			),
+			'map'           => array(
+				'label'    => __( 'Google Map', 'visual-custom-fields' ),
+				'category' => 'advanced',
+				'icon'     => 'dashicons-location-alt',
+				'desc'     => __( 'Pick a location on a map. Needs a Google Maps API key (Tools & Settings).', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'lat',
+						'label'   => __( 'Default latitude', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'default' => 37.4219983,
+					),
+					array(
+						'key'     => 'lng',
+						'label'   => __( 'Default longitude', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'default' => -122.084,
+					),
+					array(
+						'key'     => 'zoom',
+						'label'   => __( 'Default zoom', 'visual-custom-fields' ),
+						'type'    => 'number',
+						'default' => 14,
+					),
+				),
+			),
+			'post_object'   => array(
+				'label'    => __( 'Post Object', 'visual-custom-fields' ),
+				'category' => 'relational',
+				'icon'     => 'dashicons-admin-post',
+				'desc'     => __( 'Pick one (or more) posts, pages or custom post type entries.', 'visual-custom-fields' ),
+				'carbon'   => 'association',
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'post_types',
+						'label'   => __( 'Post types', 'visual-custom-fields' ),
+						'type'    => 'checks',
+						'options' => 'post_types',
+						'default' => array( 'post' ),
+					),
+					$multiple,
+					array_merge( $return_object, array( 'options' => array( 'id' => 'Post ID', 'object' => 'WP_Post object' ) ) ),
+				),
+			),
+			'page_link'     => array(
+				'label'    => __( 'Page Link', 'visual-custom-fields' ),
+				'category' => 'relational',
+				'icon'     => 'dashicons-admin-page',
+				'desc'     => __( 'Pick a page or post. get_sfield() returns its URL.', 'visual-custom-fields' ),
+				'carbon'   => 'association',
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'post_types',
+						'label'   => __( 'Post types', 'visual-custom-fields' ),
+						'type'    => 'checks',
+						'options' => 'post_types',
+						'default' => array( 'page' ),
+					),
+					$multiple,
+				),
+			),
+			'user'          => array(
+				'label'    => __( 'User', 'visual-custom-fields' ),
+				'category' => 'relational',
+				'icon'     => 'dashicons-admin-users',
+				'desc'     => __( 'Pick one (or more) users.', 'visual-custom-fields' ),
+				'carbon'   => 'association',
+				'default'  => 'none',
+				'settings' => array(
+					$multiple,
+					array_merge( $return_object, array( 'options' => array( 'id' => 'User ID', 'object' => 'WP_User object' ) ) ),
+				),
+			),
+			'taxonomy'      => array(
+				'label'    => __( 'Taxonomy', 'visual-custom-fields' ),
+				'category' => 'relational',
+				'icon'     => 'dashicons-tag',
+				'desc'     => __( 'Pick one (or more) terms.', 'visual-custom-fields' ),
+				'carbon'   => 'association',
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'taxonomies',
+						'label'   => __( 'Taxonomies', 'visual-custom-fields' ),
+						'type'    => 'checks',
+						'options' => 'taxonomies',
+						'default' => array( 'category' ),
+					),
+					$multiple,
+					array_merge( $return_object, array( 'options' => array( 'id' => 'Term ID', 'object' => 'WP_Term object' ) ) ),
+				),
+			),
+			'association'   => array(
+				'label'    => __( 'Relationship', 'visual-custom-fields' ),
+				'category' => 'relational',
+				'icon'     => 'dashicons-networking',
+				'desc'     => __( 'Link to posts, terms, users or comments.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'post_types',
+						'label'   => __( 'Post types', 'visual-custom-fields' ),
+						'type'    => 'checks',
+						'options' => 'post_types',
+						'default' => array( 'post' ),
+					),
+					array(
+						'key'     => 'taxonomies',
+						'label'   => __( 'Taxonomies', 'visual-custom-fields' ),
+						'type'    => 'checks',
+						'options' => 'taxonomies',
+					),
+					array(
+						'key'   => 'users',
+						'label' => __( 'Users', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+					array(
+						'key'   => 'comments',
+						'label' => __( 'Comments', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+					array(
+						'key'   => 'min',
+						'label' => __( 'Minimum selections', 'visual-custom-fields' ),
+						'type'  => 'number',
+					),
+					array(
+						'key'   => 'max',
+						'label' => __( 'Maximum selections', 'visual-custom-fields' ),
+						'type'  => 'number',
+					),
+					array(
+						'key'   => 'per_page',
+						'label' => __( 'Items per page in the picker', 'visual-custom-fields' ),
+						'type'  => 'number',
+					),
+					array(
+						'key'   => 'duplicates',
+						'label' => __( 'Allow the same item more than once', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+				),
+			),
+			'sidebar'       => array(
+				'label'    => __( 'Sidebar', 'visual-custom-fields' ),
+				'category' => 'advanced',
+				'icon'     => 'dashicons-align-pull-right',
+				'desc'     => __( 'Pick one of the registered widget areas.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'   => 'disable_add_new',
+						'label' => __( 'Do not let editors create new sidebars', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+					array(
+						'key'   => 'excluded',
+						'label' => __( 'Excluded sidebar IDs', 'visual-custom-fields' ),
+						'type'  => 'text',
+						'help'  => __( 'Comma separated sidebar IDs to hide from the list.', 'visual-custom-fields' ),
+					),
+				),
+			),
+
+			'complex'       => array(
+				'label'    => __( 'Repeater / Layouts', 'visual-custom-fields' ),
+				'category' => 'layout',
+				'icon'     => 'dashicons-screenoptions',
+				'desc'     => __( 'A repeatable set of sub fields. One layout = repeater, several layouts = flexible content.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'required' => false,
+				'groups'   => true,
+				'settings' => array(
+					array(
+						'key'     => 'layout',
+						'label'   => __( 'Display', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'grid',
+						'options' => array(
+							'grid'              => 'Stacked rows',
+							'tabbed-horizontal' => 'Tabs (horizontal)',
+							'tabbed-vertical'   => 'Tabs (vertical)',
+						),
+					),
+					array(
+						'key'   => 'singular',
+						'label' => __( 'Singular label', 'visual-custom-fields' ),
+						'type'  => 'text',
+						'help'  => __( 'Used on the "Add …" button, e.g. Slide.', 'visual-custom-fields' ),
+					),
+					array(
+						'key'   => 'plural',
+						'label' => __( 'Plural label', 'visual-custom-fields' ),
+						'type'  => 'text',
+						'help'  => __( 'e.g. Slides.', 'visual-custom-fields' ),
+					),
+					array(
+						'key'   => 'min',
+						'label' => __( 'Minimum rows', 'visual-custom-fields' ),
+						'type'  => 'number',
+					),
+					array(
+						'key'   => 'max',
+						'label' => __( 'Maximum rows', 'visual-custom-fields' ),
+						'type'  => 'number',
+					),
+					array(
+						'key'   => 'collapsed',
+						'label' => __( 'Start with rows collapsed', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+					array(
+						'key'     => 'duplicates',
+						'label'   => __( 'Allow editors to duplicate rows', 'visual-custom-fields' ),
+						'type'    => 'checkbox',
+						'default' => true,
+					),
+				),
+			),
+			'group'         => array(
+				'label'    => __( 'Group', 'visual-custom-fields' ),
+				'category' => 'layout',
+				'icon'     => 'dashicons-feedback',
+				'desc'     => __( 'Keeps a few sub fields together under one name. get_sfield() returns an array.', 'visual-custom-fields' ),
+				'carbon'   => 'complex',
+				'default'  => 'none',
+				'required' => false,
+				'groups'   => true,
+				'single'   => true,
+				'settings' => array(),
+			),
+			'clone'         => array(
+				'label'       => __( 'Clone', 'visual-custom-fields' ),
+				'category'    => 'layout',
+				'icon'        => 'dashicons-admin-page',
+				'desc'        => __( 'Reuses every field of another field group here, so you define them once.', 'visual-custom-fields' ),
+				'default'     => 'none',
+				'required'    => false,
+				'conditional' => false,
+				'width'       => false,
+				'help'        => false,
+				'settings'    => array(
+					array(
+						'key'   => 'group',
+						'label' => __( 'Field group to clone', 'visual-custom-fields' ),
+						'type'  => 'groupref',
+					),
+					array(
+						'key'   => 'prefix',
+						'label' => __( 'Prefix the cloned field names with this field\'s name', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+						'help'  => __( 'Lets you clone the same group twice in one place, e.g. hero_title and footer_title.', 'visual-custom-fields' ),
+					),
+				),
+			),
+			'tab'           => array(
+				'label'      => __( 'Tab', 'visual-custom-fields' ),
+				'category'   => 'layout',
+				'icon'       => 'dashicons-category',
+				'desc'       => __( 'Starts a new tab. The fields below it (until the next tab) go inside it.', 'visual-custom-fields' ),
+				'default'    => 'none',
+				'required'   => false,
+				'help'       => false,
+				'width'      => false,
+				'conditional' => false,
+				'name'       => false,
+				'rootOnly'   => true,
+				'settings'   => array(),
+			),
+		);
+
+		// Icon names from assets/css/icons.css (outline set shared by the whole plugin).
+		$icons = array(
+			'text' => 'type-text', 'textarea' => 'type-textarea', 'rich_text' => 'type-rich', 'range' => 'type-range',
+			'hidden' => 'type-hidden', 'html' => 'type-code', 'separator' => 'type-separator', 'checkbox' => 'type-checkbox',
+			'true_false' => 'type-toggle', 'button_group' => 'type-buttons', 'radio' => 'type-radio', 'select' => 'type-select',
+			'multiselect' => 'type-multiselect', 'set' => 'type-set', 'radio_image' => 'type-radio-image', 'image' => 'type-image',
+			'file' => 'type-file', 'media_gallery' => 'type-gallery', 'link' => 'type-link', 'oembed' => 'type-embed',
+			'date' => 'type-date', 'time' => 'type-time', 'date_time' => 'type-datetime', 'color' => 'type-color',
+			'map' => 'type-map', 'post_object' => 'type-post', 'page_link' => 'type-pagelink', 'user' => 'type-user',
+			'taxonomy' => 'type-taxonomy', 'association' => 'type-relationship', 'sidebar' => 'type-sidebar',
+			'complex' => 'type-repeater', 'group' => 'type-group', 'clone' => 'type-clone', 'tab' => 'type-tab',
+		);
+		foreach ( $icons as $key => $icon ) {
+			if ( isset( $types[ $key ] ) ) {
+				$types[ $key ]['icon'] = $icon;
+			}
+		}
+
+		// Fill the flags every type shares so consumers never have to guess.
+		foreach ( $types as $key => $def ) {
+			$types[ $key ] = array_merge(
+				array(
+					'required'    => true,
+					'help'        => true,
+					'width'       => true,
+					'conditional' => true,
+					'name'        => true,
+					'rootOnly'    => false,
+					'groups'      => false,
+					'single'      => false,
+					'carbon'      => $key,
+				),
+				$def
+			);
+			// Separator, HTML and tabs never store a value; a clone's fields store under their own names.
+			$types[ $key ]['stores'] = ! in_array( $key, array( 'html', 'separator', 'tab', 'clone' ), true );
+		}
+
+		return $types;
+	}
+
+	/**
+	 * Date / time display formats. Each preset sets the PHP and the JS (flatpickr) format at once,
+	 * which is what Carbon Fields needs and what users usually get wrong by hand.
+	 *
+	 * @return array<string,array{0:string,1:string,2:string}> key => [label, php, js]
+	 */
+	public static function format_presets( $type ) {
+		switch ( $type ) {
+			case 'time':
+				return array(
+					'12h_s' => array( '12-hour with seconds (3:45:10 PM)', 'g:i:s A', 'h:i:S K' ),
+					'12h'   => array( '12-hour (3:45 PM)', 'g:i A', 'h:i K' ),
+					'24h_s' => array( '24-hour with seconds (15:45:10)', 'H:i:s', 'H:i:S' ),
+					'24h'   => array( '24-hour (15:45)', 'H:i', 'H:i' ),
+				);
+			case 'date_time':
+				return array(
+					'iso_12' => array( '2026-10-25 3:45 PM', 'Y-m-d g:i A', 'Y-m-d h:i K' ),
+					'iso_24' => array( '2026-10-25 15:45', 'Y-m-d H:i', 'Y-m-d H:i' ),
+					'us_12'  => array( '10/25/2026 3:45 PM', 'm/d/Y g:i A', 'm/d/Y h:i K' ),
+					'eu_24'  => array( '25/10/2026 15:45', 'd/m/Y H:i', 'd/m/Y H:i' ),
+					'long'   => array( 'October 25, 2026 3:45 PM', 'F j, Y g:i A', 'F j, Y h:i K' ),
+				);
+			case 'date':
+			default:
+				return array(
+					'iso'  => array( '2026-10-25', 'Y-m-d', 'Y-m-d' ),
+					'us'   => array( '10/25/2026', 'm/d/Y', 'm/d/Y' ),
+					'eu'   => array( '25/10/2026', 'd/m/Y', 'd/m/Y' ),
+					'long' => array( 'October 25, 2026', 'F j, Y', 'F j, Y' ),
+					'day'  => array( '25 October 2026', 'j F Y', 'j F Y' ),
+				);
+		}
+	}
+
+	private static function format_setting( $type ) {
+		$options = array();
+		foreach ( self::format_presets( $type ) as $key => $preset ) {
+			$options[ $key ] = $preset[0];
+		}
+		return array(
+			'key'     => 'format',
+			'label'   => __( 'Display format', 'visual-custom-fields' ),
+			'type'    => 'select',
+			'default' => key( $options ),
+			'options' => $options,
+		);
+	}
+
+	/**
+	 * Data handed to the builder script for building forms.
+	 */
+	public static function for_js() {
+		$out = array();
+		foreach ( self::all() as $key => $def ) {
+			$out[ $key ] = $def;
+		}
+		return $out;
+	}
+
+	public static function exists( $type ) {
+		return is_string( $type ) && isset( self::all()[ $type ] );
+	}
+
+	/** Post types an association / location rule can target. */
+	public static function post_type_options() {
+		$out   = array();
+		$types = get_post_types( array( 'show_ui' => true ), 'objects' );
+		foreach ( $types as $type ) {
+			// Leave out WordPress internals (patterns, navigation menus) and other plugins' admin-only types.
+			if ( CFB_POST_TYPE === $type->name || ( $type->_builtin && ! $type->public ) || 0 === strpos( $type->name, 'acf-' ) ) {
+				continue;
+			}
+			$out[ $type->name ] = $type->labels->singular_name ? $type->labels->singular_name : $type->label;
+		}
+		return $out;
+	}
+
+	public static function taxonomy_options() {
+		$out = array();
+		foreach ( get_taxonomies( array( 'show_ui' => true ), 'objects' ) as $tax ) {
+			$out[ $tax->name ] = $tax->labels->singular_name ? $tax->labels->singular_name : $tax->label;
+		}
+		return $out;
+	}
+}

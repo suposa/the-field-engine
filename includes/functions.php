@@ -1,0 +1,318 @@
+<?php
+/**
+ * Public template API.
+ *
+ *   get_sfield( 'subtitle' )              // current post / term / user, or an options page
+ *   get_sfield( 'subtitle', 42 )          // post 42
+ *   get_sfield( 'logo', 'option' )        // options page
+ *   get_sfield( 'color', 'term_7' )       // term 7   (also user_3, comment_9, menu_item_5)
+ *   the_sfield( 'subtitle' )              // echo, escaped according to the field type
+ *   [sfield name="subtitle" source="option"]
+ *
+ * For anything fancier, Carbon Fields' own carbon_get_post_meta() & friends work as usual.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Work out [ container type, object id ] for a field.
+ *
+ * @param string $name
+ * @param mixed  $source Post ID, WP_Post/WP_Term/WP_User/WP_Comment, "option", "term_5", … or null.
+ * @return array|null
+ */
+if ( ! function_exists( 'resolve_sfield_source' ) ) :
+function resolve_sfield_source( $name, $source = null ) {
+	if ( $source instanceof WP_Post ) {
+		return array( 'post_meta', $source->ID );
+	}
+	if ( $source instanceof WP_Term ) {
+		return array( 'term_meta', $source->term_id );
+	}
+	if ( $source instanceof WP_User ) {
+		return array( 'user_meta', $source->ID );
+	}
+	if ( $source instanceof WP_Comment ) {
+		return array( 'comment_meta', (int) $source->comment_ID );
+	}
+	if ( is_int( $source ) || ( is_string( $source ) && ctype_digit( $source ) ) ) {
+		return array( 'post_meta', (int) $source );
+	}
+	if ( is_string( $source ) && '' !== $source ) {
+		if ( in_array( $source, array( 'option', 'options', 'theme_options' ), true ) ) {
+			return array( 'theme_options', 0 );
+		}
+		if ( preg_match( '/^(post|term|user|comment|menu_item)_(\d+)$/', $source, $m ) ) {
+			$map = array(
+				'post'      => 'post_meta',
+				'term'      => 'term_meta',
+				'user'      => 'user_meta',
+				'comment'   => 'comment_meta',
+				'menu_item' => 'nav_menu_item',
+			);
+			return array( $map[ $m[1] ], (int) $m[2] );
+		}
+		return null;
+	}
+
+	// No source given: use what the page is about, guided by where the field was declared.
+	$context = array();
+	$post_id = get_the_ID();
+	if ( $post_id ) {
+		$context['post_meta'] = $post_id;
+	}
+	$queried = get_queried_object();
+	if ( $queried instanceof WP_Term ) {
+		$context['term_meta'] = $queried->term_id;
+	} elseif ( $queried instanceof WP_User ) {
+		$context['user_meta'] = $queried->ID;
+	}
+
+	$index    = CFB_Registry::field_index();
+	$declared = isset( $index[ $name ] ) ? wp_list_pluck( $index[ $name ], 'container' ) : array();
+
+	if ( ! $declared ) {
+		return isset( $context['post_meta'] ) ? array( 'post_meta', $context['post_meta'] ) : null;
+	}
+	foreach ( $declared as $container ) {
+		if ( isset( $context[ $container ] ) ) {
+			return array( $container, $context[ $container ] );
+		}
+	}
+	return in_array( 'theme_options', $declared, true ) ? array( 'theme_options', 0 ) : null;
+}
+endif;
+
+/**
+ * The builder definition of a top-level field in a given container type, or null.
+ *
+ * @return array|null { container, type, settings }
+ */
+if ( ! function_exists( 'cfb_sfield_def' ) ) :
+function cfb_sfield_def( $name, $container ) {
+	$index = CFB_Registry::field_index();
+	foreach ( isset( $index[ $name ] ) ? $index[ $name ] : array() as $candidate ) {
+		if ( $candidate['container'] === $container ) {
+			return $candidate;
+		}
+	}
+	return null;
+}
+endif;
+
+/**
+ * Turn Carbon's storage shape into something handy for the field types that are built on top of
+ * other Carbon fields (True / False, Link, Group, Post Object, Page Link, User, Taxonomy).
+ */
+if ( ! function_exists( 'cfb_normalize_sfield' ) ) :
+function cfb_normalize_sfield( $value, $def ) {
+	if ( ! $def ) {
+		return $value;
+	}
+	$s = $def['settings'];
+	switch ( $def['type'] ) {
+		case 'true_false':
+			return ! empty( $value );
+
+		case 'link':
+			$row  = is_array( $value ) && $value ? reset( $value ) : array();
+			$link = array(
+				'url'    => isset( $row['url'] ) ? (string) $row['url'] : '',
+				'title'  => isset( $row['title'] ) ? (string) $row['title'] : '',
+				'target' => ! empty( $row['target'] ) ? '_blank' : '',
+			);
+			if ( isset( $s['return'] ) && 'url' === $s['return'] ) {
+				return $link['url'];
+			}
+			return '' === $link['url'] ? null : $link;
+
+		case 'group':
+			$row = is_array( $value ) && $value ? reset( $value ) : array();
+			unset( $row['_type'] );
+			return $row;
+
+		case 'post_object':
+		case 'page_link':
+		case 'user':
+		case 'taxonomy':
+			$ids = array();
+			foreach ( is_array( $value ) ? $value : array() as $item ) {
+				if ( isset( $item['id'] ) ) {
+					$ids[] = (int) $item['id'];
+				}
+			}
+			$object = isset( $s['return'] ) && 'object' === $s['return'];
+			$items  = array();
+			foreach ( $ids as $id ) {
+				if ( 'page_link' === $def['type'] ) {
+					$items[] = get_permalink( $id );
+				} elseif ( ! $object ) {
+					$items[] = $id;
+				} elseif ( 'user' === $def['type'] ) {
+					$items[] = get_user_by( 'id', $id );
+				} elseif ( 'taxonomy' === $def['type'] ) {
+					$items[] = get_term( $id );
+				} else {
+					$items[] = get_post( $id );
+				}
+			}
+			$items = array_values( array_filter( $items ) );
+			if ( ! empty( $s['multiple'] ) ) {
+				return $items;
+			}
+			return $items ? $items[0] : null;
+	}
+	return $value;
+}
+endif;
+
+/**
+ * Raw value as stored by Carbon Fields (complex fields come back as arrays).
+ *
+ * @return mixed|null
+ */
+if ( ! function_exists( 'get_sfield' ) ) :
+function get_sfield( $name, $source = null ) {
+	if ( ! did_action( 'carbon_fields_fields_registered' ) ) {
+		return null;
+	}
+
+	$resolved = resolve_sfield_source( $name, $source );
+	if ( ! $resolved ) {
+		return null;
+	}
+
+	list( $type, $id ) = $resolved;
+	switch ( $type ) {
+		case 'post_meta':
+			$value = carbon_get_post_meta( $id, $name );
+			break;
+		case 'term_meta':
+			$value = carbon_get_term_meta( $id, $name );
+			break;
+		case 'user_meta':
+			$value = carbon_get_user_meta( $id, $name );
+			break;
+		case 'comment_meta':
+			$value = carbon_get_comment_meta( $id, $name );
+			break;
+		case 'nav_menu_item':
+			$value = carbon_get_nav_menu_item_meta( $id, $name );
+			break;
+		case 'theme_options':
+			$value = carbon_get_theme_option( $name );
+			break;
+		default:
+			return null;
+	}
+
+	$value = cfb_normalize_sfield( $value, cfb_sfield_def( $name, $type ) );
+
+	return apply_filters( 'get_sfield', $value, $name, $source );
+}
+endif;
+
+/**
+ * Value converted to a string that is safe to print, according to the field type.
+ * Repeaters and other array values return an empty string — loop over get_sfield() instead.
+ */
+if ( ! function_exists( 'format_sfield' ) ) :
+function format_sfield( $name, $source = null ) {
+	$value    = get_sfield( $name, $source );
+	$resolved = resolve_sfield_source( $name, $source );
+	$def      = $resolved ? cfb_sfield_def( $name, $resolved[0] ) : null;
+	$type     = $def ? $def['type'] : '';
+
+	if ( 'true_false' === $type ) {
+		return $value ? esc_html__( 'Yes', 'visual-custom-fields' ) : esc_html__( 'No', 'visual-custom-fields' );
+	}
+	if ( 'link' === $type && is_array( $value ) ) {
+		$text = '' !== $value['title'] ? $value['title'] : $value['url'];
+		return '<a href="' . esc_url( $value['url'] ) . '"' . ( $value['target'] ? ' target="_blank" rel="noopener"' : '' ) . '>' . esc_html( $text ) . '</a>';
+	}
+	if ( 'page_link' === $type && is_string( $value ) && '' !== $value ) {
+		return '<a href="' . esc_url( $value ) . '">' . esc_html( $value ) . '</a>';
+	}
+	if ( in_array( $type, array( 'post_object', 'user', 'taxonomy' ), true ) && $value ) {
+		$parts = array();
+		foreach ( (array) ( is_array( $value ) ? $value : array( $value ) ) as $item ) {
+			if ( 'post_object' === $type ) {
+				$item    = get_post( $item instanceof WP_Post ? $item->ID : (int) $item );
+				$parts[] = $item ? '<a href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html( get_the_title( $item ) ) . '</a>' : '';
+			} elseif ( 'user' === $type ) {
+				$item    = $item instanceof WP_User ? $item : get_user_by( 'id', (int) $item );
+				$parts[] = $item ? esc_html( $item->display_name ) : '';
+			} else {
+				$item    = $item instanceof WP_Term ? $item : get_term( (int) $item );
+				$parts[] = $item && ! is_wp_error( $item ) ? '<a href="' . esc_url( get_term_link( $item ) ) . '">' . esc_html( $item->name ) . '</a>' : '';
+			}
+		}
+		return implode( ', ', array_filter( $parts ) );
+	}
+	if ( null === $value || is_array( $value ) || is_object( $value ) || '' === $value ) {
+		return '';
+	}
+
+	switch ( $type ) {
+		case 'rich_text':
+			return wpautop( do_shortcode( wp_kses_post( $value ) ) );
+
+		case 'textarea':
+			return nl2br( esc_html( $value ) );
+
+		case 'image':
+			if ( is_numeric( $value ) ) {
+				return wp_get_attachment_image( (int) $value, 'large' );
+			}
+			return '<img src="' . esc_url( $value ) . '" alt="" />';
+
+		case 'file':
+			$url = is_numeric( $value ) ? wp_get_attachment_url( (int) $value ) : $value;
+			return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( wp_basename( $url ) ) . '</a>' : '';
+
+		case 'oembed':
+			$html = wp_oembed_get( $value );
+			return $html ? $html : '';
+
+		case 'color':
+		default:
+			return esc_html( (string) $value );
+	}
+}
+endif;
+
+if ( ! function_exists( 'the_sfield' ) ) :
+function the_sfield( $name, $source = null ) {
+	echo format_sfield( $name, $source ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped per field type.
+}
+endif;
+
+add_shortcode(
+	'sfield',
+	function ( $atts ) {
+		$atts = shortcode_atts(
+			array(
+				'name'   => '',
+				'source' => '',
+			),
+			$atts,
+			'sfield'
+		);
+		if ( '' === $atts['name'] ) {
+			return '';
+		}
+		return format_sfield( sanitize_key( $atts['name'] ), '' === $atts['source'] ? null : $atts['source'] );
+	}
+);
+
+/**
+ * Register a field group from code, e.g. the output of Tools → Export as PHP.
+ * Call it from your theme's functions.php or a plugin; the group is not editable in the admin.
+ *
+ * @param array $config Group config, including 'key', 'title', 'location' and 'fields'.
+ */
+if ( ! function_exists( 'sfield_add_local_group' ) ) :
+function sfield_add_local_group( array $config ) {
+	CFB_Registry::add_local( $config );
+}
+endif;

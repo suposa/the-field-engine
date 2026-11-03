@@ -1,0 +1,83 @@
+=== Visual Custom Fields ===
+Contributors: suposatech
+Tags: custom fields, field builder, options page, custom post types, repeater
+Requires at least: 5.8
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Build custom fields, options pages, post types and taxonomies visually from the WordPress admin. Powered by Carbon Fields.
+
+== Description ==
+
+Visual Custom Fields lets you create field groups with a drag-and-drop builder, without writing PHP. Every group is
+registered as a real Carbon Fields container, so editors get a fast, familiar editing screen and developers can read
+values with simple template functions.
+
+**Powered by Carbon Fields.** The editing interface, storage and validation on posts, terms, users, comments, menu
+items, options pages and blocks come from the open source [Carbon Fields](https://carbonfields.net/) library by
+htmlburger, which is bundled with the plugin. Visual Custom Fields is an independent project and is not affiliated with
+or endorsed by htmlburger or the Carbon Fields project.
+
+= Features =
+
+* 35 field types: text, textarea, rich text, range, true / false, button group, select, checkbox, radio, image, file,
+  gallery, link, oEmbed, date, time, colour, Google Map, post object, page link, user, taxonomy, relationship,
+  repeater, flexible content, group, clone, tabs and more.
+* Location rules for post types, page templates, categories, terms, users, comments, menu items, options pages and
+  Gutenberg blocks, with AND / OR rule groups.
+* Conditional logic, validation, field width and CSS classes.
+* Options pages under one "Theme Options" menu.
+* Register custom post types and taxonomies without code.
+* Hide items on the post edit screen and set the order of field groups.
+* Local JSON sync, JSON import / export and PHP export.
+* Template API: `get_sfield()`, `the_sfield()` and the `[sfield]` shortcode.
+
+= Reading values =
+
+`
+<?php echo esc_html( get_sfield( 'subtitle' ) ); ?>
+<?php the_sfield( 'footer_text', 'option' ); ?>
+`
+
+== Installation ==
+
+1. Upload the `visual-custom-fields` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
+2. Activate **Visual Custom Fields** on the Plugins screen.
+3. Open **Visual Fields → Add New Field Group** to build your first group.
+
+== Frequently Asked Questions ==
+
+= Do I need to install Carbon Fields separately? =
+
+No. Carbon Fields 3.6 is bundled. If another plugin or your theme already loads Carbon Fields, that copy is used.
+
+= What happens to my data if I deactivate the plugin? =
+
+Values stay in the database as normal post, term, user and option meta. Deleting a field group never deletes stored
+values.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release.
+
+== Credits and licences ==
+
+Visual Custom Fields is free software released under the GNU General Public License version 2 or (at your option) any
+later version. The full licence text is in `license.txt`.
+
+It bundles the following third-party libraries. Their licence notices are kept in the bundled files.
+
+* **Carbon Fields** 3.6.11 by htmlburger: https://github.com/htmlburger/carbon-fields. Licence: GNU GPL version 2 or
+  later, as stated in its licence notice (`vendor/htmlburger/carbon-fields/license.txt`); its package metadata lists
+  GPL-2.0-only. Either way it is compatible with this plugin's GPL-2.0-or-later licence, and the plugin as distributed
+  can always be used under GPL version 2.
+* **Vue** 3.5.13. Copyright (c) 2018-present, Yuxi (Evan) You and Vue contributors. https://vuejs.org. Licence: MIT
+  (`assets/js/vendor/vue.LICENSE.txt`).
+* **SortableJS** 1.15.6. Copyright (c) 2019 All contributors to Sortable. https://github.com/SortableJS/Sortable.
+  Licence: MIT (`assets/js/vendor/Sortable.LICENSE.txt`).
+
+The MIT licence is compatible with the GPL.
