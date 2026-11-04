@@ -103,6 +103,44 @@
 		return el;
 	}
 
+	// Puts a popup that is absolutely positioned inside `host` where there is room for it: below `anchor` when it fits,
+	// otherwise above it (the class `upClass` flips the CSS). `shrink`, if given, is a scrolling element inside the popup
+	// that is cut down when neither side has full room. Sideways the popup starts at the host's left edge and slides left
+	// if it would run past the right edge of the visible area. That area is the nearest scrolling container (the block
+	// editor's meta box area, a modal) or the window.
+	function fitPopup(popup, host, anchor, upClass, shrink) {
+		popup.classList.remove(upClass);
+		popup.style.left = '';
+		popup.style.maxWidth = '';
+		if (shrink) shrink.style.maxHeight = '';
+		var gap = 4;
+		var margin = 8;
+		var area = { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
+		for (var n = host.parentElement; n && n !== document.body; n = n.parentElement) {
+			if (/(auto|scroll)/.test(getComputedStyle(n).overflowY)) {
+				var r = n.getBoundingClientRect();
+				area = { top: Math.max(0, r.top), bottom: Math.min(window.innerHeight, r.bottom), left: Math.max(0, r.left), right: Math.min(window.innerWidth, r.right) };
+				break;
+			}
+		}
+		var b = anchor.getBoundingClientRect();
+		var below = area.bottom - b.bottom - gap - margin;
+		var above = b.top - area.top - gap - margin;
+		var need = popup.offsetHeight;
+		// Above only if there is room for all of it there (or it can shrink to the larger side). Overflow past the top of a
+		// scrolling area cannot be scrolled to, while overflow below can, so a popup that fits nowhere goes below.
+		var up = need > below && (above >= need || (!!shrink && above > below));
+		var room = up ? above : below;
+		if (shrink && need > room) shrink.style.maxHeight = Math.max(96, room - (need - shrink.offsetHeight)) + 'px';
+		popup.classList.toggle(upClass, up);
+
+		popup.style.maxWidth = Math.max(240, area.right - area.left - 2 * margin) + 'px';
+		var u = host.getBoundingClientRect();
+		var want = Math.min(Math.max(u.left, area.left + margin), area.right - margin - popup.offsetWidth);
+		popup.style.left = Math.round(want - u.left) + 'px';
+		return popup.offsetHeight <= room;
+	}
+
 	function initIconPicker(input) {
 		var box = input.closest('.cfb-icon-picker');
 		if (!box || input.dataset.cfbIcon) return;
@@ -250,38 +288,8 @@
 			if (focusButton) button.focus();
 		}
 
-		// Puts the panel where there is room for it: below the button when it fits, otherwise above it, with the grid
-		// shortened if neither side has enough space. Sideways it starts at the field's left edge and slides left if it
-		// would run past the right edge of the visible area. The area is the nearest scrolling container (the block
-		// editor's meta box area, a modal) or the window.
 		function place() {
-			panel.classList.remove('cfb-ip__panel--up');
-			panel.style.left = '';
-			panel.style.maxWidth = '';
-			grid.style.maxHeight = '';
-			var gap = 4;
-			var margin = 8;
-			var area = { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
-			for (var n = ui.parentElement; n && n !== document.body; n = n.parentElement) {
-				if (/(auto|scroll)/.test(getComputedStyle(n).overflowY)) {
-					var r = n.getBoundingClientRect();
-					area = { top: Math.max(0, r.top), bottom: Math.min(window.innerHeight, r.bottom), left: Math.max(0, r.left), right: Math.min(window.innerWidth, r.right) };
-					break;
-				}
-			}
-			var b = bar.getBoundingClientRect();
-			var below = area.bottom - b.bottom - gap - margin;
-			var above = b.top - area.top - gap - margin;
-			var need = panel.offsetHeight;
-			var up = need > below && above > below;
-			var room = up ? above : below;
-			if (need > room) grid.style.maxHeight = Math.max(96, room - (need - grid.offsetHeight)) + 'px';
-			panel.classList.toggle('cfb-ip__panel--up', up);
-
-			panel.style.maxWidth = Math.max(240, area.right - area.left - 2 * margin) + 'px';
-			var u = ui.getBoundingClientRect();
-			var want = Math.min(Math.max(u.left, area.left + margin), area.right - margin - panel.offsetWidth);
-			panel.style.left = Math.round(want - u.left) + 'px';
+			fitPopup(panel, ui, bar, 'cfb-ip__panel--up', grid);
 		}
 
 		function open() {
@@ -369,6 +377,136 @@
 		refresh();
 	}
 
+	// ---- Date, time and date-time fields -----------------------------------------------------------------------------
+	// Carbon draws these with Flatpickr. They get a clear button, and the calendar opens where there is room for it
+	// (above the field near the bottom of a scrolling area) instead of always dropping over the fields below.
+	function initDateField(field, tries) {
+		var wrap = field.querySelector('.flatpickr-wrapper');
+		if (!wrap || wrap.querySelector('.cfb-dp-clear')) return;
+		// Flatpickr keeps its instance on the element Carbon marked as the wrapper (data-wrap).
+		var source = wrap.querySelector('.cf-datetime__inner');
+		var shown = wrap.querySelector('input.cf-datetime__input[type="text"]');
+		var picker = source && source._flatpickr;
+		if (!picker || !shown) {
+			// Flatpickr is set up just after the field is drawn.
+			if ((tries || 0) < 10) setTimeout(function () { initDateField(field, (tries || 0) + 1); }, 150);
+			return;
+		}
+		var clear = makeEl('button', 'cfb-dp-clear', '×');
+		clear.type = 'button';
+		clear.setAttribute('aria-label', iconText.clearDate || 'Clear');
+		clear.title = iconText.clearDate || 'Clear';
+		var toggle = wrap.querySelector('.cf-datetime__button');
+		(toggle || shown).insertAdjacentElement('afterend', clear);
+
+		function sync() { clear.hidden = !shown.value; }
+		clear.addEventListener('click', function () { picker.clear(); });
+		picker.config.onChange.push(sync);
+		picker.config.onValueUpdate.push(sync);
+		picker.config.onOpen.push(function () {
+			var fits = fitPopup(picker.calendarContainer, wrap, wrap, 'cfb-dp-up', null);
+			// In a scrolling area too short for the whole calendar, line its top edge up so the month header is visible.
+			picker.calendarContainer.scrollIntoView({ block: fits ? 'nearest' : 'start' });
+		});
+		sync();
+	}
+
+	// ---- Colour fields -----------------------------------------------------------------------------------------------
+	// Carbon's button always says "Select a color". Show the chosen value on it instead, hand the swatch its colour as a
+	// CSS variable so transparency shows over a checkerboard, and hide the clear button while nothing is chosen. The
+	// picker itself is untouched.
+	function initColorField(field) {
+		var inner = field.querySelector('.cf-color__inner');
+		if (!inner || inner.dataset.cfbColor) return;
+		var input = inner.querySelector('input[type="hidden"]');
+		var preview = inner.querySelector('.cf-color__preview');
+		var text = inner.querySelector('.cf-color__toggle-text');
+		var reset = inner.querySelector('.cf-color__reset');
+		if (!input || !preview || !text || !reset) return;
+		inner.dataset.cfbColor = '1';
+		var placeholder = text.textContent;
+
+		function sync() {
+			var value = input.value || '';
+			var css = value || 'transparent';
+			if (preview.style.getPropertyValue('--cfb-c') !== css) preview.style.setProperty('--cfb-c', css);
+			if (text.textContent !== (value || placeholder)) text.textContent = value || placeholder;
+			text.classList.toggle('is-empty', !value);
+			reset.hidden = !value;
+		}
+		// Carbon updates the swatch's inline colour whenever the value changes, so that is the cue to catch up.
+		new MutationObserver(sync).observe(preview, { attributes: true, attributeFilter: ['style'] });
+		sync();
+	}
+
+	// ---- Repeater shown as a table ----------------------------------------------------------------------------------
+	// A repeater whose display is "Table" is laid out by the stylesheet: each row becomes a line of cells. What CSS cannot
+	// do is the heading line, so it is built here from the sub field labels of the first row, and the column count is
+	// handed to the stylesheet as a variable. Rows come and go as Carbon redraws, so this runs on every change.
+	function syncTable(field) {
+		var body = field.querySelector(':scope > .cf-field__body');
+		var groups = body && body.querySelector(':scope > .cf-complex__groups');
+		var head = body && body.querySelector(':scope > .cfb-tbl-head');
+		var first = groups && groups.querySelector(':scope > .cf-complex__group');
+		if (!first) {
+			if (head) head.remove();
+			return;
+		}
+		var cells = first.querySelectorAll(':scope > .cf-complex__group-body > .cf-field');
+		var labels = Array.prototype.map.call(cells, function (cell) {
+			var label = cell.querySelector('.cf-field__label');
+			return label ? label.textContent : '';
+		});
+		field.style.setProperty('--cfb-cols', String(Math.max(1, labels.length)));
+		var signature = labels.join('\u0001');
+		if (head && head.dataset.signature === signature) return;
+		if (!head) {
+			head = makeEl('div', 'cfb-tbl-head');
+			// The labels stay in every row for screen readers, so the heading line is only for the eye.
+			head.setAttribute('aria-hidden', 'true');
+			body.insertBefore(head, groups);
+		}
+		head.dataset.signature = signature;
+		head.textContent = '';
+		head.appendChild(makeEl('span', 'cfb-tbl-head__spacer'));
+		labels.forEach(function (text) { head.appendChild(makeEl('span', 'cfb-tbl-head__cell', text)); });
+		head.appendChild(makeEl('span', 'cfb-tbl-head__spacer'));
+	}
+
+	// A table needs about this much room per column, plus the number and action columns. Narrower than that (a phone, a
+	// narrow editor) it falls back to stacked rows instead of running off the side.
+	var TABLE_COLUMN = 120;
+	var TABLE_EDGES = 128;
+
+	function initRepeaterTable(field) {
+		if (field.dataset.cfbTable) return;
+		field.dataset.cfbTable = '1';
+		var body = field.querySelector(':scope > .cf-field__body');
+		if (!body) return;
+		function fit() {
+			var cols = parseInt(field.style.getPropertyValue('--cfb-cols'), 10) || 1;
+			field.classList.toggle('cfb-tbl-narrow', body.clientWidth > 0 && body.clientWidth < cols * TABLE_COLUMN + TABLE_EDGES);
+		}
+		new MutationObserver(function () { syncTable(field); fit(); }).observe(body, { childList: true, subtree: true });
+		if (window.ResizeObserver) new ResizeObserver(fit).observe(body);
+		syncTable(field);
+		fit();
+	}
+
+	// The layout menu of a flexible content field opens below its button, or above it when there is no room there.
+	document.addEventListener('click', function (e) {
+		var button = e.target.closest && e.target.closest('.cf-complex__inserter-button');
+		var host = button && button.closest('.cf-complex__inserter');
+		if (!host) return;
+		// Carbon shows the menu as part of handling this click, so look for it once that has been drawn.
+		requestAnimationFrame(function () {
+			var menu = host.querySelector('.cf-complex__inserter-menu');
+			if (!menu || menu.hidden) return;
+			var fits = fitPopup(menu, host, button, 'cfb-menu-up', null);
+			menu.scrollIntoView({ block: fits ? 'nearest' : 'start' });
+		});
+	});
+
 	// An accordion heading opens and closes the fields after it, up to the next accordion heading. The fields belong to
 	// Carbon (React), so the state is kept on the heading and mirrored onto its siblings as a data attribute.
 	function applyAccordions(parent) {
@@ -412,6 +550,9 @@
 		var scope = root.querySelectorAll ? root : document;
 		scope.querySelectorAll('.cfb-ui-range input[type="range"]').forEach(enhance);
 		scope.querySelectorAll('.cfb-icon-picker input[type="text"]').forEach(initIconPicker);
+		scope.querySelectorAll('.cf-field.cf-date, .cf-field.cf-time, .cf-field.cf-date-time').forEach(function (f) { initDateField(f); });
+		scope.querySelectorAll('.cf-field.cf-color').forEach(initColorField);
+		scope.querySelectorAll('.cf-field.cf-complex.cfb-repeater-table').forEach(initRepeaterTable);
 		new Set(Array.prototype.map.call(scope.querySelectorAll('.cf-field.cfb-accordion'), function (el) { return el.parentElement; })).forEach(applyAccordions);
 		scope.querySelectorAll('.cf-field.cfb-ui-group').forEach(openGroup);
 		if (root.matches && root.matches('.cf-field.cfb-ui-group')) openGroup(root);
@@ -443,6 +584,15 @@
 	document.documentElement.addEventListener('mousedown', function (e) {
 		if (Object.prototype.hasOwnProperty.call(e, 'target')) delete e.target;
 	}, true);
+
+	// Escape closes the colour picker, as it does the other pickers. Carbon only closes it on a click outside its field, so
+	// Escape is turned into one, and focus goes back to the field's button.
+	document.addEventListener('keydown', function (e) {
+		if (e.key !== 'Escape' || !document.querySelector('.cf-color__picker')) return;
+		e.preventDefault();
+		document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		if (colorToggle) colorToggle.focus();
+	});
 
 
 	// The block editor saves meta boxes in the background; when that finishes, show anything the server refused to save.

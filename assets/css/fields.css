@@ -136,8 +136,8 @@
 .cfb-ip { position: relative; max-width: 460px; }
 .cfb-ip__bar { display: flex; align-items: stretch; gap: 6px; }
 .cfb-ip__button { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px 4px 6px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #1d2327; cursor: pointer; text-align: left; font-size: 13px; }
-.cfb-ip__button:hover { border-color: #2271b1; }
-.cfb-ip__button:focus-visible, .cfb-ip__clear:focus-visible, .cfb-ip__tab:focus-visible, .cfb-ip__cell:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+.cfb-ip__button:hover { border-color: var(--wp-admin-theme-color, #2271b1); }
+.cfb-ip__button:focus-visible, .cfb-ip__clear:focus-visible, .cfb-dp-clear:focus-visible, .cf-field .cf-color__inner .cf-color__reset:focus-visible, .cfb-ip__tab:focus-visible, .cfb-ip__cell:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); outline-offset: 1px; }
 /* Two classes on purpose: Font Awesome's own stylesheet loads later and sets display and line-height on .fa-solid. */
 .cfb-ip .cfb-ip__preview { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; margin: 0; padding: 0; border: 1px dashed #c3c4c7; border-radius: 3px; background: #f6f7f7; font-size: 18px; line-height: 1; text-align: center; }
 .cfb-ip .cfb-ip__preview.dashicons { font-size: 20px; width: 32px; height: 32px; }
@@ -146,20 +146,284 @@
 .cfb-ip__name.is-empty { color: #787c82; }
 .cfb-ip__caret { flex: 0 0 auto; width: 7px; height: 7px; margin: -3px 2px 0 0; border-right: 2px solid #50575e; border-bottom: 2px solid #50575e; transform: rotate(45deg); }
 .cfb-ip__button[aria-expanded="true"] .cfb-ip__caret { transform: rotate(-135deg); margin-top: 3px; }
-.cfb-ip__clear { flex: 0 0 auto; width: 40px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #50575e; font-size: 20px; line-height: 1; cursor: pointer; }
-.cfb-ip__clear:hover { border-color: #d63638; color: #d63638; }
-.cfb-ip__clear[hidden] { display: none; }
+/* One clear button for the icon, date and colour fields: a 40px square with a drawn cross that is always centred. */
+.cfb-ip__clear, .cfb-dp-clear, .cf-field .cf-color__inner .cf-color__reset { flex: 0 0 40px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #50575e; font-size: 0; line-height: 1; text-decoration: none; cursor: pointer; }
+.cfb-ip__clear::before, .cfb-dp-clear::before, .cf-field .cf-color__inner .cf-color__reset::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cf-field .cf-color__inner .cf-color__reset .dashicons { display: none; }
+.cfb-ip__clear:hover, .cfb-dp-clear:hover, .cf-field .cf-color__inner .cf-color__reset:hover, .cf-field .cf-color__inner .cf-color__reset:focus { border-color: #d63638; color: #d63638; }
+.cfb-ip__clear[hidden], .cfb-dp-clear[hidden], .cf-field .cf-color__inner .cf-color__reset[hidden] { display: none; }
 .cfb-ip__panel { position: absolute; z-index: 1000; top: calc(100% + 4px); left: 0; width: 100%; min-width: 280px; box-sizing: border-box; padding: 8px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
 .cfb-ip__panel[hidden] { display: none; }
 .cfb-ip__panel.cfb-ip__panel--up { top: auto; bottom: calc(100% + 4px); box-shadow: 0 -6px 18px rgba(0, 0, 0, .18); }
 .cfb-ip__search { display: block; width: 100%; margin: 0 0 8px; }
 .cfb-ip__tabs { display: flex; gap: 4px; margin: 0 0 8px; }
 .cfb-ip__tab { padding: 3px 10px; border: 1px solid #dcdcde; border-radius: 12px; background: #f6f7f7; color: #1d2327; font-size: 12px; cursor: pointer; }
-.cfb-ip__tab[aria-pressed="true"] { border-color: #2271b1; background: #2271b1; color: #fff; }
+.cfb-ip__tab[aria-pressed="true"] { border-color: var(--wp-admin-theme-color, #2271b1); background: var(--wp-admin-theme-color, #2271b1); color: #fff; }
 .cfb-ip__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; max-height: 240px; overflow-y: auto; }
 .cfb-ip__cell { display: flex; align-items: center; justify-content: center; height: 38px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #1d2327; font-size: 18px; line-height: 1; cursor: pointer; }
 .cfb-ip .cfb-ip__cell > span { display: inline-block; line-height: 1; }
 .cfb-ip__cell .dashicons { width: 20px; height: 20px; font-size: 20px; }
-.cfb-ip__cell:hover { border-color: #2271b1; background: #f0f6fc; }
-.cfb-ip__cell[aria-selected="true"] { border-color: #2271b1; background: #2271b1; color: #fff; }
+.cfb-ip__cell:hover { border-color: var(--wp-admin-theme-color, #2271b1); background: #f0f6fc; }
+.cfb-ip__cell[aria-selected="true"] { border-color: var(--wp-admin-theme-color, #2271b1); background: var(--wp-admin-theme-color, #2271b1); color: #fff; }
 .cfb-ip__empty { grid-column: 1 / -1; margin: 12px 0; color: #787c82; text-align: center; }
+
+/* Date, time and date-time fields: one row (input, icon button, clear) and a calendar that matches the Icon Picker */
+.cf-field .flatpickr-wrapper { flex-wrap: nowrap; gap: 6px; max-width: 460px; margin-top: 0; }
+.cf-field .flatpickr-wrapper .cf-datetime__input { order: 1; flex: 1 1 auto; min-width: 0; min-height: 40px; margin: 0; padding: 0 12px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #1d2327; font-size: 14px; }
+.cf-field .flatpickr-wrapper .cf-datetime__input:focus { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+.cf-field .flatpickr-wrapper .cf-datetime__button.button { order: 2; flex: 0 0 40px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; min-height: 40px; margin: 0; padding: 0; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #50575e; font-size: 0; line-height: 1; }
+.cf-field .flatpickr-wrapper .cf-datetime__button.button::before { content: "\f508"; font: normal 20px/1 dashicons; }
+.cf-field.cf-time .flatpickr-wrapper .cf-datetime__button.button::before { content: "\f469"; }
+.cf-field .flatpickr-wrapper .cf-datetime__button.button:hover, .cf-field .flatpickr-wrapper .cf-datetime__button.button:focus { border-color: var(--wp-admin-theme-color, #2271b1); background: #fff; color: var(--wp-admin-theme-color, #2271b1); box-shadow: none; }
+.cf-field .flatpickr-wrapper .cf-datetime__button.button:focus-visible { box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+.cf-field .flatpickr-wrapper .cfb-dp-clear { order: 3; flex: 0 0 40px; }
+
+/* The calendar */
+.cf-field .flatpickr-wrapper .flatpickr-calendar { box-sizing: border-box; padding: 0 12px 12px; border: 1px solid #c3c4c7; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .16); color: #1d2327; font-size: 13px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar:not(.noCalendar) { width: 334px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar.noCalendar { width: auto; min-width: 200px; padding: 8px 12px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar::before, .cf-field .flatpickr-wrapper .flatpickr-calendar::after { display: none; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar.cfb-dp-up { top: auto; bottom: calc(100% + 2px); }
+.cf-field .flatpickr-wrapper .flatpickr-calendar.animate.open { animation: cfb-dp-fade .12s ease-out; }
+@keyframes cfb-dp-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Month and year header, previous / next */
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-months { align-items: center; height: 52px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-months .flatpickr-month { height: 52px; overflow: visible; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-current-month { position: static; display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 52px; padding: 0; font-size: 15px; font-weight: 600; line-height: 1; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-current-month .flatpickr-monthDropdown-months { appearance: none; -webkit-appearance: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 6px 22px 6px 8px; border: 0; border-radius: 6px; background: transparent url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27 viewBox=%270 0 10 6%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 fill=%27none%27 stroke=%27%2350575e%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat right 7px center; box-shadow: none; color: inherit; font-size: inherit; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-current-month .flatpickr-monthDropdown-months:hover { background-color: #f0f0f1; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-current-month .numInputWrapper { width: 5.5ch; border-radius: 6px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-current-month .numInputWrapper:hover { background: #f0f0f1; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-current-month input.cur-year { height: auto; min-height: 0; padding: 6px 0 6px 6px; border: 0; background: transparent; box-shadow: none; color: inherit; font-size: inherit; font-weight: 600; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-prev-month, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-next-month { top: 10px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; color: #50575e; fill: #50575e; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-prev-month { left: 0; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-next-month { right: 0; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-prev-month:hover, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-next-month:hover { background: #f0f0f1; color: var(--wp-admin-theme-color, #2271b1); }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-prev-month:hover svg, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-next-month:hover svg { fill: var(--wp-admin-theme-color, #2271b1); }
+
+/* Weekdays and days */
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-weekdays { height: 30px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar span.flatpickr-weekday { color: #787c82; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day { height: 38px; max-width: 42px; margin: 1px 0; border: 1px solid transparent; border-radius: 8px; color: #1d2327; font-weight: 400; line-height: 36px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day:hover, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day:focus { border-color: transparent; background: #f0f6fc; color: #1d2327; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.today { border-color: var(--wp-admin-theme-color, #2271b1); color: var(--wp-admin-theme-color, #2271b1); font-weight: 600; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.today:hover, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.today:focus { border-color: var(--wp-admin-theme-color, #2271b1); background: #f0f6fc; color: var(--wp-admin-theme-color, #2271b1); }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.selected, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.selected:hover, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.selected:focus, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.selected.today { border-color: var(--wp-admin-theme-color, #2271b1); background: var(--wp-admin-theme-color, #2271b1); color: #fff; font-weight: 600; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.prevMonthDay, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.nextMonthDay { color: #a7aaad; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.flatpickr-disabled, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-day.flatpickr-disabled:hover { background: transparent; color: #c3c4c7; cursor: not-allowed; }
+
+/* Time */
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time { height: 48px; max-height: 48px; margin-top: 8px; border-top: 1px solid #dcdcde; line-height: 48px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar.noCalendar .flatpickr-time { height: 48px; margin-top: 0; border-top: 0; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time input { color: #1d2327; font-size: 15px; font-weight: 600; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time .numInputWrapper { height: 36px; margin: 6px 0; border-radius: 6px; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time .numInputWrapper:hover, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time .flatpickr-am-pm:hover, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time input:focus, .cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time .flatpickr-am-pm:focus { background: #f0f0f1; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time .flatpickr-time-separator { color: #787c82; font-weight: 600; }
+.cf-field .flatpickr-wrapper .flatpickr-calendar .flatpickr-time .flatpickr-am-pm { height: 36px; margin: 6px 0; border-radius: 6px; color: #1d2327; font-size: 13px; font-weight: 600; line-height: 36px; }
+
+/* Colour field: a 40px control with a swatch and the chosen value, like the other pickers */
+.cf-field .cf-color__inner { gap: 6px; max-width: 460px; }
+.cf-field .cf-color__inner .cf-color__toggle.button { flex: 1 1 auto; display: flex; align-items: center; box-sizing: border-box; min-width: 0; height: 40px; min-height: 40px; padding: 0 12px 0 0; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #1d2327; font-size: 14px; line-height: 1; text-align: left; box-shadow: none; }
+.cf-field .cf-color__inner .cf-color__toggle.button:hover { border-color: var(--wp-admin-theme-color, #2271b1); background: #fff; color: #1d2327; }
+.cf-field .cf-color__inner .cf-color__toggle.button:focus-visible { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+.cf-field .cf-color__inner .cf-color__preview { top: 5px; bottom: 5px; left: 5px; width: 30px; height: 30px; box-sizing: border-box; border: 1px solid rgba(0, 0, 0, .18); border-radius: 4px; background: linear-gradient(var(--cfb-c, transparent), var(--cfb-c, transparent)), repeating-conic-gradient(#d5d6d8 0% 25%, #fff 0% 50%) 50% / 10px 10px !important; }
+.cf-field .cf-color__inner .cf-color__toggle:hover .cf-color__preview, .cf-field .cf-color__inner .cf-color__toggle:active .cf-color__preview { border-color: rgba(0, 0, 0, .35); }
+.cf-field .cf-color__inner .cf-color__toggle-text { margin-left: 46px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-field .cf-color__inner .cf-color__toggle-text.is-empty { color: #787c82; }
+
+/* Colour picker popup. It is the Sketch picker from react-color, which styles itself inline, so these rules need !important. */
+.cf-color__picker .components-popover__content { border: 1px solid #dcdcde; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .2); }
+.cf-color__picker .sketch-picker { box-sizing: border-box !important; width: 280px !important; padding: 14px 14px 8px !important; border-radius: 12px !important; box-shadow: none !important; }
+
+/* Saturation and brightness area, with a larger ring as its handle */
+.cf-color__picker .sketch-picker > div:first-child { padding-bottom: 62% !important; border-radius: 8px; }
+.cf-color__picker .sketch-picker div[style*="width: 4px"][style*="height: 4px"] { box-sizing: border-box; width: 16px !important; height: 16px !important; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 6px rgba(0, 0, 0, .35) !important; transform: translate(-50%, -50%) !important; }
+
+/* Hue and opacity sliders with round handles, and the preview swatch */
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) { align-items: center; margin-top: 14px; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) > div:first-child { padding: 0 !important; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) > div:first-child > div { height: 14px !important; overflow: visible !important; border-radius: 7px; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) > div:first-child > div + div { margin-top: 10px !important; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) > div:first-child > div div { border-radius: 7px; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) > div:first-child > div .hue-horizontal { padding: 0 !important; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) > div:first-child > div div[style*="margin: 0px 3px"] { margin: 0 !important; }
+.cf-color__picker .sketch-picker div[style*="width: 4px"][style*="height: 8px"] { box-sizing: border-box; width: 18px !important; height: 18px !important; margin-top: -2px !important; border: 3px solid #fff; border-radius: 50% !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1px 4px rgba(0, 0, 0, .4) !important; transform: translateX(-50%) !important; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) > div:nth-child(2) { width: 36px !important; height: 36px !important; margin: 0 0 0 16px !important; border-radius: 8px !important; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(2) > div:nth-child(2) div { border-radius: 8px !important; }
+
+/* Hex, R, G, B and A inputs */
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(3) { padding-top: 14px !important; }
+.cf-color__picker .sketch-picker input { box-sizing: border-box !important; width: 100% !important; height: 34px; min-height: 0; padding: 0 6px !important; border-radius: 6px !important; background: #fff; box-shadow: inset 0 0 0 1px #8c8f94 !important; color: #1d2327; font-size: 13px !important; text-align: center; }
+.cf-color__picker .sketch-picker input:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--wp-admin-theme-color, #2271b1) !important; }
+.cf-color__picker .sketch-picker label { padding: 6px 0 4px !important; color: #787c82 !important; font-size: 10px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase !important; }
+
+/* Palette swatches */
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(4) { gap: 0; margin: 4px -14px 0 !important; padding: 14px 0 2px 14px !important; border-top: 1px solid #dcdcde !important; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(4) > div { width: 28px !important; height: 28px !important; margin: 0 8px 12px 0 !important; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(4) > div div[title] { border-radius: 8px !important; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18) !important; transition: transform .1s; }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(4) > div div[title]:hover { transform: scale(1.12); }
+.cf-color__picker .sketch-picker > .flexbox-fix:nth-child(4) > div div[title]:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1) !important; outline-offset: 2px; }
+
+/* Basic inputs: the same 40px height, border and focus ring as the pickers */
+.cf-field .cf-text__input, .cf-field .cf-textarea__input, .cf-field .cf-select__input { border-color: #8c8f94; color: #1d2327; font-size: 14px; }
+.cf-field .cf-text__input { min-height: 40px; padding: 0 12px; }
+.cf-field .cf-textarea__input { min-height: 96px; padding: 10px 12px; line-height: 1.5; }
+.cf-field .cf-select__input { min-height: 40px; padding: 0 38px 0 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5l4.5 4.5 4.5-4.5' fill='none' stroke='%2350575e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: right 14px center; background-size: 12px 8px; }
+.cf-field .cf-text__input::placeholder, .cf-field .cf-textarea__input::placeholder { color: #8c8f94; }
+.cf-field .cf-text__input:focus, .cf-field .cf-textarea__input:focus, .cf-field .cf-select__input:focus { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+
+/* Repeater rows: a rounded card with a header, quiet icon buttons and a divider above the fields */
+.cf-complex--grid.cf-complex .cf-complex__group { border: 1px solid #dcdcde; border-radius: 8px; background: #fff; transition: border-color .12s; }
+.cf-complex--grid.cf-complex .cf-complex__group:hover { border-color: #a7aaad; }
+.cf-complex--grid.cf-complex .cf-complex__group-head { min-height: 44px; border: 0; border-radius: 7px 7px 0 0; background: #f6f7f7; color: #1d2327; font-size: 14px; }
+.cf-complex--grid.cf-complex .cf-complex__group:has(> .cf-complex__group-body[hidden]) > .cf-complex__group-head { border-radius: 7px; }
+.cf-complex--grid.cf-complex .cf-complex__group-index { width: 44px; height: 44px; border-right: 1px solid #dcdcde; color: #50575e; }
+.cf-complex--grid.cf-complex .cf-complex__group-title { padding: 0 14px; }
+.cf-complex--grid.cf-complex .cf-complex__group-body { padding: 4px 4px 8px; border: 0; border-top: 1px solid #dcdcde; border-radius: 0 0 7px 7px; }
+.cf-complex--grid.cf-complex .cf-complex__group-placeholder::before { border-color: #c3c4c7; border-radius: 8px; }
+.cf-complex--grid.cf-complex .cf-complex__group-actions--grid { top: 6px; right: 8px; gap: 2px; }
+.cf-complex--grid.cf-complex .cf-complex__group-action { align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; margin: 0; border-radius: 6px; color: #646970; }
+.cf-complex--grid.cf-complex .cf-complex__group-action:hover { background: #e9eaeb; color: #1d2327; }
+.cf-complex--grid.cf-complex .cf-complex__group-action:has(.dashicons-trash):hover { background: #fcf0f1; color: #d63638; }
+.cf-complex--grid.cf-complex .cf-complex__group-action:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); outline-offset: -2px; }
+
+/* Add Entry and Collapse All */
+.cf-complex--grid.cf-complex .cf-complex__actions { gap: 8px; margin-top: 14px; }
+.cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__inserter-button.button, .cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__toggler.button { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 36px; padding: 0 14px; border-radius: 4px; font-size: 13px; font-weight: 500; line-height: 1; }
+.cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__inserter-button.button { gap: 8px; border: 1px solid var(--wp-admin-theme-color, #2271b1); background: var(--wp-admin-theme-color, #2271b1); color: #fff; }
+.cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__inserter-button.button::before { content: ""; width: 12px; height: 12px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__inserter-button.button:hover, .cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__inserter-button.button:focus { border-color: var(--wp-admin-theme-color, #2271b1); background: var(--wp-admin-theme-color, #2271b1); color: #fff; filter: brightness(.92); }
+.cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__toggler.button { border: 1px solid #8c8f94; background: #fff; color: #50575e; }
+.cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__toggler.button:hover, .cf-complex--grid.cf-complex .cf-complex__actions .cf-complex__toggler.button:focus { border-color: var(--wp-admin-theme-color, #2271b1); background: #fff; color: var(--wp-admin-theme-color, #2271b1); }
+
+/* Empty repeater: a dashed card with the same filled Add Entry button */
+.cf-complex--grid.cf-complex .cf-complex__placeholder { padding: 14px 16px 16px; border: 1px dashed #c3c4c7; border-radius: 8px; background: #fafafa; }
+.cf-complex--grid.cf-complex .cf-complex__placeholder-label.cf-complex__placeholder-label { margin: 0 0 12px; color: #646970; }
+.cf-complex--grid.cf-complex .cf-complex__placeholder .cf-complex__inserter-button.button { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 36px; padding: 0 14px; border: 1px solid var(--wp-admin-theme-color, #2271b1); border-radius: 4px; background: var(--wp-admin-theme-color, #2271b1); color: #fff; font-size: 13px; font-weight: 500; line-height: 1; }
+.cf-complex--grid.cf-complex .cf-complex__placeholder .cf-complex__inserter-button.button::before { content: ""; width: 12px; height: 12px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cf-complex--grid.cf-complex .cf-complex__placeholder .cf-complex__inserter-button.button:hover, .cf-complex--grid.cf-complex .cf-complex__placeholder .cf-complex__inserter-button.button:focus { border-color: var(--wp-admin-theme-color, #2271b1); background: var(--wp-admin-theme-color, #2271b1); color: #fff; filter: brightness(.92); }
+
+/* Layout menu of flexible content: a light card that opens below the button */
+.cf-field .cf-complex__inserter .cf-complex__inserter-menu { top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px; padding: 4px; border: 1px solid #dcdcde; border-radius: 8px !important; background: #fff !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .16) !important; transform: none; }
+.cf-field .cf-complex__inserter .cf-complex__inserter-menu::before, .cf-field .cf-complex__inserter .cf-complex__inserter-menu::after { display: none !important; }
+.cf-field .cf-complex__inserter .cf-complex__inserter-menu .cf-complex__inserter-item { padding: 9px 12px; border-radius: 6px; color: #1d2327 !important; font-size: 13px; font-weight: 500; }
+.cf-field .cf-complex__inserter .cf-complex__inserter-menu .cf-complex__inserter-item:hover { background: #f0f6fc; color: var(--wp-admin-theme-color, #2271b1) !important; }
+.cf-field .cf-complex__inserter .cf-complex__inserter-menu.cfb-menu-up { top: auto; bottom: calc(100% + 6px); }
+
+/* Repeater shown as a table: column headings, numbered rows, one cell per sub field. fields.js builds the heading line. */
+.cf-field.cf-complex.cfb-repeater-table .cfb-tbl-head, .cf-field.cf-complex.cfb-repeater-table .cf-complex__group { display: grid; grid-template-columns: 44px repeat(var(--cfb-cols, 1), minmax(120px, 1fr)) 84px; }
+.cf-field.cf-complex.cfb-repeater-table .cfb-tbl-head { border: 1px solid #dcdcde; border-radius: 6px 6px 0 0; background: #fff; color: #1d2327; font-size: 13px; }
+.cf-field.cf-complex.cfb-repeater-table .cfb-tbl-head__cell { overflow: hidden; padding: 11px 12px; border-left: 1px solid #dcdcde; text-overflow: ellipsis; white-space: nowrap; }
+.cf-field.cf-complex.cfb-repeater-table .cfb-tbl-head__spacer { background: #f6f7f7; }
+.cf-field.cf-complex.cfb-repeater-table .cfb-tbl-head__spacer:last-child { border-left: 1px solid #dcdcde; }
+
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group { margin: 0; border: 1px solid #dcdcde; border-top: 0; border-radius: 0; background: #fff; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group:hover { border-color: #dcdcde; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group:last-child { border-radius: 0 0 6px 6px; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group-head { grid-column: 1; grid-row: 1; justify-content: center; align-items: center; min-height: 0; padding: 0; border: 0; border-right: 1px solid #dcdcde; border-radius: 0; background: #f6f7f7; color: #8c8f94; font-size: 13px; font-weight: 400; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group:last-child .cf-complex__group-head { border-radius: 0 0 0 5px; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group-index { width: auto; height: auto; border: 0; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group-title { display: none; }
+
+/* The sub fields sit straight in the row's grid, one per column, with their labels left to screen readers */
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group-body, .cf-field.cf-complex.cfb-repeater-table .cf-complex__group-body[hidden] { display: contents; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group-body > .cf-field { position: relative; grid-row: 1; min-width: 0; margin: 0; padding: 8px; border: 0; border-left: 1px solid #dcdcde; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group-body > .cf-field > .cf-field__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Row actions live in the last column and come up on hover; collapsing makes no sense in a table */
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group-actions--grid { position: static; grid-column: -2 / -1; grid-row: 1; justify-content: center; gap: 2px; padding: 0 8px; border-left: 1px solid #dcdcde; background: #f6f7f7; opacity: .45; transition: opacity .12s; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group:last-child .cf-complex__group-actions--grid { border-radius: 0 0 5px 0; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group:hover .cf-complex__group-actions--grid, .cf-field.cf-complex.cfb-repeater-table .cf-complex__group:focus-within .cf-complex__group-actions--grid { opacity: 1; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__group-action:has(.dashicons-arrow-up), .cf-field.cf-complex.cfb-repeater-table .cf-complex__group-action:has(.dashicons-arrow-down) { display: none; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__toggler.button { display: none; }
+.cf-field.cf-complex.cfb-repeater-table .cf-complex__actions { justify-content: flex-end; }
+
+/* Too narrow for the columns: the table falls back to stacked rows (fields.js toggles cfb-tbl-narrow) */
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cfb-tbl-head { display: none; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group { position: relative; display: block; margin: 0 0 12px; border: 1px solid #dcdcde; border-radius: 8px; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group:last-child { margin-bottom: 0; border-radius: 8px; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group-head { justify-content: flex-start; min-height: 44px; padding: 0 14px; border: 0; border-bottom: 1px solid #dcdcde; border-radius: 7px 7px 0 0; color: #50575e; font-weight: 600; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group-title { display: flex; align-items: center; padding: 0 0 0 10px; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group-body, .cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group-body[hidden] { display: block; padding: 4px 4px 8px; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group-body > .cf-field { padding: 8px 12px; border-left: 0; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group-body > .cf-field > .cf-field__head { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group-actions--grid { position: absolute; top: 6px; right: 8px; padding: 0; border: 0; border-radius: 0; background: transparent; opacity: 1; }
+.cf-field.cf-complex.cfb-repeater-table.cfb-tbl-narrow .cf-complex__group:last-child .cf-complex__group-actions--grid { border-radius: 0; }
+/* A table's minimum width must not stretch the editor around it; fields.js measures the real room and stacks it when short. */
+.cf-field.cf-complex.cfb-repeater-table { contain: inline-size; }
+
+/* ---- Review pass: the remaining field types, brought in line with the pickers ---- */
+
+/* Checkbox, checkbox set and radio: a larger control, a gap before the label, the admin accent colour */
+.cf-field.cf-checkbox:not(.cfb-ui-toggle) .cf-checkbox__input, .cf-field .cf-set__input { width: 18px; height: 18px; margin: 0; accent-color: var(--wp-admin-theme-color, #2271b1); }
+.cf-field .cf-checkbox__label, .cf-field .cf-set__label, .cf-field.cf-radio:not(.cf-radio-image):not(.cfb-ui-buttons) .cf-radio__label { margin-left: 10px; color: #1d2327; font-size: 14px; }
+.cf-field.cfb-ui-toggle .cf-checkbox__label { margin-left: 0; }
+.cf-field .cf-set__list-item, .cf-field.cf-radio:not(.cf-radio-image):not(.cfb-ui-buttons) .cf-radio__list-item { padding: 5px 0; }
+.cf-field.cf-radio:not(.cf-radio-image):not(.cfb-ui-buttons) .cf-radio__input[type="checkbox"] { width: 18px; height: 18px; border-color: #8c8f94; }
+.cf-field.cf-radio:not(.cf-radio-image):not(.cfb-ui-buttons) .cf-radio__input[type="checkbox"]:checked { border-color: var(--wp-admin-theme-color, #2271b1); }
+.cf-field.cf-radio:not(.cf-radio-image):not(.cfb-ui-buttons) .cf-radio__input[type="checkbox"]:checked::before { width: 10px; height: 10px; margin: 3px; background-color: var(--wp-admin-theme-color, #2271b1); }
+.cf-field.cfb-ui-toggle .cf-checkbox__input:checked { background: var(--wp-admin-theme-color, #2271b1); }
+.cf-field.cfb-ui-toggle .cf-checkbox__input:focus-visible { outline-color: var(--wp-admin-theme-color, #2271b1); }
+
+/* Button group: 40px tall like the inputs */
+.cf-field.cfb-ui-buttons .cf-radio__label { box-sizing: border-box; display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-color: #8c8f94; background: #fff; color: #1d2327; font-size: 14px; line-height: 1; }
+.cf-field.cfb-ui-buttons .cf-radio__label:hover { background: #f6f7f7; }
+.cf-field.cfb-ui-buttons .cf-radio__input:checked + .cf-radio__label { border-color: var(--wp-admin-theme-color, #2271b1); background: var(--wp-admin-theme-color, #2271b1); color: #fff; }
+.cf-field.cfb-ui-buttons .cf-radio__input:focus-visible + .cf-radio__label { outline-color: var(--wp-admin-theme-color, #2271b1); }
+
+/* Range */
+.cf-field.cfb-ui-range input[type="range"] { accent-color: var(--wp-admin-theme-color, #2271b1); }
+.cf-field.cfb-ui-range .cfb-range-value { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 36px; padding: 0 10px; border-color: #8c8f94; font-size: 14px; }
+
+/* Multi select */
+.cf-field .cf-multiselect__control { min-height: 40px !important; border-color: #8c8f94 !important; border-radius: 4px !important; background: #fff; box-shadow: none !important; }
+.cf-field .cf-multiselect__control--is-focused { border-color: var(--wp-admin-theme-color, #2271b1) !important; box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1) !important; }
+.cf-field .cf-multiselect__placeholder { color: #8c8f94 !important; font-size: 14px !important; }
+.cf-field .cf-multiselect__multi-value { border-radius: 4px !important; background: #f0f6fc !important; }
+.cf-field .cf-multiselect__multi-value__label { color: #1d2327 !important; font-size: 13px !important; }
+.cf-field .cf-multiselect__menu { overflow: hidden; border: 1px solid #dcdcde; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .16) !important; }
+.cf-field .cf-multiselect__option--is-focused { background: #f0f6fc !important; }
+.cf-field .cf-multiselect__option--is-selected { background: var(--wp-admin-theme-color, #2271b1) !important; color: #fff !important; }
+
+/* oEmbed, Map and Relationship search boxes */
+.cf-field .cf-search-input__inner { min-height: 40px; border-color: #8c8f94; font-size: 14px; }
+.cf-field .cf-search-input__inner:focus { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+.cf-field .cf-association__bar { border-color: #8c8f94; border-radius: 4px 4px 0 0; }
+.cf-field .cf-association__bar .cf-search-input__inner { border: 0; box-shadow: none; }
+.cf-field .cf-association__bar .cf-search-input__inner:focus { border-color: transparent; box-shadow: none; }
+.cf-field .cf-association__bar:focus-within { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+.cf-field .cf-association__cols { border-color: #8c8f94; border-radius: 0 0 4px 4px; }
+
+/* Image, File and Gallery: a dashed card and a button that matches the others */
+.cf-field .cf-file__inner { border-color: #c3c4c7; border-radius: 8px; background: #fafafa; }
+.cf-field .cf-file__browse.button, .cf-field .cf-media-gallery__browse.button { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 36px; padding: 0 14px; border: 1px solid var(--wp-admin-theme-color, #2271b1); border-radius: 4px; background: #fff; color: var(--wp-admin-theme-color, #2271b1); font-size: 13px; font-weight: 500; line-height: 1; }
+.cf-field .cf-file__browse.button:hover, .cf-field .cf-file__browse.button:focus, .cf-field .cf-media-gallery__browse.button:hover, .cf-field .cf-media-gallery__browse.button:focus { border-color: var(--wp-admin-theme-color, #2271b1); background: #f0f6fc; color: var(--wp-admin-theme-color, #2271b1); }
+
+/* Group and Link: the same 8px corners as the rest */
+.cf-field.cfb-ui-single .cf-complex__group-body { border-radius: 8px; }
+.cf-field.cfb-ui-single .cf-complex__placeholder { border-radius: 8px; }
+
+/* User and term screens put the label in a left column (Carbon); WordPress stacks that column on narrow screens, so stack the label too */
+@media (max-width: 782px) {
+	body .cf-container-user-meta .cf-container__fields > .cf-field > .cf-field__head,
+	body.term-php .cf-container__fields > .cf-field:not(.cf-field--has-width) > .cf-field__head { position: static; margin-bottom: 6px; }
+}
+
+/* WordPress styles every label inside a profile or term form table (!important), which closes up the gap before our labels */
+.form-table td fieldset .cf-field .cf-checkbox__label,
+.form-table td fieldset .cf-field .cf-set__label,
+.form-table td fieldset .cf-field.cf-radio:not(.cf-radio-image):not(.cfb-ui-buttons) .cf-radio__label { margin: 0 0 0 10px !important; }
+.form-table td fieldset .cf-field.cfb-ui-toggle .cf-checkbox__label { margin-left: 0 !important; }
+.form-table td fieldset .cf-field.cfb-ui-buttons .cf-radio__label { margin: 0 0 0 -1px !important; }
+.form-table td fieldset .cf-field.cfb-ui-buttons .cf-radio__list-item:first-child .cf-radio__label { margin-left: 0 !important; }
+
+/* The multi select's little search box must not pick up the generic input look, or the control grows taller than 40px */
+.cf-field .cf-multiselect__input input { min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+.cf-field .cf-multiselect__option { color: #1d2327 !important; font-size: 14px !important; }
+.cf-field .cf-multiselect__option--is-focused { background: #f0f6fc !important; color: #1d2327 !important; }
+.cf-field .cf-multiselect__option--is-selected, .cf-field .cf-multiselect__option--is-selected.cf-multiselect__option--is-focused { background: var(--wp-admin-theme-color, #2271b1) !important; color: #fff !important; }
+
+/* In the block editor Carbon strips the border from every search box (right for the relationship bar, wrong for these two) */
+.cf-field.cf-oembed .cf-search-input__inner, .cf-field.cf-map .cf-search-input__inner { border: 1px solid #8c8f94; border-radius: 4px; }
+.cf-field.cf-oembed .cf-search-input__inner:focus, .cf-field.cf-map .cf-search-input__inner:focus { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }

@@ -731,12 +731,14 @@ class CFB_Field_Types {
 						'key'     => 'layout',
 						'label'   => __( 'Display', 'visual-custom-fields' ),
 						'type'    => 'select',
-						'default' => 'grid',
+						'default' => 'table',
 						'options' => array(
+							'table'             => 'Table',
 							'grid'              => 'Stacked rows',
 							'tabbed-horizontal' => 'Tabs (horizontal)',
 							'tabbed-vertical'   => 'Tabs (vertical)',
 						),
+						'help'    => __( 'Table puts each sub field in its own column, with a numbered row. It suits a few short fields, and falls back to stacked rows when the field has several layouts.', 'visual-custom-fields' ),
 					),
 					array(
 						'key'   => 'singular',

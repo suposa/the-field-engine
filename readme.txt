@@ -71,8 +71,8 @@ $lat = $map ? (float) $map['lat'] : 0;
 This plugin does not contact any external service by itself. The one exception is the optional **Google Map** field, provided by the bundled Carbon Fields library.
 
 * **What it is:** the Google Maps JavaScript API (https://maps.googleapis.com), used to show the map and search for places.
-* **When it loads:** only on an admin screen that displays a Google Map field, and only if you add that field to a group and enter your own Google Maps API key. If you never use a Google Map field, nothing is loaded from Google.
-* **What is sent:** the browser of the person editing connects directly to Google's servers, so Google receives the usual request data (such as IP address and browser details), your API key, and any place searches made in the field. Nothing is sent from your server.
+* **When it loads:** only on an admin screen that displays a Google Map field. If you never add a Google Map field to a group, nothing is loaded from Google. The field needs your own Google Maps API key, which you enter under Tools & Settings; without one, Google shows an error instead of a map.
+* **What is sent:** the browser of the person editing connects directly to Google's servers, so Google receives the usual request data (such as IP address and browser details), your API key if you have entered one, and any place searches made in the field. Nothing is sent from your server.
 * **Terms and privacy:** [Google Maps Platform Terms of Service](https://cloud.google.com/maps-platform/terms) and [Google Privacy Policy](https://policies.google.com/privacy).
 
 == Installation ==

@@ -830,12 +830,21 @@ class CFB_Registrar {
 				if ( ! self::apply_complex( $field, $def ) ) {
 					return null;
 				}
+				// The table display is a class on the field; fields.js lays it out. One layout only: with several, rows differ.
+				if ( self::is_table( $def ) ) {
+					$def['classes'] = trim( $def['classes'] . ' cfb-repeater-table' );
+				}
 				break;
 		}
 
 		self::apply_common( $field, $def, $siblings );
 
 		return $field;
+	}
+
+	/** Whether a repeater is shown as a table: asked for, and a single layout (flexible content keeps stacked rows). */
+	private static function is_table( array $def ) {
+		return isset( $def['settings']['layout'], $def['groups'] ) && 'table' === $def['settings']['layout'] && 1 === count( $def['groups'] );
 	}
 
 	private static function apply_complex( $field, array $def ) {
@@ -863,7 +872,8 @@ class CFB_Registrar {
 			return false;
 		}
 
-		if ( ! empty( $s['layout'] ) && 'grid' !== $s['layout'] ) {
+		// "Table" is drawn on top of Carbon's own stacked layout, so it, like stacked rows, sets no Carbon layout.
+		if ( ! empty( $s['layout'] ) && ! in_array( $s['layout'], array( 'grid', 'table' ), true ) ) {
 			$field->set_layout( $s['layout'] );
 		}
 		$labels = array();
@@ -872,6 +882,13 @@ class CFB_Registrar {
 		}
 		if ( ! empty( $s['plural'] ) ) {
 			$labels['plural_name'] = $s['plural'];
+		}
+		// A table reads "Add Row" unless the field names its entries.
+		if ( self::is_table( $def ) ) {
+			$labels += array(
+				'singular_name' => __( 'Row', 'visual-custom-fields' ),
+				'plural_name'   => __( 'Rows', 'visual-custom-fields' ),
+			);
 		}
 		if ( $labels ) {
 			$field->setup_labels( $labels );

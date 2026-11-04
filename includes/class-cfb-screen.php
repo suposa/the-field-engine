@@ -60,14 +60,15 @@ class CFB_Screen {
 				'fontawesome' => add_query_arg( 'ver', filemtime( CFB_DIR . 'assets/data/icons-fontawesome.json' ), CFB_URL . 'assets/data/icons-fontawesome.json' ),
 				'faCss'       => add_query_arg( 'ver', CFB_VERSION, CFB_URL . 'assets/vendor/fontawesome/css/all.min.css' ),
 				'text'        => array(
-					'choose' => __( 'Choose an icon', 'visual-custom-fields' ),
-					'search' => __( 'Search icons', 'visual-custom-fields' ),
-					'clear'  => __( 'Clear icon', 'visual-custom-fields' ),
-					'none'   => __( 'No icons found', 'visual-custom-fields' ),
-					'all'    => __( 'All', 'visual-custom-fields' ),
-					'dash'   => __( 'Dashicons', 'visual-custom-fields' ),
-					'fa'     => __( 'Font Awesome', 'visual-custom-fields' ),
-					'more'   => __( 'Show more', 'visual-custom-fields' ),
+					'choose'    => __( 'Choose an icon', 'visual-custom-fields' ),
+					'search'    => __( 'Search icons', 'visual-custom-fields' ),
+					'clear'     => __( 'Clear icon', 'visual-custom-fields' ),
+					'clearDate' => __( 'Clear date', 'visual-custom-fields' ),
+					'none'      => __( 'No icons found', 'visual-custom-fields' ),
+					'all'       => __( 'All', 'visual-custom-fields' ),
+					'dash'      => __( 'Dashicons', 'visual-custom-fields' ),
+					'fa'        => __( 'Font Awesome', 'visual-custom-fields' ),
+					'more'      => __( 'Show more', 'visual-custom-fields' ),
 				),
 			)
 		);
