@@ -122,3 +122,44 @@
 	font: normal 16px/1 dashicons;
 	vertical-align: -3px;
 }
+
+/* Accordion: a heading that opens and closes the fields below it */
+.cf-field.cfb-accordion { cursor: pointer; user-select: none; }
+.cf-field.cfb-accordion h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.cf-field.cfb-accordion h3::before { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; margin-top: -3px; }
+.cf-field.cfb-accordion[aria-expanded='false'] h3::before { transform: rotate(-45deg); margin-top: 0; }
+.cf-field.cfb-accordion:focus-visible { outline: 2px solid #2271b1; outline-offset: -2px; }
+.cf-field[data-cfb-acc-closed] { display: none !important; }
+
+/* Icon Picker: a button showing the chosen icon that opens a searchable grid of icons */
+.cf-field.cfb-icon-picker input[hidden] { display: none !important; }
+.cfb-ip { position: relative; max-width: 460px; }
+.cfb-ip__bar { display: flex; align-items: stretch; gap: 6px; }
+.cfb-ip__button { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px 4px 6px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #1d2327; cursor: pointer; text-align: left; font-size: 13px; }
+.cfb-ip__button:hover { border-color: #2271b1; }
+.cfb-ip__button:focus-visible, .cfb-ip__clear:focus-visible, .cfb-ip__tab:focus-visible, .cfb-ip__cell:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+/* Two classes on purpose: Font Awesome's own stylesheet loads later and sets display and line-height on .fa-solid. */
+.cfb-ip .cfb-ip__preview { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; margin: 0; padding: 0; border: 1px dashed #c3c4c7; border-radius: 3px; background: #f6f7f7; font-size: 18px; line-height: 1; text-align: center; }
+.cfb-ip .cfb-ip__preview.dashicons { font-size: 20px; width: 32px; height: 32px; }
+.cfb-ip .cfb-ip__preview[class*="fa-"], .cfb-ip .cfb-ip__preview.dashicons { border-style: solid; border-color: #dcdcde; background: #fff; }
+.cfb-ip__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfb-ip__name.is-empty { color: #787c82; }
+.cfb-ip__caret { flex: 0 0 auto; width: 7px; height: 7px; margin: -3px 2px 0 0; border-right: 2px solid #50575e; border-bottom: 2px solid #50575e; transform: rotate(45deg); }
+.cfb-ip__button[aria-expanded="true"] .cfb-ip__caret { transform: rotate(-135deg); margin-top: 3px; }
+.cfb-ip__clear { flex: 0 0 auto; width: 40px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #50575e; font-size: 20px; line-height: 1; cursor: pointer; }
+.cfb-ip__clear:hover { border-color: #d63638; color: #d63638; }
+.cfb-ip__clear[hidden] { display: none; }
+.cfb-ip__panel { position: absolute; z-index: 1000; top: calc(100% + 4px); left: 0; width: 100%; min-width: 280px; box-sizing: border-box; padding: 8px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.cfb-ip__panel[hidden] { display: none; }
+.cfb-ip__panel.cfb-ip__panel--up { top: auto; bottom: calc(100% + 4px); box-shadow: 0 -6px 18px rgba(0, 0, 0, .18); }
+.cfb-ip__search { display: block; width: 100%; margin: 0 0 8px; }
+.cfb-ip__tabs { display: flex; gap: 4px; margin: 0 0 8px; }
+.cfb-ip__tab { padding: 3px 10px; border: 1px solid #dcdcde; border-radius: 12px; background: #f6f7f7; color: #1d2327; font-size: 12px; cursor: pointer; }
+.cfb-ip__tab[aria-pressed="true"] { border-color: #2271b1; background: #2271b1; color: #fff; }
+.cfb-ip__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; max-height: 240px; overflow-y: auto; }
+.cfb-ip__cell { display: flex; align-items: center; justify-content: center; height: 38px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #1d2327; font-size: 18px; line-height: 1; cursor: pointer; }
+.cfb-ip .cfb-ip__cell > span { display: inline-block; line-height: 1; }
+.cfb-ip__cell .dashicons { width: 20px; height: 20px; font-size: 20px; }
+.cfb-ip__cell:hover { border-color: #2271b1; background: #f0f6fc; }
+.cfb-ip__cell[aria-selected="true"] { border-color: #2271b1; background: #2271b1; color: #fff; }
+.cfb-ip__empty { grid-column: 1 / -1; margin: 12px 0; color: #787c82; text-align: center; }

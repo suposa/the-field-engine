@@ -274,6 +274,17 @@ function format_sfield( $name, $source = null ) {
 			$html = wp_oembed_get( $value );
 			return $html ? $html : '';
 
+		case 'date':
+			// A date stored as 20261025 (Ymd) prints the same way as one stored as 2026-10-25.
+			if ( is_string( $value ) && preg_match( '/^(\d{4})(\d{2})(\d{2})$/', $value, $m ) ) {
+				$value = $m[1] . '-' . $m[2] . '-' . $m[3];
+			}
+			return esc_html( (string) $value );
+
+		case 'icon_picker':
+			// The icon itself, with the stylesheet that draws it queued. Use get_sfield() for the class string.
+			return CFB_Icons::html( $value );
+
 		case 'color':
 		default:
 			return esc_html( (string) $value );

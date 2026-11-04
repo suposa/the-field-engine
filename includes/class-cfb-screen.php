@@ -50,6 +50,27 @@ class CFB_Screen {
 		// Versioned by file time so a style tweak never hides behind a cached copy.
 		wp_enqueue_style( 'cfb-fields', CFB_URL . 'assets/css/fields.css', array(), CFB_VERSION . '.' . filemtime( CFB_DIR . 'assets/css/fields.css' ) );
 		wp_enqueue_script( 'cfb-fields', CFB_URL . 'assets/js/fields.js', array(), CFB_VERSION . '.' . filemtime( CFB_DIR . 'assets/js/fields.js' ), true );
+
+		// The Icon Picker loads its icon lists, and Font Awesome's stylesheet, only when a field on the page needs them.
+		wp_localize_script(
+			'cfb-fields',
+			'cfbIcons',
+			array(
+				'dashicons'   => add_query_arg( 'ver', filemtime( CFB_DIR . 'assets/data/icons-dashicons.json' ), CFB_URL . 'assets/data/icons-dashicons.json' ),
+				'fontawesome' => add_query_arg( 'ver', filemtime( CFB_DIR . 'assets/data/icons-fontawesome.json' ), CFB_URL . 'assets/data/icons-fontawesome.json' ),
+				'faCss'       => add_query_arg( 'ver', CFB_VERSION, CFB_URL . 'assets/vendor/fontawesome/css/all.min.css' ),
+				'text'        => array(
+					'choose' => __( 'Choose an icon', 'visual-custom-fields' ),
+					'search' => __( 'Search icons', 'visual-custom-fields' ),
+					'clear'  => __( 'Clear icon', 'visual-custom-fields' ),
+					'none'   => __( 'No icons found', 'visual-custom-fields' ),
+					'all'    => __( 'All', 'visual-custom-fields' ),
+					'dash'   => __( 'Dashicons', 'visual-custom-fields' ),
+					'fa'     => __( 'Font Awesome', 'visual-custom-fields' ),
+					'more'   => __( 'Show more', 'visual-custom-fields' ),
+				),
+			)
+		);
 	}
 
 	/**

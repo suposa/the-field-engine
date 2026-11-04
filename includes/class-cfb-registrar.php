@@ -23,7 +23,51 @@ class CFB_Registrar {
 	public static function init() {
 		add_action( 'carbon_fields_register_fields', array( __CLASS__, 'register' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'print_errors' ) );
+		add_action( 'carbon_fields_post_meta_container_saved', array( __CLASS__, 'save_terms' ), 10, 2 );
 		add_filter( 'carbon_fields_map_field_api_key', array( __CLASS__, 'maps_api_key' ) );
+	}
+
+	/**
+	 * Taxonomy fields with "Also assign the selected terms to the post": after the container saves, the chosen terms
+	 * become the post's real terms in each taxonomy the field offers, so queries and archives see them.
+	 *
+	 * @param int                                $post_id   Saved post.
+	 * @param \Carbon_Fields\Container\Container $container The container that saved.
+	 */
+	public static function save_terms( $post_id, $container ) {
+		$wanted = array();
+		foreach ( CFB_Registry::get_groups() as $group ) {
+			if ( empty( $group['active'] ) || empty( $group['fields'] ) ) {
+				continue;
+			}
+			foreach ( CFB_Registry::expand_clones( $group['fields'] ) as $def ) {
+				if ( 'taxonomy' === $def['type'] && ! empty( $def['settings']['save_terms'] ) ) {
+					$wanted[ '_' . $def['name'] ] = ! empty( $def['settings']['taxonomies'] ) ? (array) $def['settings']['taxonomies'] : array( 'category' );
+				}
+			}
+		}
+		if ( ! $wanted ) {
+			return;
+		}
+
+		$post_type = get_post_type( $post_id );
+		foreach ( $container->get_fields() as $field ) {
+			$base = '_' . ltrim( $field->get_base_name(), '_' );
+			if ( ! isset( $wanted[ $base ] ) ) {
+				continue;
+			}
+			$by_taxonomy = array_fill_keys( $wanted[ $base ], array() );
+			foreach ( (array) $field->get_value() as $item ) {
+				if ( isset( $item['subtype'], $item['id'] ) && isset( $by_taxonomy[ $item['subtype'] ] ) ) {
+					$by_taxonomy[ $item['subtype'] ][] = (int) $item['id'];
+				}
+			}
+			foreach ( $by_taxonomy as $taxonomy => $ids ) {
+				if ( taxonomy_exists( $taxonomy ) && is_object_in_taxonomy( $post_type, $taxonomy ) ) {
+					wp_set_object_terms( $post_id, $ids, $taxonomy );
+				}
+			}
+		}
 	}
 
 	public static function maps_api_key( $key ) {
@@ -504,7 +548,15 @@ class CFB_Registrar {
 		$s     = $def['settings'];
 		$label = '' !== $def['label'] ? $def['label'] : $def['name'];
 
-		$field = Field::make( CFB_Field_Types::all()[ $type ]['carbon'], $def['name'], $label );
+		if ( 'sidebar' === $type ) {
+			$field = new CFB_Sidebar_Field( 'sidebar', $def['name'], $label );
+		} elseif ( 'icon_picker' === $type ) {
+			$field = new CFB_Icon_Field( 'text', $def['name'], $label );
+		} elseif ( 'date' === $type ) {
+			$field = new CFB_Date_Field( 'date', $def['name'], $label );
+		} else {
+			$field = Field::make( CFB_Field_Types::all()[ $type ]['carbon'], $def['name'], $label );
+		}
 		if ( ! $field ) {
 			return null;
 		}
@@ -526,7 +578,7 @@ class CFB_Registrar {
 				break;
 
 			case 'button_group':
-				$options = array();
+				$options = self::empty_choice( $s );
 				foreach ( isset( $s['choices'] ) ? $s['choices'] : array() as $choice ) {
 					$options[ $choice['value'] ] = $choice['label'];
 				}
@@ -643,6 +695,16 @@ class CFB_Registrar {
 				$field->set_settings( array( 'media_buttons' => ! empty( $s['media_buttons'] ) ) );
 				break;
 
+			case 'icon_picker':
+				$sets = CFB_Icons::sets_for( isset( $s['sets'] ) ? $s['sets'] : 'both' );
+				$field->set_icon_sets( $sets );
+				$def['classes'] = trim( $def['classes'] . ' cfb-icon-picker cfb-icons-' . implode( ' cfb-icons-', $sets ) );
+				break;
+
+			case 'accordion':
+				$def['classes'] = trim( $def['classes'] . ' cfb-accordion' . ( ! empty( $s['open'] ) ? ' cfb-accordion--open' : '' ) );
+				break;
+
 			case 'html':
 				$html = isset( $s['content'] ) ? (string) $s['content'] : '';
 				$field->set_html(
@@ -661,7 +723,7 @@ class CFB_Registrar {
 			case 'multiselect':
 			case 'set':
 			case 'radio_image':
-				$options = array();
+				$options = in_array( $type, array( 'radio', 'select' ), true ) ? self::empty_choice( $s ) : array();
 				foreach ( isset( $s['choices'] ) ? $s['choices'] : array() as $choice ) {
 					$options[ $choice['value'] ] = $choice['label'];
 				}
@@ -696,6 +758,9 @@ class CFB_Registrar {
 				$presets = CFB_Field_Types::format_presets( $type );
 				$choice  = isset( $s['format'], $presets[ $s['format'] ] ) ? $presets[ $s['format'] ] : reset( $presets );
 				$field->set_input_format( $choice[1], $choice[2] );
+				if ( 'date' === $type && isset( $s['storage'] ) && 'compact' === $s['storage'] ) {
+					$field->set_storage_format( 'Ymd' );
+				}
 				break;
 
 			case 'color':
@@ -873,6 +938,11 @@ class CFB_Registrar {
 		if ( $logic ) {
 			$field->set_conditional_logic( $logic );
 		}
+	}
+
+	/** The "no selection" option, first in the list, for choice fields that may be left empty. */
+	private static function empty_choice( array $s ) {
+		return empty( $s['allow_empty'] ) ? array() : array( '' => __( 'None', 'visual-custom-fields' ) );
 	}
 
 	private static function conditional_logic( array $conditional, array $siblings, $self ) {

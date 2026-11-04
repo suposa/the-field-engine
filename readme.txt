@@ -42,6 +42,30 @@ or endorsed by htmlburger or the Carbon Fields project.
 <?php the_sfield( 'footer_text', 'option' ); ?>
 `
 
+= What each field returns =
+
+`get_sfield()` gives you the stored value, shaped by the field type. `the_sfield()` and `format_sfield()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
+
+* **True / False:** `true` or `false`.
+* **Date:** a string. Saved as `2026-10-25` by default; the field's "Stored as" setting can save `20261025` instead. `the_sfield()` prints either as `2026-10-25`.
+* **oEmbed:** the URL you pasted, not the embed code. `the_sfield()` prints the embed HTML, or use `wp_oembed_get( get_sfield( 'video' ) )`.
+* **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `the_sfield()` prints nothing for this field.
+* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng`. The numbers come back as strings, so cast them: `(float) $map['lat']`. `the_sfield()` prints nothing for this field.
+* **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `the_sfield()` and the `[sfield]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `get_sfield()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
+* **Link:** an array with `url`, `title` and `target`, or only the URL when the field is set to return the URL.
+* **Post object, page link, user, taxonomy:** the ID (or an object, depending on the field's return setting). Page link returns the URL. With "multiple" on, you get a list.
+* **Repeater, flexible content, group:** a list of rows (a group is a single row). Flexible content rows carry a `_type` key.
+
+`
+<?php
+foreach ( (array) get_sfield( 'related' ) as $item ) {
+	echo esc_html( get_the_title( (int) $item['id'] ) );
+}
+
+$map = get_sfield( 'office' );
+$lat = $map ? (float) $map['lat'] : 0;
+`
+
 == External services ==
 
 This plugin does not contact any external service by itself. The one exception is the optional **Google Map** field, provided by the bundled Carbon Fields library.
@@ -88,13 +112,17 @@ It bundles the following third-party libraries. Their licence notices are kept i
   (`assets/js/vendor/vue.LICENSE.txt`).
 * **SortableJS** 1.15.6. Copyright (c) 2019 All contributors to Sortable. https://github.com/SortableJS/Sortable.
   Licence: MIT (`assets/js/vendor/Sortable.LICENSE.txt`).
+* **Font Awesome Free** 6.7.2 by Fonticons, Inc. https://fontawesome.com. Used for the Icon Picker. Licences: icons CC BY
+  4.0, fonts SIL OFL 1.1, code MIT (`assets/vendor/fontawesome/LICENSE.txt`). Font Awesome states that its Free licence is
+  GPL friendly. Only the stylesheet and the three web fonts the free set uses are included.
 
 The MIT licence is compatible with the GPL.
 
 = Upstream source repositories =
 
-The bundled JavaScript in `assets/js/vendor/` and the Carbon Fields assets are built files. Their human-readable source is available here:
+The bundled JavaScript in `assets/js/vendor/`, the Carbon Fields assets and the Font Awesome files in `assets/vendor/fontawesome/` are built files. The icon lists in `assets/data/` are generated from Font Awesome's icon metadata and WordPress's Dashicons stylesheet. Their human-readable source is available here:
 
 * Vue: https://github.com/vuejs/core
 * SortableJS: https://github.com/SortableJS/Sortable
 * Carbon Fields: https://github.com/htmlburger/carbon-fields
+* Font Awesome: https://github.com/FortAwesome/Font-Awesome

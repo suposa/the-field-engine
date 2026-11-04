@@ -39,10 +39,11 @@ If you cloned without `vendor/`, run `composer install --no-dev` inside the plug
 |---|---|---|---|---|---|
 | Text (email, URL, number…) | Checkbox | Image | Date | Color | Repeater / Layouts |
 | Text Area | Radio | File | Time | Google Map | Tab |
-| Rich Text | Select | Media Gallery | Date & Time | Relationship | |
+| Rich Text | Select | Media Gallery | Date & Time | Relationship | Accordion |
 | Hidden | Multi Select | oEmbed | | Sidebar | |
 | HTML Block | Checkbox Set | | | | |
 | Separator | Radio Image | | | | |
+| | Icon Picker | | | | |
 
 *Repeater / Layouts* maps to Carbon Fields' `complex` field: one layout behaves like a repeater, several layouts
 give you flexible content. They nest as deep as you like. *Tab* fields split the box (or options page) into tabs.
@@ -72,6 +73,33 @@ foreach ( (array) get_sfield( 'speakers' ) as $row ) {
 ```
 
 Shortcode: `[sfield name="subtitle" source="option"]`
+
+### What each field returns
+
+`get_sfield()` returns the stored value, shaped by the field type; `the_sfield()` / `format_sfield()` return a string
+that is safe to print. Text, textarea, select, radio, color and range fields return a plain string. Fields whose
+value is not a plain string include:
+
+| Field | `get_sfield()` returns | `the_sfield()` prints |
+|---|---|---|
+| True / False | `true` / `false` | Yes / No |
+| Date | string — `2026-10-25`, or `20261025` when the field's **Stored as** is set to Ymd | `2026-10-25` either way |
+| oEmbed | the pasted **URL** | the embed HTML (or call `wp_oembed_get()` yourself) |
+| Relationship | list of `{ value, type, subtype, id }`; `type` is `post`/`term`/`user`/`comment`; `id` is a string | nothing |
+| Google Map | `{ lat, lng, zoom, address, value }`; `value` is `lat,lng`; numbers are strings | nothing |
+| Icon Picker | the icon's class(es): `dashicons-admin-home` or `fa-solid fa-house` (load the matching stylesheet if you print it yourself) | the icon, as `<span class="…" aria-hidden="true"></span>`, with its stylesheet loaded on that page |
+| Link | `{ url, title, target }`, or just the URL (field setting) | a link |
+| Post object / Page link / User / Taxonomy | ID, object, or list (field settings); Page link returns the URL | a link or name |
+| Repeater / Flexible content / Group | list of rows (a group is one row); flexible rows carry `_type` | nothing |
+
+```php
+foreach ( (array) get_sfield( 'related' ) as $item ) {
+	echo esc_html( get_the_title( (int) $item['id'] ) );   // cast: ids come back as strings
+}
+
+$map = get_sfield( 'office' );
+$lat = $map ? (float) $map['lat'] : 0;
+```
 
 Everything Carbon Fields offers also works: `carbon_get_post_meta( $id, 'name' )`,
 `carbon_get_theme_option( 'name' )`, `carbon_get_term_meta()`, `carbon_get_user_meta()` …

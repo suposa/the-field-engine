@@ -233,6 +233,23 @@ class CFB_Field_Types {
 				'settings' => array(),
 			),
 
+			'accordion'     => array(
+				'label'    => __( 'Accordion', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-arrow-down-alt2',
+				'carbon'   => 'separator',
+				'desc'     => __( 'A heading that opens and closes the fields below it, up to the next accordion.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'required' => false,
+				'settings' => array(
+					array(
+						'key'   => 'open',
+						'label' => __( 'Open by default', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+				),
+			),
+
 			'checkbox'      => array(
 				'label'    => __( 'Checkbox', 'visual-custom-fields' ),
 				'category' => 'choice',
@@ -271,7 +288,14 @@ class CFB_Field_Types {
 				'desc'     => __( 'Pick one option from a row of buttons.', 'visual-custom-fields' ),
 				'carbon'   => 'radio',
 				'default'  => 'choice',
-				'settings' => array( $choices ),
+				'settings' => array(
+					$choices,
+					array(
+						'key'   => 'allow_empty',
+						'label' => __( 'Allow no selection', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+				),
 			),
 			'radio'         => array(
 				'label'    => __( 'Radio', 'visual-custom-fields' ),
@@ -279,7 +303,14 @@ class CFB_Field_Types {
 				'icon'     => 'dashicons-marker',
 				'desc'     => __( 'Pick one option from a list.', 'visual-custom-fields' ),
 				'default'  => 'choice',
-				'settings' => array( $choices ),
+				'settings' => array(
+					$choices,
+					array(
+						'key'   => 'allow_empty',
+						'label' => __( 'Allow no selection', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+				),
 			),
 			'select'        => array(
 				'label'    => __( 'Select', 'visual-custom-fields' ),
@@ -287,8 +318,38 @@ class CFB_Field_Types {
 				'icon'     => 'dashicons-menu-alt3',
 				'desc'     => __( 'Dropdown with a single choice.', 'visual-custom-fields' ),
 				'default'  => 'choice',
-				'settings' => array( $choices ),
+				'settings' => array(
+					$choices,
+					array(
+						'key'   => 'allow_empty',
+						'label' => __( 'Allow no selection', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
+				),
 			),
+			'icon_picker'   => array(
+				'label'    => __( 'Icon Picker', 'visual-custom-fields' ),
+				'category' => 'choice',
+				'icon'     => 'dashicons-star-filled',
+				'carbon'   => 'text',
+				'desc'     => __( 'Pick an icon from a grid, with search. Saves its class, e.g. dashicons-admin-home or fa-solid fa-house.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'settings' => array(
+					array(
+						'key'     => 'sets',
+						'label'   => __( 'Icon library', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'both',
+						'options' => array(
+							'both'        => __( 'Dashicons and Font Awesome Free', 'visual-custom-fields' ),
+							'dashicons'   => __( 'Dashicons (WordPress), 349 icons', 'visual-custom-fields' ),
+							'fontawesome' => __( 'Font Awesome Free, 2,000+ icons', 'visual-custom-fields' ),
+						),
+						'help'    => __( 'Which icons the picker offers. Dashicons are saved as dashicons-name, Font Awesome as fa-solid fa-name.', 'visual-custom-fields' ),
+					),
+				),
+			),
+
 			'multiselect'   => array(
 				'label'    => __( 'Multi Select', 'visual-custom-fields' ),
 				'category' => 'choice',
@@ -432,7 +493,20 @@ class CFB_Field_Types {
 				'icon'     => 'dashicons-calendar-alt',
 				'desc'     => __( 'Date picker.', 'visual-custom-fields' ),
 				'default'  => 'text',
-				'settings' => array( self::format_setting( 'date' ) ),
+				'settings' => array(
+					self::format_setting( 'date' ),
+					array(
+						'key'     => 'storage',
+						'label'   => __( 'Stored as', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'iso',
+						'options' => array(
+							'iso'     => __( '2026-10-25 (Y-m-d)', 'visual-custom-fields' ),
+							'compact' => __( '20261025 (Ymd)', 'visual-custom-fields' ),
+						),
+						'help'    => __( 'How the date is saved in the database. Choose the second option when another tool or plugin expects dates as YYYYMMDD. Values already saved in either form still show correctly in the editor.', 'visual-custom-fields' ),
+					),
+				),
 			),
 			'time'          => array(
 				'label'    => __( 'Time', 'visual-custom-fields' ),
@@ -564,6 +638,11 @@ class CFB_Field_Types {
 					),
 					$multiple,
 					array_merge( $return_object, array( 'options' => array( 'id' => 'Term ID', 'object' => 'WP_Term object' ) ) ),
+					array(
+						'key'   => 'save_terms',
+						'label' => __( 'Also assign the selected terms to the post', 'visual-custom-fields' ),
+						'type'  => 'checkbox',
+					),
 				),
 			),
 			'association'   => array(
@@ -749,7 +828,7 @@ class CFB_Field_Types {
 		// Icon names from assets/css/icons.css (outline set shared by the whole plugin).
 		$icons = array(
 			'text' => 'type-text', 'textarea' => 'type-textarea', 'rich_text' => 'type-rich', 'range' => 'type-range',
-			'hidden' => 'type-hidden', 'html' => 'type-code', 'separator' => 'type-separator', 'checkbox' => 'type-checkbox',
+			'hidden' => 'type-hidden', 'html' => 'type-code', 'separator' => 'type-separator', 'accordion' => 'type-separator', 'icon_picker' => 'type-select', 'checkbox' => 'type-checkbox',
 			'true_false' => 'type-toggle', 'button_group' => 'type-buttons', 'radio' => 'type-radio', 'select' => 'type-select',
 			'multiselect' => 'type-multiselect', 'set' => 'type-set', 'radio_image' => 'type-radio-image', 'image' => 'type-image',
 			'file' => 'type-file', 'media_gallery' => 'type-gallery', 'link' => 'type-link', 'oembed' => 'type-embed',
@@ -780,8 +859,8 @@ class CFB_Field_Types {
 				),
 				$def
 			);
-			// Separator, HTML and tabs never store a value; a clone's fields store under their own names.
-			$types[ $key ]['stores'] = ! in_array( $key, array( 'html', 'separator', 'tab', 'clone' ), true );
+			// Separator, accordion, HTML and tabs never store a value; a clone's fields store under their own names.
+			$types[ $key ]['stores'] = ! in_array( $key, array( 'html', 'separator', 'accordion', 'tab', 'clone' ), true );
 		}
 
 		return $types;
@@ -856,8 +935,8 @@ class CFB_Field_Types {
 		$out   = array();
 		$types = get_post_types( array( 'show_ui' => true ), 'objects' );
 		foreach ( $types as $type ) {
-			// Leave out WordPress internals (patterns, navigation menus) and other plugins' admin-only types.
-			if ( CFB_POST_TYPE === $type->name || ( $type->_builtin && ! $type->public ) || 0 === strpos( $type->name, 'acf-' ) ) {
+			// Leave out WordPress internals (patterns, navigation menus) and this plugin's own field group type.
+			if ( CFB_POST_TYPE === $type->name || ( $type->_builtin && ! $type->public ) ) {
 				continue;
 			}
 			$out[ $type->name ] = $type->labels->singular_name ? $type->labels->singular_name : $type->label;

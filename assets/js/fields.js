@@ -21,9 +21,398 @@
 		if (add) add.click();
 	}
 
+	// ---- Icon Picker -------------------------------------------------------------------------------------------------
+	// The field is a Carbon text field holding an icon's class(es). It is hidden and replaced by a button that shows the
+	// chosen icon and opens a searchable grid of icons. The icon lists (Dashicons, Font Awesome Free) are fetched once,
+	// the first time a picker is opened, and Font Awesome's stylesheet is added to the page only when it is needed.
+	var iconCfg = window.cfbIcons || {};
+	var iconText = iconCfg.text || {};
+	var iconLists = {};
+	var iconItems = {};
+	var faCssAdded = false;
+	var openPicker = null;
+	var ICON_CHUNK = 150;
+	var FA_STYLES = { s: 'solid', r: 'regular', b: 'brands' };
+
+	function addFaCss() {
+		if (faCssAdded || !iconCfg.faCss) return;
+		faCssAdded = true;
+		var link = document.createElement('link');
+		link.rel = 'stylesheet';
+		link.href = iconCfg.faCss;
+		document.head.appendChild(link);
+	}
+
+	// Every icon of a library as { value, cls, label, text } where value is what gets saved and cls draws it.
+	function loadIconList(lib) {
+		if (!iconLists[lib]) {
+			if (lib === 'fontawesome') addFaCss();
+			iconLists[lib] = fetch(iconCfg[lib], { credentials: 'same-origin' })
+				.then(function (r) { return r.json(); })
+				.then(function (rows) {
+					var out = [];
+					rows.forEach(function (row) {
+						if (lib === 'dashicons') {
+							out.push({ value: 'dashicons-' + row[0], cls: 'dashicons dashicons-' + row[0], label: row[1], text: (row[0] + ' ' + row[1]).toLowerCase(), lib: lib });
+							return;
+						}
+						var text = (row[0] + ' ' + row[1] + ' ' + row[3]).toLowerCase();
+						row[2].split('').forEach(function (flag) {
+							var style = FA_STYLES[flag];
+							var cls = 'fa-' + style + ' fa-' + row[0];
+							out.push({ value: cls, cls: cls, label: row[1] + (style === 'solid' ? '' : ' (' + style + ')'), text: text, lib: lib });
+						});
+					});
+					if (lib === 'fontawesome') {
+						// Without a search, lead with the everyday solid icons; number-named icons and brand logos come last.
+						var rank = function (it) {
+							var name = it.cls.replace(/^fa-\w+ fa-/, '');
+							return (it.cls.indexOf('fa-solid') === 0 ? 0 : it.cls.indexOf('fa-regular') === 0 ? 1 : 2) * 2 + (/^\d/.test(name) ? 1 : 0);
+						};
+						out = out.map(function (it, i) { return [rank(it), i, it]; })
+							.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })
+							.map(function (x) { return x[2]; });
+					}
+					iconItems[lib] = out;
+					return out;
+				});
+		}
+		return iconLists[lib];
+	}
+
+	// The classes that draw a saved value, and a readable name for it.
+	function iconClass(value) {
+		return value.indexOf('dashicons-') === 0 ? 'dashicons ' + value : value;
+	}
+	function iconName(value) {
+		var slug = value.indexOf('dashicons-') === 0 ? value.slice(10) : value.replace(/^fa-(solid|regular|brands) fa-/, '');
+		return slug.split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+	}
+
+	function setInputValue(input, value) {
+		// React tracks the value itself, so go through the native setter and let the event reach its handler.
+		Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+
+	function makeEl(tag, cls, text) {
+		var el = document.createElement(tag);
+		if (cls) el.className = cls;
+		if (text) el.textContent = text;
+		return el;
+	}
+
+	function initIconPicker(input) {
+		var box = input.closest('.cfb-icon-picker');
+		if (!box || input.dataset.cfbIcon) return;
+		input.dataset.cfbIcon = '1';
+
+		var libs = ['fontawesome', 'dashicons'].filter(function (l) { return box.classList.contains('cfb-icons-' + l); });
+		if (!libs.length) libs = ['fontawesome', 'dashicons'];
+		var tab = 'all';
+		var query = '';
+		var list = [];
+		var shown = 0;
+		var timer = null;
+		var isOpen = false;
+
+		var ui = makeEl('div', 'cfb-ip');
+		var bar = makeEl('div', 'cfb-ip__bar');
+		var button = makeEl('button', 'cfb-ip__button');
+		button.type = 'button';
+		button.setAttribute('aria-haspopup', 'dialog');
+		button.setAttribute('aria-expanded', 'false');
+		var preview = makeEl('span', 'cfb-ip__preview');
+		preview.setAttribute('aria-hidden', 'true');
+		var name = makeEl('span', 'cfb-ip__name');
+		var caret = makeEl('span', 'cfb-ip__caret');
+		caret.setAttribute('aria-hidden', 'true');
+		button.append(preview, name, caret);
+		var clear = makeEl('button', 'cfb-ip__clear', '×');
+		clear.type = 'button';
+		clear.setAttribute('aria-label', iconText.clear || 'Clear icon');
+		clear.title = iconText.clear || 'Clear icon';
+		bar.append(button, clear);
+
+		var panel = makeEl('div', 'cfb-ip__panel');
+		panel.hidden = true;
+		panel.setAttribute('role', 'dialog');
+		panel.setAttribute('aria-label', iconText.choose || 'Choose an icon');
+		var search = makeEl('input', 'cfb-ip__search');
+		search.type = 'search';
+		search.placeholder = iconText.search || 'Search icons';
+		search.setAttribute('aria-label', iconText.search || 'Search icons');
+		search.autocomplete = 'off';
+		panel.appendChild(search);
+		var tabs = makeEl('div', 'cfb-ip__tabs');
+		var tabButtons = {};
+		if (libs.length > 1) {
+			[['all', iconText.all || 'All'], ['fontawesome', iconText.fa || 'Font Awesome'], ['dashicons', iconText.dash || 'Dashicons']].forEach(function (t) {
+				var b = makeEl('button', 'cfb-ip__tab', t[1]);
+				b.type = 'button';
+				b.dataset.tab = t[0];
+				tabButtons[t[0]] = b;
+				tabs.appendChild(b);
+			});
+			panel.appendChild(tabs);
+		}
+		var grid = makeEl('div', 'cfb-ip__grid');
+		grid.setAttribute('role', 'listbox');
+		panel.appendChild(grid);
+		ui.append(bar, panel);
+
+		input.hidden = true;
+		input.insertAdjacentElement('afterend', ui);
+
+		// Shows the saved value on the button.
+		function refresh() {
+			var value = input.value || '';
+			preview.className = 'cfb-ip__preview' + (value ? ' ' + iconClass(value) : '');
+			name.textContent = value ? iconName(value) : (iconText.choose || 'Choose an icon');
+			name.classList.toggle('is-empty', !value);
+			clear.hidden = !value;
+			button.title = value;
+			if (value && value.indexOf('fa-') === 0) addFaCss();
+		}
+
+		function cell(item) {
+			var b = makeEl('button', 'cfb-ip__cell');
+			b.type = 'button';
+			b.dataset.value = item.value;
+			b.title = item.label;
+			b.setAttribute('role', 'option');
+			b.setAttribute('aria-label', item.label);
+			b.setAttribute('aria-selected', item.value === input.value ? 'true' : 'false');
+			b.tabIndex = -1;
+			var i = makeEl('span', item.cls);
+			i.setAttribute('aria-hidden', 'true');
+			b.appendChild(i);
+			return b;
+		}
+
+		function draw(more) {
+			if (!more) {
+				grid.textContent = '';
+				shown = 0;
+				grid.scrollTop = 0;
+			}
+			var next = list.slice(shown, shown + ICON_CHUNK);
+			var frag = document.createDocumentFragment();
+			next.forEach(function (item) { frag.appendChild(cell(item)); });
+			grid.appendChild(frag);
+			shown += next.length;
+			if (!list.length) grid.appendChild(makeEl('p', 'cfb-ip__empty', iconText.none || 'No icons found'));
+			// Exactly one cell is a tab stop: the chosen icon, or the first.
+			var stop = grid.querySelector('[aria-selected="true"]') || grid.querySelector('.cfb-ip__cell');
+			if (stop) stop.tabIndex = 0;
+		}
+
+		function filter() {
+			var words = query.toLowerCase().split(/\s+/).filter(Boolean);
+			var hadFocus = grid.contains(document.activeElement);
+			list = [];
+			libs.forEach(function (lib) {
+				if (tab !== 'all' && tab !== lib) return;
+				(iconItems[lib] || []).forEach(function (item) {
+					for (var i = 0; i < words.length; i++) if (item.text.indexOf(words[i]) === -1) return;
+					list.push(item);
+				});
+			});
+			if (words.length) {
+				// Icons whose name is the search come first, then names starting with it, then names containing it, then keyword matches.
+				var q = words[0];
+				var score = function (item) {
+					var n = item.value.replace(/^(dashicons-|fa-\w+ fa-)/, '');
+					return n === q ? 0 : n.indexOf(q) === 0 ? 1 : n.indexOf(q) > -1 ? 2 : 3;
+				};
+				list = list.map(function (item, i) { return [score(item), i, item]; })
+					.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })
+					.map(function (x) { return x[2]; });
+			}
+			draw(false);
+			// Redrawing the grid drops a focused icon; hand focus back to the search box instead of losing it.
+			if (hadFocus) search.focus();
+		}
+
+		function markTabs() {
+			Object.keys(tabButtons).forEach(function (k) {
+				tabButtons[k].setAttribute('aria-pressed', k === tab ? 'true' : 'false');
+			});
+		}
+
+		function close(focusButton) {
+			if (!isOpen) return;
+			isOpen = false;
+			panel.hidden = true;
+			button.setAttribute('aria-expanded', 'false');
+			if (openPicker === close) openPicker = null;
+			if (focusButton) button.focus();
+		}
+
+		// Puts the panel where there is room for it: below the button when it fits, otherwise above it, with the grid
+		// shortened if neither side has enough space. Sideways it starts at the field's left edge and slides left if it
+		// would run past the right edge of the visible area. The area is the nearest scrolling container (the block
+		// editor's meta box area, a modal) or the window.
+		function place() {
+			panel.classList.remove('cfb-ip__panel--up');
+			panel.style.left = '';
+			panel.style.maxWidth = '';
+			grid.style.maxHeight = '';
+			var gap = 4;
+			var margin = 8;
+			var area = { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
+			for (var n = ui.parentElement; n && n !== document.body; n = n.parentElement) {
+				if (/(auto|scroll)/.test(getComputedStyle(n).overflowY)) {
+					var r = n.getBoundingClientRect();
+					area = { top: Math.max(0, r.top), bottom: Math.min(window.innerHeight, r.bottom), left: Math.max(0, r.left), right: Math.min(window.innerWidth, r.right) };
+					break;
+				}
+			}
+			var b = bar.getBoundingClientRect();
+			var below = area.bottom - b.bottom - gap - margin;
+			var above = b.top - area.top - gap - margin;
+			var need = panel.offsetHeight;
+			var up = need > below && above > below;
+			var room = up ? above : below;
+			if (need > room) grid.style.maxHeight = Math.max(96, room - (need - grid.offsetHeight)) + 'px';
+			panel.classList.toggle('cfb-ip__panel--up', up);
+
+			panel.style.maxWidth = Math.max(240, area.right - area.left - 2 * margin) + 'px';
+			var u = ui.getBoundingClientRect();
+			var want = Math.min(Math.max(u.left, area.left + margin), area.right - margin - panel.offsetWidth);
+			panel.style.left = Math.round(want - u.left) + 'px';
+		}
+
+		function open() {
+			if (openPicker && openPicker !== close) openPicker(false);
+			openPicker = close;
+			isOpen = true;
+			search.value = '';
+			query = '';
+			button.setAttribute('aria-expanded', 'true');
+			markTabs();
+			// The panel appears once the icon lists are in, so it is drawn and placed in one go.
+			Promise.all(libs.map(loadIconList)).then(function () {
+				if (!isOpen) return;
+				panel.hidden = false;
+				filter();
+				place();
+				search.focus({ preventScroll: true });
+				var chosen = grid.querySelector('[aria-selected="true"]');
+				if (chosen) chosen.scrollIntoView({ block: 'nearest' });
+				// If neither side has full room (a short scrolling area), bring the panel into view.
+				panel.scrollIntoView({ block: 'nearest' });
+			});
+		}
+
+		function choose(value) {
+			setInputValue(input, value);
+			close(true);
+		}
+
+		button.addEventListener('click', function () { if (isOpen) close(false); else open(); });
+		clear.addEventListener('click', function () { setInputValue(input, ''); button.focus(); });
+		search.addEventListener('input', function () {
+			clearTimeout(timer);
+			timer = setTimeout(function () { query = search.value; filter(); }, 80);
+		});
+		tabs.addEventListener('click', function (e) {
+			var b = e.target.closest('.cfb-ip__tab');
+			if (!b) return;
+			tab = b.dataset.tab;
+			markTabs();
+			filter();
+		});
+		grid.addEventListener('click', function (e) {
+			var c = e.target.closest('.cfb-ip__cell');
+			if (c) choose(c.dataset.value);
+		});
+		grid.addEventListener('scroll', function () {
+			if (shown < list.length && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 60) draw(true);
+		});
+		// Keyboard: arrows move over the grid (up and down by a row), Escape closes, Enter in the search box never submits the post form.
+		panel.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') {
+				e.preventDefault();
+				e.stopPropagation();
+				close(true);
+				return;
+			}
+			if (e.target === search && e.key === 'Enter') {
+				e.preventDefault();
+				return;
+			}
+			var cells = Array.prototype.slice.call(grid.querySelectorAll('.cfb-ip__cell'));
+			var at = cells.indexOf(document.activeElement);
+			var move = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity }[e.key];
+			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+				if (e.target === search && e.key === 'ArrowDown' && cells.length) { e.preventDefault(); cells[0].tabIndex = 0; cells[0].focus(); return; }
+				if (at < 0) return;
+				var cols = cells.filter(function (c) { return c.offsetTop === cells[0].offsetTop; }).length || 1;
+				move = e.key === 'ArrowDown' ? cols : -cols;
+			}
+			if (move === undefined || at < 0) return;
+			e.preventDefault();
+			var to = move === Infinity ? cells.length - 1 : move === -Infinity ? 0 : Math.max(0, Math.min(cells.length - 1, at + move));
+			if (to >= cells.length - 1 && shown < list.length) { draw(true); cells = Array.prototype.slice.call(grid.querySelectorAll('.cfb-ip__cell')); }
+			cells[at].tabIndex = -1;
+			cells[to].tabIndex = 0;
+			cells[to].focus();
+		});
+		document.addEventListener('mousedown', function (e) {
+			if (isOpen && !ui.contains(e.target)) close(false);
+		});
+		window.addEventListener('resize', function () { if (isOpen && !panel.hidden) place(); });
+		// The value can also change from outside (Carbon re-rendering a row), so keep the button in step.
+		input.addEventListener('input', refresh);
+		refresh();
+	}
+
+	// An accordion heading opens and closes the fields after it, up to the next accordion heading. The fields belong to
+	// Carbon (React), so the state is kept on the heading and mirrored onto its siblings as a data attribute.
+	function applyAccordions(parent) {
+		var closed = false;
+		Array.prototype.forEach.call(parent.children, function (el) {
+			if (el.classList.contains('cfb-accordion')) {
+				if (!el.dataset.cfbAccInit) {
+					el.dataset.cfbAccInit = '1';
+					el.dataset.cfbAccOpen = el.classList.contains('cfb-accordion--open') ? '1' : '0';
+					el.setAttribute('role', 'button');
+					el.setAttribute('tabindex', '0');
+				}
+				closed = el.dataset.cfbAccOpen !== '1';
+				el.setAttribute('aria-expanded', closed ? 'false' : 'true');
+			} else if (closed) {
+				el.setAttribute('data-cfb-acc-closed', '1');
+			} else {
+				el.removeAttribute('data-cfb-acc-closed');
+			}
+		});
+	}
+
+	function toggleAccordion(el) {
+		el.dataset.cfbAccOpen = el.dataset.cfbAccOpen === '1' ? '0' : '1';
+		applyAccordions(el.parentElement);
+	}
+
+	document.addEventListener('click', function (e) {
+		var head = e.target.closest && e.target.closest('.cf-field.cfb-accordion');
+		if (head) toggleAccordion(head);
+	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		var head = e.target.classList && e.target.classList.contains('cfb-accordion') ? e.target : null;
+		if (!head) return;
+		e.preventDefault();
+		toggleAccordion(head);
+	});
+
 	function scan(root) {
 		var scope = root.querySelectorAll ? root : document;
 		scope.querySelectorAll('.cfb-ui-range input[type="range"]').forEach(enhance);
+		scope.querySelectorAll('.cfb-icon-picker input[type="text"]').forEach(initIconPicker);
+		new Set(Array.prototype.map.call(scope.querySelectorAll('.cf-field.cfb-accordion'), function (el) { return el.parentElement; })).forEach(applyAccordions);
 		scope.querySelectorAll('.cf-field.cfb-ui-group').forEach(openGroup);
 		if (root.matches && root.matches('.cf-field.cfb-ui-group')) openGroup(root);
 	}
@@ -55,11 +444,40 @@
 		if (Object.prototype.hasOwnProperty.call(e, 'target')) delete e.target;
 	}, true);
 
+
+	// The block editor saves meta boxes in the background; when that finishes, show anything the server refused to save.
+	function watchMetaBoxSave() {
+		if (!window.wp || !wp.data || !window.ajaxurl || !document.body.classList.contains('block-editor-page')) return;
+		// The editor registers its stores after this script runs, so wait for them.
+		if (!wp.data.select('core/edit-post') || !wp.data.select('core/notices')) {
+			setTimeout(watchMetaBoxSave, 500);
+			return;
+		}
+		var saving = false;
+		function pull() {
+			fetch(window.ajaxurl + '?action=cfb_validation_notice', { credentials: 'same-origin' })
+				.then(function (r) { return r.json(); })
+				.then(function (res) {
+					if (!res || !res.success || !res.data.errors.length) return;
+					wp.data.dispatch('core/notices').createErrorNotice(res.data.title + ' ' + res.data.errors.join(' '), { isDismissible: true });
+				})
+				.catch(function () {});
+		}
+		pull();
+		wp.data.subscribe(function () {
+			var now = !!wp.data.select('core/edit-post').isSavingMetaBoxes();
+			if (saving && !now) pull();
+			saving = now;
+		});
+	}
+
 	function start() {
 		scan(document);
+		watchMetaBoxSave();
 		new MutationObserver(function (list) {
 			list.forEach(function (m) {
-				m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); });
+				// The icon grid adds a lot of nodes of its own; there is nothing in them to enhance.
+				m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !(n.closest && n.closest('.cfb-ip'))) scan(n); });
 			});
 		}).observe(document.body, { childList: true, subtree: true });
 	}
