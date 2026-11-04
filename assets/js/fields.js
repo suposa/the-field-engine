@@ -36,6 +36,25 @@
 		}
 	});
 
+
+	// Carbon closes the colour picker on any mousedown outside the field's own element, but WordPress renders the
+	// picker popover elsewhere, so every click inside it closed it before a colour was chosen. While a mousedown is
+	// inside the popover, Carbon's document-level handler is told the click came from the field's toggle button, and
+	// the real target is restored one step later (the root element sits after document in the capture order).
+	var colorToggle = null;
+	window.addEventListener('mousedown', function (e) {
+		var t = e.target;
+		if (!t || !t.closest) return;
+		var toggle = t.closest('.cf-color__toggle');
+		if (toggle) colorToggle = toggle;
+		if (colorToggle && t.closest('.cf-color__picker')) {
+			Object.defineProperty(e, 'target', { value: colorToggle, configurable: true });
+		}
+	}, true);
+	document.documentElement.addEventListener('mousedown', function (e) {
+		if (Object.prototype.hasOwnProperty.call(e, 'target')) delete e.target;
+	}, true);
+
 	function start() {
 		scan(document);
 		new MutationObserver(function (list) {
