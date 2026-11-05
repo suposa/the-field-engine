@@ -42,8 +42,14 @@ If you cloned without `vendor/`, run `composer install --no-dev` inside the plug
 | Rich Text | Select | Media Gallery | Date & Time | Relationship | Accordion |
 | Hidden | Multi Select | oEmbed | | Sidebar | |
 | HTML Block | Checkbox Set | | | | |
+| Message | | | | | |
 | Separator | Radio Image | | | | |
 | | Icon Picker | | | | |
+
+*Prepend* and *Append* on a Text field show a label before or after the input in the editor (for example `$` or `kg`); it is not saved with the value.
+
+*Email*, *URL*, *Number* and *Password* are shortcuts in the "Choose a field type" window: each adds an ordinary Text
+field with that input type already set (a saved field is still a Text field).
 
 *Repeater / Layouts* maps to Carbon Fields' `complex` field: one layout behaves like a repeater, several layouts
 give you flexible content. They nest as deep as you like. *Tab* fields split the box (or options page) into tabs.
@@ -83,10 +89,12 @@ value is not a plain string include:
 | Field | `get_sfield()` returns | `the_sfield()` prints |
 |---|---|---|
 | True / False | `true` / `false` | Yes / No |
-| Date | string — `2026-10-25`, or `20261025` when the field's **Stored as** is set to Ymd | `2026-10-25` either way |
-| oEmbed | the pasted **URL** | the embed HTML (or call `wp_oembed_get()` yourself) |
+| Date / Time / Date & Time | string as stored — `2026-10-25`, or `20261025` when a Date's **Stored as** is Ymd; `15:45:00`; `2026-10-25 15:45:00` | the stored value, or the field's **Print format** (PHP date format, e.g. `F j, Y`) in the site timezone |
+| Message | nothing: it only shows a note in the editor | nothing |
+| oEmbed | the pasted **URL** | the embed HTML, at the field's **Embed width / height** if set (or call `wp_oembed_get()` yourself) |
 | Relationship | list of `{ value, type, subtype, id }`; `type` is `post`/`term`/`user`/`comment`; `id` is a string | nothing |
-| Google Map | `{ lat, lng, zoom, address, value }`; `value` is `lat,lng`; numbers are strings | nothing |
+| Google Map | `{ lat, lng, zoom, address, value }`; `lat` / `lng` are floats, `zoom` an integer, `value` the string `lat,lng` | nothing |
+| Image / File | the attachment ID (or URL, per **Store as**); with **Return format: Array**, `{ id, url, filename, title, alt, caption, description, mime_type, width, height, sizes }` — `null` when empty | the image, or a link for a file |
 | Icon Picker | the icon's class(es): `dashicons-admin-home` or `fa-solid fa-house` (load the matching stylesheet if you print it yourself) | the icon, as `<span class="…" aria-hidden="true"></span>`, with its stylesheet loaded on that page |
 | Link | `{ url, title, target }`, or just the URL (field setting) | a link |
 | Post object / Page link / User / Taxonomy | ID, object, or list (field settings); Page link returns the URL | a link or name |
@@ -98,7 +106,7 @@ foreach ( (array) get_sfield( 'related' ) as $item ) {
 }
 
 $map = get_sfield( 'office' );
-$lat = $map ? (float) $map['lat'] : 0;
+$lat = $map ? $map['lat'] : 0;
 ```
 
 Everything Carbon Fields offers also works: `carbon_get_post_meta( $id, 'name' )`,

@@ -248,6 +248,9 @@ class CFB_Validator {
 
 	/** The block editor saves meta boxes in the background, so it asks for the messages once that finishes. */
 	public static function ajax_notice() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error( null, 403 );
+		}
 		wp_send_json_success(
 			array(
 				'errors' => self::take(),

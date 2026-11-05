@@ -8,5 +8,6 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-delete_option( 'cfb_registry' );
-delete_option( 'cfb_settings' );
+foreach ( array( 'cfb_registry', 'cfb_settings', 'cfb_options_pages', 'cfb_post_types', 'cfb_taxonomies', 'cfb_flush_rewrites' ) as $cfb_option ) {
+	delete_option( $cfb_option );
+}

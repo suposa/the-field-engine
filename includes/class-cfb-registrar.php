@@ -661,6 +661,7 @@ class CFB_Registrar {
 				if ( empty( $s['multiple'] ) ) {
 					$field->set_max( 1 );
 				}
+				self::limit_choices( $def['name'], $type, $types, $s );
 				break;
 
 			case 'text':
@@ -678,7 +679,13 @@ class CFB_Registrar {
 				if ( ! empty( $s['readonly'] ) ) {
 					$field->set_attribute( 'readOnly', true );
 				}
-				break;
+				// Carbon only passes a few attributes to the input, so the text rides along as hex in a class name that fields.js turns back into a label.
+					foreach ( array( 'prepend' => 'pre', 'append' => 'app' ) as $setting => $short ) {
+						if ( isset( $s[ $setting ] ) && '' !== trim( (string) $s[ $setting ] ) ) {
+							$def['classes'] = trim( $def['classes'] . ' cfb-' . $short . '-' . bin2hex( mb_substr( trim( (string) $s[ $setting ] ), 0, 20 ) ) );
+						}
+					}
+					break;
 
 			case 'textarea':
 				if ( ! empty( $s['rows'] ) ) {
@@ -692,7 +699,22 @@ class CFB_Registrar {
 				break;
 
 			case 'rich_text':
-				$field->set_settings( array( 'media_buttons' => ! empty( $s['media_buttons'] ) ) );
+				$editor = array( 'media_buttons' => ! empty( $s['media_buttons'] ) );
+				if ( isset( $s['toolbar'] ) && 'basic' === $s['toolbar'] ) {
+					$editor['teeny'] = true;
+				}
+				if ( isset( $s['tabs'] ) && 'text' === $s['tabs'] ) {
+					$editor['tinymce'] = false;
+				} elseif ( isset( $s['tabs'] ) && 'visual' === $s['tabs'] ) {
+					$editor['quicktags'] = false;
+				}
+				$field->set_settings( $editor );
+				// Carbon builds each editor from a shared template, so a height can only be applied from the stylesheet:
+				// fields.css has one class per 50px between 100 and 1000.
+				if ( ! empty( $s['height'] ) ) {
+					$height         = (int) ( round( max( 100, min( 1000, (int) $s['height'] ) ) / 50 ) * 50 );
+					$def['classes'] = trim( $def['classes'] . ' cfb-rt-h-' . $height );
+				}
 				break;
 
 			case 'icon_picker':
@@ -703,6 +725,23 @@ class CFB_Registrar {
 
 			case 'accordion':
 				$def['classes'] = trim( $def['classes'] . ' cfb-accordion' . ( ! empty( $s['open'] ) ? ' cfb-accordion--open' : '' ) );
+				break;
+
+			case 'message':
+				$text = esc_html( isset( $s['message'] ) ? (string) $s['message'] : '' );
+				$mode = isset( $s['newlines'] ) ? $s['newlines'] : 'paragraphs';
+				if ( 'breaks' === $mode ) {
+					$text = nl2br( $text );
+				} elseif ( 'none' !== $mode ) {
+					$text = wpautop( $text );
+				}
+				$field->set_html(
+					function () use ( $text ) {
+						return $text;
+					}
+				);
+				// The label is shown for a message (Carbon hides it for an HTML block).
+				$def['classes'] = trim( $def['classes'] . ' cfb-message' );
 				break;
 
 			case 'html':
@@ -757,7 +796,19 @@ class CFB_Registrar {
 			case 'date_time':
 				$presets = CFB_Field_Types::format_presets( $type );
 				$choice  = isset( $s['format'], $presets[ $s['format'] ] ) ? $presets[ $s['format'] ] : reset( $presets );
+				if ( isset( $s['format'] ) && 'custom' === $s['format'] ) {
+					// An unusable custom format falls back to the first preset rather than breaking the field.
+					$custom = CFB_Field_Types::custom_format( $type, isset( $s['custom_format'] ) ? $s['custom_format'] : '' );
+					$choice = $custom ? array( '', $custom[0], $custom[1] ) : $choice;
+				}
 				$field->set_input_format( $choice[1], $choice[2] );
+				// Carbon draws a Date's box in "j M Y" and a Time's with seconds whatever the format, so say what it should show.
+				if ( 'date' === $type || 'time' === $type ) {
+					$field->set_picker_options( array( 'altFormat' => $choice[2] ) );
+				}
+				if ( 'date' !== $type ) {
+					$field->set_picker_options( array( 'enableSeconds' => false !== strpos( $choice[2], 'S' ) ) );
+				}
 				if ( 'date' === $type && isset( $s['storage'] ) && 'compact' === $s['storage'] ) {
 					$field->set_storage_format( 'Ymd' );
 				}
@@ -840,6 +891,48 @@ class CFB_Registrar {
 		self::apply_common( $field, $def, $siblings );
 
 		return $field;
+	}
+
+	/**
+	 * Post Object and Page Link can be limited to some post statuses, and User to some roles. Carbon builds each list from
+	 * its own query and only lets a filter change it, named after the field, so the limit is added there. The first load
+	 * of a saved value is unaffected: only what the picker offers changes.
+	 *
+	 * @param string $name  Field name (Carbon's base name).
+	 * @param string $type  post_object | page_link | user | taxonomy.
+	 * @param array  $types The Carbon association types the field was given.
+	 * @param array  $s     The field's settings.
+	 */
+	private static function limit_choices( $name, $type, array $types, array $s ) {
+		if ( 'user' === $type ) {
+			$roles = isset( $s['roles'] ) ? array_values( array_intersect( array_keys( CFB_Field_Types::user_role_options() ), (array) $s['roles'] ) ) : array();
+			if ( $roles ) {
+				add_filter(
+					'carbon_fields_association_field_options_' . $name . '_user',
+					function ( $args ) use ( $roles ) {
+						$args['role__in'] = $roles;
+						return $args;
+					}
+				);
+			}
+			return;
+		}
+		if ( 'post_object' !== $type && 'page_link' !== $type ) {
+			return;
+		}
+		$statuses = isset( $s['post_statuses'] ) ? array_values( array_intersect( array_keys( CFB_Field_Types::post_status_options() ), (array) $s['post_statuses'] ) ) : array();
+		if ( ! $statuses ) {
+			return;
+		}
+		foreach ( $types as $association ) {
+			add_filter(
+				'carbon_fields_association_field_options_' . $name . '_post_' . $association['post_type'],
+				function ( $args ) use ( $statuses ) {
+					$args['post_status'] = $statuses;
+					return $args;
+				}
+			);
+		}
 	}
 
 	/** Whether a repeater is shown as a table: asked for, and a single layout (flexible content keeps stacked rows). */

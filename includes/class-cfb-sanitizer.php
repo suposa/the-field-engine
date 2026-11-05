@@ -404,7 +404,19 @@ class CFB_Sanitizer {
 					break;
 
 				case 'checks':
-					$allowed = 'taxonomies' === $setting['options'] ? CFB_Field_Types::taxonomy_options() : CFB_Field_Types::post_type_options();
+					switch ( $setting['options'] ) {
+						case 'taxonomies':
+							$allowed = CFB_Field_Types::taxonomy_options();
+							break;
+						case 'post_statuses':
+							$allowed = CFB_Field_Types::post_status_options();
+							break;
+						case 'user_roles':
+							$allowed = CFB_Field_Types::user_role_options();
+							break;
+						default:
+							$allowed = CFB_Field_Types::post_type_options();
+					}
 					$list    = array();
 					foreach ( (array) $val as $item ) {
 						$item = is_scalar( $item ) ? sanitize_key( $item ) : '';

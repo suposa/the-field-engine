@@ -59,6 +59,9 @@ class CFB_Screen {
 				'dashicons'   => add_query_arg( 'ver', filemtime( CFB_DIR . 'assets/data/icons-dashicons.json' ), CFB_URL . 'assets/data/icons-dashicons.json' ),
 				'fontawesome' => add_query_arg( 'ver', filemtime( CFB_DIR . 'assets/data/icons-fontawesome.json' ), CFB_URL . 'assets/data/icons-fontawesome.json' ),
 				'faCss'       => add_query_arg( 'ver', CFB_VERSION, CFB_URL . 'assets/vendor/fontawesome/css/all.min.css' ),
+				// Google shows an error instead of a map without a key, so the Map field says so (and where to add one).
+				'hasMapKey'   => (bool) apply_filters( 'carbon_fields_map_field_api_key', false ),
+				'toolsUrl'    => current_user_can( 'manage_options' ) ? admin_url( 'edit.php?post_type=' . CFB_POST_TYPE . '&page=' . CFB_Tools::PAGE_SLUG ) : '',
 				'text'        => array(
 					'choose'    => __( 'Choose an icon', 'visual-custom-fields' ),
 					'search'    => __( 'Search icons', 'visual-custom-fields' ),
@@ -69,6 +72,8 @@ class CFB_Screen {
 					'dash'      => __( 'Dashicons', 'visual-custom-fields' ),
 					'fa'        => __( 'Font Awesome', 'visual-custom-fields' ),
 					'more'      => __( 'Show more', 'visual-custom-fields' ),
+					'mapNoKey'  => __( 'Google Maps needs an API key before it can show the map.', 'visual-custom-fields' ),
+					'mapAddKey' => __( 'Add your key under Tools & Settings.', 'visual-custom-fields' ),
 				),
 			)
 		);

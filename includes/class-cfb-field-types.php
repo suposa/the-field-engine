@@ -63,6 +63,34 @@ class CFB_Field_Types {
 			'help'    => __( 'What get_sfield() gives back.', 'visual-custom-fields' ),
 		);
 
+		$statuses = array(
+			'key'     => 'post_statuses',
+			'label'   => __( 'Post statuses', 'visual-custom-fields' ),
+			'type'    => 'checks',
+			'options' => 'post_statuses',
+			'default' => array(),
+			'help'    => __( 'Which posts the picker offers. Leave all unticked to offer every post that is not in the trash.', 'visual-custom-fields' ),
+		);
+		$roles = array(
+			'key'     => 'roles',
+			'label'   => __( 'Roles', 'visual-custom-fields' ),
+			'type'    => 'checks',
+			'options' => 'user_roles',
+			'default' => array(),
+			'help'    => __( 'Only offer users with these roles. Leave all unticked for every user.', 'visual-custom-fields' ),
+		);
+		$media_return = array(
+			'key'     => 'return',
+			'label'   => __( 'Return format', 'visual-custom-fields' ),
+			'type'    => 'select',
+			'default' => 'value',
+			'options' => array(
+				'value' => 'As stored (ID or URL)',
+				'array' => 'Array (id, url, alt, title, sizes…)',
+			),
+			'help'    => __( 'What get_sfield() gives back. The array also lists the URL of every image size.', 'visual-custom-fields' ),
+		);
+
 		$types = array(
 			'text'          => array(
 				'label'    => __( 'Text', 'visual-custom-fields' ),
@@ -93,6 +121,18 @@ class CFB_Field_Types {
 						'type'  => 'text',
 					),
 					array(
+							'key'   => 'prepend',
+							'label' => __( 'Prepend', 'visual-custom-fields' ),
+							'help'  => __( 'Text shown before the input in the editor, such as $. It is not saved with the value.', 'visual-custom-fields' ),
+							'type'  => 'text',
+						),
+						array(
+							'key'   => 'append',
+							'label' => __( 'Append', 'visual-custom-fields' ),
+							'help'  => __( 'Text shown after the input in the editor, such as kg or %. It is not saved with the value.', 'visual-custom-fields' ),
+							'type'  => 'text',
+						),
+						array(
 						'key'     => 'maxlength',
 						'label'   => __( 'Character Limit', 'visual-custom-fields' ),
 						'help'   => __( 'Leave blank for no limit', 'visual-custom-fields' ),
@@ -169,6 +209,33 @@ class CFB_Field_Types {
 						'type'    => 'checkbox',
 						'default' => true,
 					),
+					array(
+						'key'     => 'toolbar',
+						'label'   => __( 'Toolbar', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'full',
+						'options' => array(
+							'full'  => 'Full',
+							'basic' => 'Basic (bold, italic, lists, links)',
+						),
+					),
+					array(
+						'key'     => 'tabs',
+						'label'   => __( 'Editor tabs', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'all',
+						'options' => array(
+							'all'    => 'Visual and Text',
+							'visual' => 'Visual only',
+							'text'   => 'Text only (no visual editor)',
+						),
+					),
+					array(
+						'key'   => 'height',
+						'label' => __( 'Height (px)', 'visual-custom-fields' ),
+						'type'  => 'number',
+						'help'  => __( 'Minimum height of the editor, between 100 and 1000, rounded to the nearest 50. Leave empty for the default.', 'visual-custom-fields' ),
+					),
 				),
 			),
 			'range'         => array(
@@ -220,6 +287,34 @@ class CFB_Field_Types {
 						'label' => __( 'HTML content', 'visual-custom-fields' ),
 						'type'  => 'textarea',
 						'html'  => true,
+					),
+				),
+			),
+			'message'       => array(
+				'label'    => __( 'Message', 'visual-custom-fields' ),
+				'category' => 'basic',
+				'icon'     => 'dashicons-info-outline',
+				'carbon'   => 'html',
+				'desc'     => __( 'A note shown to editors, with its label. Plain text, stores nothing.', 'visual-custom-fields' ),
+				'default'  => 'none',
+				'required' => false,
+				'settings' => array(
+					array(
+						'key'   => 'message',
+						'label' => __( 'Message', 'visual-custom-fields' ),
+						'type'  => 'textarea',
+						'help'  => __( 'Plain text: HTML tags are removed when the field group is saved. Use an HTML Block for markup.', 'visual-custom-fields' ),
+					),
+					array(
+						'key'     => 'newlines',
+						'label'   => __( 'Line breaks', 'visual-custom-fields' ),
+						'type'    => 'select',
+						'default' => 'paragraphs',
+						'options' => array(
+							'paragraphs' => 'New paragraphs (a blank line starts one)',
+							'breaks'     => 'Line breaks (every new line)',
+							'none'       => 'None (one block of text)',
+						),
 					),
 				),
 			),
@@ -406,6 +501,7 @@ class CFB_Field_Types {
 							'url' => 'File URL',
 						),
 					),
+					$media_return,
 				),
 			),
 			'file'          => array(
@@ -425,6 +521,7 @@ class CFB_Field_Types {
 							'url' => 'File URL',
 						),
 					),
+					$media_return,
 					array(
 						'key'   => 'file_types',
 						'label' => __( 'Allowed file types', 'visual-custom-fields' ),
@@ -484,7 +581,19 @@ class CFB_Field_Types {
 				'icon'     => 'dashicons-video-alt3',
 				'desc'     => __( 'Paste a YouTube, Vimeo, Twitter… URL and preview it.', 'visual-custom-fields' ),
 				'default'  => 'none',
-				'settings' => array(),
+				'settings' => array(
+					array(
+						'key'   => 'width',
+						'label' => __( 'Embed width (px)', 'visual-custom-fields' ),
+						'type'  => 'number',
+						'help'  => __( 'Used when the embed is printed with the_sfield(). Leave empty to use WordPress\'s default.', 'visual-custom-fields' ),
+					),
+					array(
+						'key'   => 'height',
+						'label' => __( 'Embed height (px)', 'visual-custom-fields' ),
+						'type'  => 'number',
+					),
+				),
 			),
 
 			'date'          => array(
@@ -494,7 +603,7 @@ class CFB_Field_Types {
 				'desc'     => __( 'Date picker.', 'visual-custom-fields' ),
 				'default'  => 'text',
 				'settings' => array(
-					self::format_setting( 'date' ),
+					...self::format_settings( 'date' ),
 					array(
 						'key'     => 'storage',
 						'label'   => __( 'Stored as', 'visual-custom-fields' ),
@@ -514,7 +623,7 @@ class CFB_Field_Types {
 				'icon'     => 'dashicons-clock',
 				'desc'     => __( 'Time picker.', 'visual-custom-fields' ),
 				'default'  => 'text',
-				'settings' => array( self::format_setting( 'time' ) ),
+				'settings' => self::format_settings( 'time' ),
 			),
 			'date_time'     => array(
 				'label'    => __( 'Date & Time', 'visual-custom-fields' ),
@@ -522,7 +631,7 @@ class CFB_Field_Types {
 				'icon'     => 'dashicons-calendar',
 				'desc'     => __( 'Date and time picker.', 'visual-custom-fields' ),
 				'default'  => 'text',
-				'settings' => array( self::format_setting( 'date_time' ) ),
+				'settings' => self::format_settings( 'date_time' ),
 			),
 
 			'color'         => array(
@@ -587,6 +696,7 @@ class CFB_Field_Types {
 						'options' => 'post_types',
 						'default' => array( 'post' ),
 					),
+					$statuses,
 					$multiple,
 					array_merge( $return_object, array( 'options' => array( 'id' => 'Post ID', 'object' => 'WP_Post object' ) ) ),
 				),
@@ -606,6 +716,7 @@ class CFB_Field_Types {
 						'options' => 'post_types',
 						'default' => array( 'page' ),
 					),
+					$statuses,
 					$multiple,
 				),
 			),
@@ -617,6 +728,7 @@ class CFB_Field_Types {
 				'carbon'   => 'association',
 				'default'  => 'none',
 				'settings' => array(
+					$roles,
 					$multiple,
 					array_merge( $return_object, array( 'options' => array( 'id' => 'User ID', 'object' => 'WP_User object' ) ) ),
 				),
@@ -830,7 +942,7 @@ class CFB_Field_Types {
 		// Icon names from assets/css/icons.css (outline set shared by the whole plugin).
 		$icons = array(
 			'text' => 'type-text', 'textarea' => 'type-textarea', 'rich_text' => 'type-rich', 'range' => 'type-range',
-			'hidden' => 'type-hidden', 'html' => 'type-code', 'separator' => 'type-separator', 'accordion' => 'type-separator', 'icon_picker' => 'type-select', 'checkbox' => 'type-checkbox',
+			'hidden' => 'type-hidden', 'html' => 'type-code', 'message' => 'type-textarea', 'separator' => 'type-separator', 'accordion' => 'type-separator', 'icon_picker' => 'type-select', 'checkbox' => 'type-checkbox',
 			'true_false' => 'type-toggle', 'button_group' => 'type-buttons', 'radio' => 'type-radio', 'select' => 'type-select',
 			'multiselect' => 'type-multiselect', 'set' => 'type-set', 'radio_image' => 'type-radio-image', 'image' => 'type-image',
 			'file' => 'type-file', 'media_gallery' => 'type-gallery', 'link' => 'type-link', 'oembed' => 'type-embed',
@@ -861,8 +973,8 @@ class CFB_Field_Types {
 				),
 				$def
 			);
-			// Separator, accordion, HTML and tabs never store a value; a clone's fields store under their own names.
-			$types[ $key ]['stores'] = ! in_array( $key, array( 'html', 'separator', 'accordion', 'tab', 'clone' ), true );
+			// Separator, accordion, HTML, message and tabs never store a value; a clone's fields store under their own names.
+			$types[ $key ]['stores'] = ! in_array( $key, array( 'html', 'message', 'separator', 'accordion', 'tab', 'clone' ), true );
 		}
 
 		return $types;
@@ -903,18 +1015,94 @@ class CFB_Field_Types {
 		}
 	}
 
-	private static function format_setting( $type ) {
+	/**
+	 * The three settings every date and time field shares: how it looks in the editor (a preset, or a custom format),
+	 * and how it is printed by the_sfield().
+	 *
+	 * @return array<int,array>
+	 */
+	private static function format_settings( $type ) {
 		$options = array();
 		foreach ( self::format_presets( $type ) as $key => $preset ) {
 			$options[ $key ] = $preset[0];
 		}
-		return array(
-			'key'     => 'format',
-			'label'   => __( 'Display format', 'visual-custom-fields' ),
-			'type'    => 'select',
-			'default' => key( $options ),
-			'options' => $options,
+		$default           = key( $options );
+		$options['custom'] = __( 'Custom (set below)', 'visual-custom-fields' );
+
+		$allowed = array(
+			'date'      => 'd j D l m n M F y Y',
+			'time'      => 'H g i s A',
+			'date_time' => 'd j D l m n M F y Y H g i s A',
 		);
+		return array(
+			array(
+				'key'     => 'format',
+				'label'   => __( 'Display format', 'visual-custom-fields' ),
+				'type'    => 'select',
+				'default' => $default,
+				'options' => $options,
+			),
+			array(
+				'key'   => 'custom_format',
+				'label' => __( 'Custom display format', 'visual-custom-fields' ),
+				'type'  => 'text',
+				/* translators: %s: the PHP date format letters this field accepts */
+				'help'  => sprintf( __( 'Used when Display format is Custom. PHP date letters: %s, with space - / . , : between them. A date needs a day, month and year; a time needs an hour and minutes, and A with g.', 'visual-custom-fields' ), $allowed[ $type ] ),
+			),
+			array(
+				'key'   => 'output_format',
+				'label' => __( 'Print format', 'visual-custom-fields' ),
+				'type'  => 'text',
+				'help'  => __( 'How the_sfield() and the shortcode print the value, as a PHP date format such as F j, Y. Leave empty to print it as stored. get_sfield() always returns the stored value.', 'visual-custom-fields' ),
+			),
+		);
+	}
+
+	/**
+	 * A custom display format as the PHP and the Flatpickr formats Carbon Fields needs, or null when it is not usable.
+	 * Only letters with a Flatpickr twin are accepted, so the two formats always describe the same thing, and a
+	 * date or time must have every part needed to read it back.
+	 *
+	 * @param string $type date | time | date_time.
+	 * @param string $php  PHP date format, e.g. d/m/Y H:i.
+	 * @return array{0:string,1:string}|null [ php, js ].
+	 */
+	public static function custom_format( $type, $php ) {
+		$php = is_string( $php ) ? trim( $php ) : '';
+		if ( '' === $php || strlen( $php ) > 40 ) {
+			return null;
+		}
+		$twins = array(
+			'd' => 'd', 'j' => 'j', 'D' => 'D', 'l' => 'l', 'm' => 'm', 'n' => 'n', 'M' => 'M', 'F' => 'F', 'y' => 'y', 'Y' => 'Y',
+			'H' => 'H', 'g' => 'h', 'i' => 'i', 's' => 'S', 'A' => 'K',
+		);
+		$date_part = array( 'd', 'j', 'D', 'l', 'm', 'n', 'M', 'F', 'y', 'Y' );
+		$js        = '';
+		$seen      = array();
+		foreach ( str_split( $php ) as $char ) {
+			if ( isset( $twins[ $char ] ) ) {
+				$js  .= $twins[ $char ];
+				$seen[ $char ] = true;
+			} elseif ( false !== strpos( ' -/.,:', $char ) ) {
+				$js .= $char;
+			} else {
+				return null;
+			}
+		}
+		$has_date = ( isset( $seen['d'] ) || isset( $seen['j'] ) ) && ( isset( $seen['m'] ) || isset( $seen['n'] ) || isset( $seen['M'] ) || isset( $seen['F'] ) ) && ( isset( $seen['y'] ) || isset( $seen['Y'] ) );
+		$has_time = ( isset( $seen['H'] ) || isset( $seen['g'] ) ) && isset( $seen['i'] ) && ( isset( $seen['g'] ) === isset( $seen['A'] ) );
+		$has_any_date = (bool) array_intersect( $date_part, array_keys( $seen ) );
+		$has_any_time = (bool) array_intersect( array( 'H', 'g', 'i', 's', 'A' ), array_keys( $seen ) );
+		if ( 'date' === $type && ( ! $has_date || $has_any_time ) ) {
+			return null;
+		}
+		if ( 'time' === $type && ( ! $has_time || $has_any_date ) ) {
+			return null;
+		}
+		if ( 'date_time' === $type && ( ! $has_date || ! $has_time ) ) {
+			return null;
+		}
+		return array( $php, $js );
 	}
 
 	/**
@@ -924,6 +1112,34 @@ class CFB_Field_Types {
 		$out = array();
 		foreach ( self::all() as $key => $def ) {
 			$out[ $key ] = $def;
+		}
+		return $out;
+	}
+
+	/**
+	 * Entries for the builder's "Choose a field type" window that are not field types of their own: each makes an ordinary
+	 * Text field with its input type already set. A saved field is still a Text field, so storage and validation are the same.
+	 *
+	 * @return array<string,array>
+	 */
+	public static function shortcuts() {
+		$icon  = self::all()['text']['icon'];
+		$items = array(
+			'email'    => array( __( 'Email', 'visual-custom-fields' ), __( 'A text field that must be a valid email address.', 'visual-custom-fields' ) ),
+			'url'      => array( __( 'URL', 'visual-custom-fields' ), __( 'A text field that must be a valid web address.', 'visual-custom-fields' ) ),
+			'number'   => array( __( 'Number', 'visual-custom-fields' ), __( 'A number, with optional minimum, maximum and step.', 'visual-custom-fields' ) ),
+			'password' => array( __( 'Password', 'visual-custom-fields' ), __( 'A text field that hides what is typed.', 'visual-custom-fields' ) ),
+		);
+		$out = array();
+		foreach ( $items as $key => $item ) {
+			$out[ $key ] = array(
+				'label'    => $item[0],
+				'desc'     => $item[1],
+				'category' => 'basic',
+				'icon'     => $icon,
+				'base'     => 'text',
+				'preset'   => array( 'input_type' => $key ),
+			);
 		}
 		return $out;
 	}
@@ -942,6 +1158,27 @@ class CFB_Field_Types {
 				continue;
 			}
 			$out[ $type->name ] = $type->labels->singular_name ? $type->labels->singular_name : $type->label;
+		}
+		return $out;
+	}
+
+	/** Post statuses a Post Object or Page Link can offer. */
+	public static function post_status_options() {
+		$out = array();
+		foreach ( array( 'publish', 'future', 'draft', 'pending', 'private' ) as $status ) {
+			$object = get_post_status_object( $status );
+			if ( $object ) {
+				$out[ $status ] = $object->label;
+			}
+		}
+		return $out;
+	}
+
+	/** User roles a User field can be limited to, by role key. */
+	public static function user_role_options() {
+		$out = array();
+		foreach ( wp_roles()->get_names() as $key => $name ) {
+			$out[ $key ] = translate_user_role( $name );
 		}
 		return $out;
 	}

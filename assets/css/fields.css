@@ -427,3 +427,61 @@
 /* In the block editor Carbon strips the border from every search box (right for the relationship bar, wrong for these two) */
 .cf-field.cf-oembed .cf-search-input__inner, .cf-field.cf-map .cf-search-input__inner { border: 1px solid #8c8f94; border-radius: 4px; }
 .cf-field.cf-oembed .cf-search-input__inner:focus, .cf-field.cf-map .cf-search-input__inner:focus { border-color: var(--wp-admin-theme-color, #2271b1); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+
+/* Rich text minimum height: one class per 50px (the Height setting is rounded to these). The visual editor is an iframe, the Text tab a textarea. */
+.cf-field.cfb-rt-h-100 .mce-edit-area iframe { min-height: 100px !important; }
+.cf-field.cfb-rt-h-100 textarea.regular-text { min-height: 100px; }
+.cf-field.cfb-rt-h-150 .mce-edit-area iframe { min-height: 150px !important; }
+.cf-field.cfb-rt-h-150 textarea.regular-text { min-height: 150px; }
+.cf-field.cfb-rt-h-200 .mce-edit-area iframe { min-height: 200px !important; }
+.cf-field.cfb-rt-h-200 textarea.regular-text { min-height: 200px; }
+.cf-field.cfb-rt-h-250 .mce-edit-area iframe { min-height: 250px !important; }
+.cf-field.cfb-rt-h-250 textarea.regular-text { min-height: 250px; }
+.cf-field.cfb-rt-h-300 .mce-edit-area iframe { min-height: 300px !important; }
+.cf-field.cfb-rt-h-300 textarea.regular-text { min-height: 300px; }
+.cf-field.cfb-rt-h-350 .mce-edit-area iframe { min-height: 350px !important; }
+.cf-field.cfb-rt-h-350 textarea.regular-text { min-height: 350px; }
+.cf-field.cfb-rt-h-400 .mce-edit-area iframe { min-height: 400px !important; }
+.cf-field.cfb-rt-h-400 textarea.regular-text { min-height: 400px; }
+.cf-field.cfb-rt-h-450 .mce-edit-area iframe { min-height: 450px !important; }
+.cf-field.cfb-rt-h-450 textarea.regular-text { min-height: 450px; }
+.cf-field.cfb-rt-h-500 .mce-edit-area iframe { min-height: 500px !important; }
+.cf-field.cfb-rt-h-500 textarea.regular-text { min-height: 500px; }
+.cf-field.cfb-rt-h-550 .mce-edit-area iframe { min-height: 550px !important; }
+.cf-field.cfb-rt-h-550 textarea.regular-text { min-height: 550px; }
+.cf-field.cfb-rt-h-600 .mce-edit-area iframe { min-height: 600px !important; }
+.cf-field.cfb-rt-h-600 textarea.regular-text { min-height: 600px; }
+.cf-field.cfb-rt-h-650 .mce-edit-area iframe { min-height: 650px !important; }
+.cf-field.cfb-rt-h-650 textarea.regular-text { min-height: 650px; }
+.cf-field.cfb-rt-h-700 .mce-edit-area iframe { min-height: 700px !important; }
+.cf-field.cfb-rt-h-700 textarea.regular-text { min-height: 700px; }
+.cf-field.cfb-rt-h-750 .mce-edit-area iframe { min-height: 750px !important; }
+.cf-field.cfb-rt-h-750 textarea.regular-text { min-height: 750px; }
+.cf-field.cfb-rt-h-800 .mce-edit-area iframe { min-height: 800px !important; }
+.cf-field.cfb-rt-h-800 textarea.regular-text { min-height: 800px; }
+.cf-field.cfb-rt-h-850 .mce-edit-area iframe { min-height: 850px !important; }
+.cf-field.cfb-rt-h-850 textarea.regular-text { min-height: 850px; }
+.cf-field.cfb-rt-h-900 .mce-edit-area iframe { min-height: 900px !important; }
+.cf-field.cfb-rt-h-900 textarea.regular-text { min-height: 900px; }
+.cf-field.cfb-rt-h-950 .mce-edit-area iframe { min-height: 950px !important; }
+.cf-field.cfb-rt-h-950 textarea.regular-text { min-height: 950px; }
+.cf-field.cfb-rt-h-1000 .mce-edit-area iframe { min-height: 1000px !important; }
+.cf-field.cfb-rt-h-1000 textarea.regular-text { min-height: 1000px; }
+
+/* Google Map without an API key: a plain notice above the field */
+.cf-field .cfb-map-notice { flex: 1 1 100%; box-sizing: border-box; margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid #dba617; border-radius: 0 4px 4px 0; background: #fcf9e8; color: #1d2327; font-size: 13px; line-height: 1.5; }
+
+/* Message: unlike an HTML block, its label is shown, and the text reads as a note */
+.cf-field.cf-html.cfb-message .cf-field__head, .cf-field.cf-html.cfb-message .cf-field__label { display: block; }
+.cf-field.cfb-message .cf-html__content { color: #1d2327; font-size: 14px; line-height: 1.6; }
+.cf-field.cfb-message .cf-html__content p { margin: 0 0 .8em; }
+.cf-field.cfb-message .cf-html__content p:last-child { margin-bottom: 0; }
+
+/* Text prepend / append */
+.cf-field .cf-field__body.cfb-has-affix { display: flex; align-items: stretch; }
+.cf-field .cfb-has-affix .cf-text__input { flex: 1 1 auto; min-width: 0; }
+.cfb-affix { display: inline-flex; align-items: center; padding: 0 12px; background: #f0f0f1; border: 1px solid #8c8f94; color: #50575e; font-size: 14px; white-space: nowrap; }
+.cfb-affix--pre { border-right: 0; border-radius: 4px 0 0 4px; }
+.cfb-affix--app { border-left: 0; border-radius: 0 4px 4px 0; }
+.cfb-affix--pre + .cf-text__input { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.cf-text__input:has(+ .cfb-affix--app) { border-top-right-radius: 0; border-bottom-right-radius: 0; }

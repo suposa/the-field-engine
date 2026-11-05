@@ -101,6 +101,53 @@ function cfb_sfield_def( $name, $container ) {
 endif;
 
 /**
+ * An attachment described as an array, for Image and File fields set to return an array. Takes what the field stores, an
+ * attachment ID or a file URL. Gives null when there is no such attachment.
+ *
+ * @param int|string $value Attachment ID or URL.
+ * @return array|null
+ */
+if ( ! function_exists( 'cfb_attachment_array' ) ) :
+function cfb_attachment_array( $value ) {
+	if ( is_numeric( $value ) ) {
+		$id = (int) $value;
+	} elseif ( is_string( $value ) && '' !== $value ) {
+		$id = (int) attachment_url_to_postid( $value );
+	} else {
+		$id = 0;
+	}
+	$post = $id > 0 ? get_post( $id ) : null;
+	if ( ! $post || 'attachment' !== $post->post_type ) {
+		return null;
+	}
+
+	$meta  = wp_get_attachment_metadata( $id );
+	$sizes = array();
+	foreach ( get_intermediate_image_sizes() as $size ) {
+		$image = wp_get_attachment_image_src( $id, $size );
+		if ( $image ) {
+			$sizes[ $size ] = $image[0];
+		}
+	}
+	$sizes['full'] = (string) wp_get_attachment_url( $id );
+
+	return array(
+		'id'          => $id,
+		'url'         => (string) wp_get_attachment_url( $id ),
+		'filename'    => wp_basename( (string) get_attached_file( $id ) ),
+		'title'       => get_the_title( $id ),
+		'alt'         => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+		'caption'     => (string) wp_get_attachment_caption( $id ),
+		'description' => $post->post_content,
+		'mime_type'   => $post->post_mime_type,
+		'width'       => isset( $meta['width'] ) ? (int) $meta['width'] : 0,
+		'height'      => isset( $meta['height'] ) ? (int) $meta['height'] : 0,
+		'sizes'       => $sizes,
+	);
+}
+endif;
+
+/**
  * Turn Carbon's storage shape into something handy for the field types that are built on top of
  * other Carbon fields (True / False, Link, Group, Post Object, Page Link, User, Taxonomy).
  */
@@ -125,6 +172,28 @@ function cfb_normalize_sfield( $value, $def ) {
 				return $link['url'];
 			}
 			return '' === $link['url'] ? null : $link;
+
+		case 'map':
+			// Carbon stores a map's numbers as text; hand them back as numbers. Empty stays empty.
+			if ( ! is_array( $value ) ) {
+				return $value;
+			}
+			foreach ( array( 'lat', 'lng' ) as $key ) {
+				if ( isset( $value[ $key ] ) && '' !== $value[ $key ] && is_numeric( $value[ $key ] ) ) {
+					$value[ $key ] = (float) $value[ $key ];
+				}
+			}
+			if ( isset( $value['zoom'] ) && '' !== $value['zoom'] && is_numeric( $value['zoom'] ) ) {
+				$value['zoom'] = (int) $value['zoom'];
+			}
+			return $value;
+
+		case 'image':
+		case 'file':
+			if ( isset( $s['return'] ) && 'array' === $s['return'] ) {
+				return cfb_attachment_array( $value );
+			}
+			return $value;
 
 		case 'group':
 			$row = is_array( $value ) && $value ? reset( $value ) : array();
@@ -213,6 +282,41 @@ function get_sfield( $name, $source = null ) {
 endif;
 
 /**
+ * A saved date, time or date and time ready to print. With a Print format set it is shown in that PHP date format, in the
+ * site's timezone; otherwise as stored (a date stored as 20261025 prints as 2026-10-25).
+ *
+ * @param string $value    The stored value.
+ * @param string $type     date | time | date_time.
+ * @param array  $settings The field's settings.
+ * @return string Not escaped.
+ */
+if ( ! function_exists( 'cfb_print_date' ) ) :
+function cfb_print_date( $value, $type, array $settings ) {
+	if ( 'date' === $type && preg_match( '/^(\d{4})(\d{2})(\d{2})$/', $value, $m ) ) {
+		$plain = $m[1] . '-' . $m[2] . '-' . $m[3];
+	} else {
+		$plain = $value;
+	}
+	$format = isset( $settings['output_format'] ) ? trim( (string) $settings['output_format'] ) : '';
+	if ( '' === $format || '' === $value ) {
+		return $plain;
+	}
+	$stored = array(
+		'date'      => array( 'Y-m-d', 'Ymd' ),
+		'time'      => array( 'H:i:s' ),
+		'date_time' => array( 'Y-m-d H:i:s' ),
+	);
+	foreach ( $stored[ $type ] as $storage ) {
+		$date = DateTime::createFromFormat( '!' . $storage, $value, wp_timezone() );
+		if ( $date && $date->format( $storage ) === $value ) {
+			return wp_date( $format, $date->getTimestamp(), wp_timezone() );
+		}
+	}
+	return $plain;
+}
+endif;
+
+/**
  * Value converted to a string that is safe to print, according to the field type.
  * Repeaters and other array values return an empty string — loop over get_sfield() instead.
  */
@@ -222,6 +326,11 @@ function format_sfield( $name, $source = null ) {
 	$resolved = resolve_sfield_source( $name, $source );
 	$def      = $resolved ? cfb_sfield_def( $name, $resolved[0] ) : null;
 	$type     = $def ? $def['type'] : '';
+
+	// An image or file set to return an array is printed from its ID.
+	if ( in_array( $type, array( 'image', 'file' ), true ) && is_array( $value ) ) {
+		$value = isset( $value['id'] ) ? $value['id'] : '';
+	}
 
 	if ( 'true_false' === $type ) {
 		return $value ? esc_html__( 'Yes', 'visual-custom-fields' ) : esc_html__( 'No', 'visual-custom-fields' );
@@ -271,15 +380,19 @@ function format_sfield( $name, $source = null ) {
 			return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( wp_basename( $url ) ) . '</a>' : '';
 
 		case 'oembed':
-			$html = wp_oembed_get( $value );
+			$size = array();
+			foreach ( array( 'width', 'height' ) as $key ) {
+				if ( $def && ! empty( $def['settings'][ $key ] ) && (int) $def['settings'][ $key ] > 0 ) {
+					$size[ $key ] = (int) $def['settings'][ $key ];
+				}
+			}
+			$html = wp_oembed_get( $value, $size );
 			return $html ? $html : '';
 
 		case 'date':
-			// A date stored as 20261025 (Ymd) prints the same way as one stored as 2026-10-25.
-			if ( is_string( $value ) && preg_match( '/^(\d{4})(\d{2})(\d{2})$/', $value, $m ) ) {
-				$value = $m[1] . '-' . $m[2] . '-' . $m[3];
-			}
-			return esc_html( (string) $value );
+		case 'time':
+		case 'date_time':
+			return esc_html( cfb_print_date( (string) $value, $type, $def ? $def['settings'] : array() ) );
 
 		case 'icon_picker':
 			// The icon itself, with the stylesheet that draws it queued. Use get_sfield() for the class string.
@@ -312,9 +425,40 @@ add_shortcode(
 		if ( '' === $atts['name'] ) {
 			return '';
 		}
-		return format_sfield( sanitize_key( $atts['name'] ), '' === $atts['source'] ? null : $atts['source'] );
+		$source = '' === $atts['source'] ? null : $atts['source'];
+		if ( null !== $source ) {
+			// Content authors can type any source; only show data the visitor could already read.
+			$resolved = resolve_sfield_source( sanitize_key( $atts['name'] ), $source );
+			if ( ! $resolved || ! cfb_shortcode_can_read( $resolved[0], (int) $resolved[1] ) ) {
+				return '';
+			}
+		}
+		return format_sfield( sanitize_key( $atts['name'] ), $source );
 	}
 );
+
+/**
+ * Whether the current visitor may see a value from this location through the [sfield] shortcode.
+ *
+ * @param string $container Container type from resolve_sfield_source().
+ * @param int    $id        Object ID.
+ * @return bool
+ */
+if ( ! function_exists( 'cfb_shortcode_can_read' ) ) :
+function cfb_shortcode_can_read( $container, $id ) {
+	switch ( $container ) {
+		case 'post_meta':
+			$post = get_post( $id );
+			return $post && ! post_password_required( $post ) && ( 'publish' === $post->post_status || current_user_can( 'read_post', $id ) );
+		case 'user_meta':
+			return get_current_user_id() === $id || current_user_can( 'edit_user', $id );
+		case 'comment_meta':
+			return current_user_can( 'edit_comment', $id );
+		default:
+			return true;
+	}
+}
+endif;
 
 /**
  * Register a field group from code, e.g. the output of Tools → Export as PHP.

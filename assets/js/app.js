@@ -19,6 +19,8 @@
 
 	var D = window.CFB;
 	var TYPES = D.types;
+	// Entries of the field type window that make a Text field with its input type preset (Email, URL, Number, Password).
+	var SHORTCUTS = D.shortcuts || {};
 	var PARAMS = D.params;
 	var CONTAINERS = D.containers;
 
@@ -98,6 +100,11 @@
 	}
 
 	function newField(type) {
+		if (SHORTCUTS[type]) {
+			var made = newField(SHORTCUTS[type].base);
+			Object.assign(made.settings, SHORTCUTS[type].preset);
+			return made;
+		}
 		var t = TYPES[type];
 		var f = {
 			id: uid(),
@@ -428,8 +435,8 @@
 				var q = this.q.trim().toLowerCase();
 				var root = this.rootLevel;
 				var scores = {};
-				Object.keys(TYPES).forEach(function (k) {
-					var t = TYPES[k];
+				Object.keys(TYPES).concat(Object.keys(SHORTCUTS)).forEach(function (k) {
+					var t = TYPES[k] || SHORTCUTS[k];
 					if (t.rootOnly && !root) return;
 					var label = t.label.toLowerCase();
 					var s;
@@ -457,9 +464,9 @@
 				var out = [];
 				Object.keys(D.categories).forEach(function (cat) {
 					var types = Object.keys(scores).filter(function (k) {
-						return TYPES[k].category === cat;
+						return (TYPES[k] || SHORTCUTS[k]).category === cat;
 					}).sort(function (a, b) { return scores[a] - scores[b]; })
-						.map(function (k) { return Object.assign({ key: k }, TYPES[k]); });
+						.map(function (k) { return Object.assign({ key: k }, TYPES[k] || SHORTCUTS[k]); });
 					if (types.length) out.push({ key: cat, label: D.categories[cat], types: types });
 				});
 				return out;
@@ -569,7 +576,7 @@
 		props: ['def', 'settings'],
 		computed: {
 			checkOptions: function () {
-				return this.def.options === 'taxonomies' ? D.taxonomies : D.postTypes;
+				return { taxonomies: D.taxonomies, post_statuses: D.postStatuses, user_roles: D.userRoles }[this.def.options] || D.postTypes;
 			},
 			// Other field groups, for the Clone field (a group cannot clone itself).
 			groupOptions: function () {

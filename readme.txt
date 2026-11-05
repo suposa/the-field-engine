@@ -28,7 +28,7 @@ or endorsed by htmlburger or the Carbon Fields project.
   repeater, flexible content, group, clone, tabs and more.
 * Location rules for post types, page templates, categories, terms, users, comments, menu items, options pages and
   Gutenberg blocks, with AND / OR rule groups.
-* Conditional logic, validation, field width and CSS classes.
+* Conditional logic, validation, field width and CSS classes. Text fields can show a prepend and append label (such as $ or kg) in the editor.
 * Options pages under one "Theme Options" menu.
 * Register custom post types and taxonomies without code.
 * Hide items on the post edit screen and set the order of field groups.
@@ -47,10 +47,12 @@ or endorsed by htmlburger or the Carbon Fields project.
 `get_sfield()` gives you the stored value, shaped by the field type. `the_sfield()` and `format_sfield()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
 
 * **True / False:** `true` or `false`.
-* **Date:** a string. Saved as `2026-10-25` by default; the field's "Stored as" setting can save `20261025` instead. `the_sfield()` prints either as `2026-10-25`.
-* **oEmbed:** the URL you pasted, not the embed code. `the_sfield()` prints the embed HTML, or use `wp_oembed_get( get_sfield( 'video' ) )`.
+* **Date, Time and Date & Time:** a string, saved as `2026-10-25`, `15:45:00` and `2026-10-25 15:45:00`. A Date field's "Stored as" setting can save `20261025` instead. `the_sfield()` prints the value as stored, or in the field's **Print format** (a PHP date format such as `F j, Y`) if you set one. The **Display format** is how the field looks in the editor: pick a preset, or choose Custom and type a format of your own.
+* **Message:** shows a note to editors and stores nothing, so there is no value to read.
+* **oEmbed:** the URL you pasted, not the embed code. `the_sfield()` prints the embed HTML at the field's **Embed width** and **Embed height** if you set them, or use `wp_oembed_get( get_sfield( 'video' ) )`.
 * **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `the_sfield()` prints nothing for this field.
-* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng`. The numbers come back as strings, so cast them: `(float) $map['lat']`. `the_sfield()` prints nothing for this field.
+* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng` (a string). `lat` and `lng` are numbers with decimals and `zoom` is a whole number. `the_sfield()` prints nothing for this field.
+* **Image and File:** the attachment ID, or the URL when the field is set to store a URL. Set **Return format** to Array to get `id`, `url`, `filename`, `title`, `alt`, `caption`, `description`, `mime_type`, `width`, `height` and `sizes` (the URL of every image size, such as `sizes['medium']`). With no file chosen it returns `null`. `the_sfield()` prints the image, or a link for a file, either way.
 * **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `the_sfield()` and the `[sfield]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `get_sfield()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
 * **Link:** an array with `url`, `title` and `target`, or only the URL when the field is set to return the URL.
 * **Post object, page link, user, taxonomy:** the ID (or an object, depending on the field's return setting). Page link returns the URL. With "multiple" on, you get a list.
@@ -63,7 +65,7 @@ foreach ( (array) get_sfield( 'related' ) as $item ) {
 }
 
 $map = get_sfield( 'office' );
-$lat = $map ? (float) $map['lat'] : 0;
+$lat = $map ? $map['lat'] : 0;
 `
 
 == External services ==

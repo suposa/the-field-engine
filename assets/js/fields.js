@@ -439,6 +439,25 @@
 		sync();
 	}
 
+	// ---- Google Map ---------------------------------------------------------------------------------------------------
+	// Without an API key Google replaces the map with an error box. Say why above the field, and where the key goes.
+	function initMapNotice(field) {
+		// wp_localize_script turns false into "" and true into "1", so "no key" is exactly the empty string.
+		if (iconCfg.hasMapKey !== '' || field.querySelector(':scope > .cfb-map-notice')) return;
+		var body = field.querySelector(':scope > .cf-field__body');
+		if (!body) return;
+		var notice = makeEl('p', 'cfb-map-notice', (iconText.mapNoKey || 'Google Maps needs an API key before it can show the map.') + ' ');
+		var add = iconText.mapAddKey || 'Add your key under Tools & Settings.';
+		if (iconCfg.toolsUrl) {
+			var link = makeEl('a', '', add);
+			link.href = iconCfg.toolsUrl;
+			notice.appendChild(link);
+		} else {
+			notice.appendChild(document.createTextNode(add));
+		}
+		field.insertBefore(notice, body);
+	}
+
 	// ---- Repeater shown as a table ----------------------------------------------------------------------------------
 	// A repeater whose display is "Table" is laid out by the stylesheet: each row becomes a line of cells. What CSS cannot
 	// do is the heading line, so it is built here from the sub field labels of the first row, and the column count is
@@ -546,12 +565,32 @@
 		toggleAccordion(head);
 	});
 
+	// Text prepend / append: the text is hex in a class (cfb-pre-… / cfb-app-…), shown as a label beside the input.
+	function initAffixes(field) {
+		var input = field.querySelector('.cf-field__body > input, .cf-text__input');
+		if (!input || !input.parentNode || field.dataset.cfbAffix) return;
+		field.dataset.cfbAffix = '1';
+		[['pre', 'cfb-affix--pre', true], ['app', 'cfb-affix--app', false]].forEach(function (a) {
+			var cls = Array.prototype.find.call(field.classList, function (c) { return c.indexOf('cfb-' + a[0] + '-') === 0; });
+			if (!cls) return;
+			var hex = cls.slice(('cfb-' + a[0] + '-').length), bytes = [];
+			for (var i = 0; i + 1 < hex.length; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));
+			var span = document.createElement('span');
+			span.className = 'cfb-affix ' + a[1];
+			try { span.textContent = new TextDecoder().decode(new Uint8Array(bytes)); } catch (e) { return; }
+			input.parentNode.insertBefore(span, a[2] ? input : input.nextSibling);
+		});
+		input.parentNode.classList.add('cfb-has-affix');
+	}
+
 	function scan(root) {
 		var scope = root.querySelectorAll ? root : document;
+		scope.querySelectorAll('.cf-field.cf-text[class*="cfb-pre-"], .cf-field.cf-text[class*="cfb-app-"]').forEach(initAffixes);
 		scope.querySelectorAll('.cfb-ui-range input[type="range"]').forEach(enhance);
 		scope.querySelectorAll('.cfb-icon-picker input[type="text"]').forEach(initIconPicker);
 		scope.querySelectorAll('.cf-field.cf-date, .cf-field.cf-time, .cf-field.cf-date-time').forEach(function (f) { initDateField(f); });
 		scope.querySelectorAll('.cf-field.cf-color').forEach(initColorField);
+		scope.querySelectorAll('.cf-field.cf-map').forEach(initMapNotice);
 		scope.querySelectorAll('.cf-field.cf-complex.cfb-repeater-table').forEach(initRepeaterTable);
 		new Set(Array.prototype.map.call(scope.querySelectorAll('.cf-field.cfb-accordion'), function (el) { return el.parentElement; })).forEach(applyAccordions);
 		scope.querySelectorAll('.cf-field.cfb-ui-group').forEach(openGroup);
