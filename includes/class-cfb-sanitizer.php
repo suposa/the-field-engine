@@ -127,11 +127,11 @@ class CFB_Sanitizer {
 		}
 
 		$position = '';
-		if ( isset( $raw['position'] ) && is_numeric( $raw['position'] ) ) {
+		if ( isset( $raw['position'] ) && is_numeric( $raw['position'] ) && is_finite( (float) $raw['position'] ) ) {
 			$position = (float) $raw['position'];
 		}
 
-		$capability = isset( $raw['capability'] ) ? sanitize_key( $raw['capability'] ) : '';
+		$capability = isset( $raw['capability'] ) ? self::capability( $raw['capability'] ) : '';
 
 		return array(
 			'slug'          => isset( $raw['slug'] ) ? sanitize_title( $raw['slug'] ) : '',
@@ -386,7 +386,8 @@ class CFB_Sanitizer {
 					break;
 
 				case 'number':
-					$out[ $key ] = ( is_numeric( $val ) && '' !== $val ) ? $val + 0 : '';
+					// is_finite(): a value like 1e999 is numeric but becomes INF, which JSON cannot store.
+						$out[ $key ] = ( is_numeric( $val ) && '' !== $val && is_finite( $val + 0 ) ) ? $val + 0 : '';
 					break;
 
 				case 'select':
@@ -494,6 +495,23 @@ class CFB_Sanitizer {
 		$name = strtolower( trim( (string) $name ) );
 		$name = preg_replace( '/[^a-z0-9_-]/', '', $name );
 		return ltrim( $name, '_-' );
+	}
+
+	/**
+	 * A capability that exists on at least one role, else ''. Stops a typo or an imported file from
+	 * pointing an options page at a capability nobody (or everybody) has.
+	 */
+	public static function capability( $value ) {
+		$cap = is_scalar( $value ) ? sanitize_key( (string) $value ) : '';
+		if ( '' === $cap ) {
+			return '';
+		}
+		foreach ( wp_roles()->role_objects as $role ) {
+			if ( isset( $role->capabilities[ $cap ] ) ) {
+				return $cap;
+			}
+		}
+		return '';
 	}
 
 	public static function slug( $value ) {

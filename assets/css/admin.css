@@ -1104,3 +1104,5 @@
 .cfb-about__libs li:last-child { border-bottom: 0; }
 .cfb-about__libs a { font-weight: 600; text-decoration: none; }
 .cfb-about__libs .cfb-ct-field__help { flex-basis: 100%; margin: 0; }
+
+.cfb-ct-check { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; }

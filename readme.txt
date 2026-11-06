@@ -37,10 +37,8 @@ or endorsed by htmlburger or the Carbon Fields project.
 
 = Reading values =
 
-`
-<?php echo esc_html( get_sfield( 'subtitle' ) ); ?>
-<?php the_sfield( 'footer_text', 'option' ); ?>
-`
+    <?php echo esc_html( get_sfield( 'subtitle' ) ); ?>
+    <?php the_sfield( 'footer_text', 'option' ); ?>
 
 = What each field returns =
 
@@ -58,15 +56,13 @@ or endorsed by htmlburger or the Carbon Fields project.
 * **Post object, page link, user, taxonomy:** the ID (or an object, depending on the field's return setting). Page link returns the URL. With "multiple" on, you get a list.
 * **Repeater, flexible content, group:** a list of rows (a group is a single row). Flexible content rows carry a `_type` key.
 
-`
-<?php
-foreach ( (array) get_sfield( 'related' ) as $item ) {
-	echo esc_html( get_the_title( (int) $item['id'] ) );
-}
+    <?php
+    foreach ( (array) get_sfield( 'related' ) as $item ) {
+        echo esc_html( get_the_title( (int) $item['id'] ) );
+    }
 
-$map = get_sfield( 'office' );
-$lat = $map ? $map['lat'] : 0;
-`
+    $map = get_sfield( 'office' );
+    $lat = $map ? $map['lat'] : 0;
 
 == External services ==
 

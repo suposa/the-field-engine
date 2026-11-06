@@ -31,8 +31,11 @@ class CFB_Screen {
 		}
 		$bases = array( 'post', 'term', 'edit-tags', 'user', 'user-edit', 'profile', 'comment', 'nav-menus', 'widgets' );
 		$match = in_array( $screen->base, $bases, true )
-			|| 0 === strpos( $screen->base, 'toplevel_page_' )
-			|| false !== strpos( $screen->base, '_page_' );
+			|| 'toplevel_page_' . CFB_Options_Pages::TOP_SLUG === $screen->id
+			|| 0 === strpos(
+				$screen->id,
+				CFB_Options_Pages::TOP_SLUG . '_page_'
+			);
 
 		/**
 		 * Filters whether the field styles and script load on the current admin screen.

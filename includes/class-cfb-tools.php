@@ -121,7 +121,8 @@ class CFB_Tools {
 									<span class="cfb-ct-drop__text"><?php esc_html_e( 'Choose a file exported from this plugin', 'visual-custom-fields' ); ?></span>
 									<input type="file" id="cfb-import-file" name="cfb_import" accept=".json,application/json" required />
 								</label>
-								<p class="cfb-ct-field__help"><?php esc_html_e( 'Groups with a matching key are updated, the rest are created.', 'visual-custom-fields' ); ?></p>
+								<p class="cfb-ct-field__help"><?php esc_html_e( 'New groups are created. A group whose key already exists is skipped unless you tick the box below.', 'visual-custom-fields' ); ?></p>
+									<label class="cfb-ct-check"><input type="checkbox" name="cfb_overwrite" value="1" /> <?php esc_html_e( 'Replace existing groups that have the same key', 'visual-custom-fields' ); ?></label>
 							</div>
 							<div class="cfb-ct-field cfb-ct-actions-row">
 								<button type="submit" class="cfb-ct-btn cfb-ct-btn--primary"><span class="cfb-i cfb-i--sm cfb-i--upload" aria-hidden="true"></span><?php esc_html_e( 'Import JSON', 'visual-custom-fields' ); ?></button>
@@ -269,6 +270,18 @@ class CFB_Tools {
 				)
 			);
 		}
+		if ( ! empty( $_GET['cfb_skipped'] ) ) {
+			printf(
+				'<div class="notice notice-warning is-dismissible"><p>%s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %d: number of field groups */
+						_n( 'Skipped %d field group because one with the same key already exists. Tick "Replace existing groups" to update it.', 'Skipped %d field groups because ones with the same key already exist. Tick "Replace existing groups" to update them.', absint( $_GET['cfb_skipped'] ), 'visual-custom-fields' ),
+						absint( $_GET['cfb_skipped'] )
+					)
+				)
+			);
+		}
 		if ( isset( $_GET['cfb_synced'] ) ) {
 			printf(
 				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
@@ -374,15 +387,21 @@ class CFB_Tools {
 			exit;
 		}
 
-		$count = 0;
+		$overwrite = ! empty( $_POST['cfb_overwrite'] );
+		$count     = 0;
+		$skipped   = 0;
 		foreach ( $data['groups'] as $raw ) {
+			if ( ! $overwrite && is_array( $raw ) && ! empty( $raw['key'] ) && self::find_by_key( CFB_Sanitizer::slug( $raw['key'] ) ) ) {
+				++$skipped;
+				continue;
+			}
 			if ( self::upsert( $raw ) ) {
 				++$count;
 			}
 		}
 
 		CFB_Registry::rebuild();
-		wp_safe_redirect( add_query_arg( 'cfb_imported', $count, $back ) );
+		wp_safe_redirect( add_query_arg( array( 'cfb_imported' => $count, 'cfb_skipped' => $skipped ), $back ) );
 		exit;
 	}
 
@@ -400,13 +419,17 @@ class CFB_Tools {
 
 		$post_id = self::find_by_key( $config['key'] );
 		if ( $post_id ) {
-			wp_update_post(
-				array(
-					'ID'         => $post_id,
-					'post_title' => $title,
-				)
+			$update = array(
+				'ID'         => $post_id,
+				'post_title' => $title,
 			);
+			// A draft group would stay switched off after an import, so publish it; private ones keep their status.
+			if ( in_array( get_post_status( $post_id ), array( 'draft', 'pending', 'auto-draft' ), true ) ) {
+				$update['post_status'] = 'publish';
+			}
+			wp_update_post( $update );
 		} else {
+			$created = true;
 			$post_id = wp_insert_post(
 				array(
 					'post_type'   => CFB_POST_TYPE,
@@ -419,7 +442,12 @@ class CFB_Tools {
 			}
 		}
 
-		CFB_Registry::save_config( $post_id, $config );
+		if ( false === CFB_Registry::save_config( $post_id, $config ) ) {
+			if ( ! empty( $created ) ) {
+				wp_delete_post( $post_id, true );
+			}
+			return 0;
+		}
 		return (int) $post_id;
 	}
 

@@ -49,7 +49,12 @@ class CFB_Registry {
 
 	public static function save_config( $post_id, array $config ) {
 		$config = CFB_Sanitizer::group( $config );
-		update_post_meta( $post_id, self::META_KEY, wp_slash( wp_json_encode( $config ) ) );
+		$json   = wp_json_encode( $config );
+		if ( ! is_string( $json ) || '' === $json ) {
+			// Never overwrite a saved group with an empty value.
+			return false;
+		}
+		update_post_meta( $post_id, self::META_KEY, wp_slash( $json ) );
 		return $config;
 	}
 
