@@ -1,6 +1,6 @@
 <?php return array(
     'root' => array(
-        'name' => 'suposa/carbon-fields-builder',
+        'name' => 'abhijitgoswami/visual-custom-fields',
         'pretty_version' => '1.0.0+no-version-set',
         'version' => '1.0.0.0',
         'reference' => null,
@@ -19,7 +19,7 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'suposa/carbon-fields-builder' => array(
+        'abhijitgoswami/visual-custom-fields' => array(
             'pretty_version' => '1.0.0+no-version-set',
             'version' => '1.0.0.0',
             'reference' => null,

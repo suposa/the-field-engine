@@ -1,7 +1,8 @@
 {
-  "name": "suposa/visual-custom-fields",
+  "name": "abhijitgoswami/visual-custom-fields",
   "description": "Visual builder for Carbon Fields.",
   "type": "wordpress-plugin",
+  "authors": [ { "name": "Abhijit Goswami", "email": "abhijitgoswami47@gmail.com" } ],
   "license": "GPL-2.0-or-later",
   "require": {
     "php": ">=7.4",

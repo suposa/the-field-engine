@@ -3,7 +3,7 @@
  * Plugin Name:       Visual Custom Fields
  * Description:       Build custom fields, options pages, post types and taxonomies from the WordPress admin with a drag-and-drop interface. Powered by Carbon Fields.
  * Version:           1.0.0
- * Author:            Suposa Technology
+ * Author:            Abhijit Goswami
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later

@@ -1,5 +1,5 @@
 === Visual Custom Fields ===
-Contributors: suposatech
+Contributors: abhijitgoswami
 Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
 Tested up to: 7.1

@@ -121,7 +121,7 @@ class CFB_Admin {
 			array( __( 'Options Pages', 'visual-custom-fields' ), 'window', admin_url( 'edit.php?post_type=' . CFB_POST_TYPE . '&page=' . CFB_Options_Pages::PAGE_SLUG ), false !== strpos( $screen->id, CFB_Options_Pages::PAGE_SLUG ) ),
 			array( __( 'Tools & Settings', 'visual-custom-fields' ), 'tools', admin_url( 'edit.php?post_type=' . CFB_POST_TYPE . '&page=' . CFB_Tools::PAGE_SLUG ), false !== strpos( $screen->id, CFB_Tools::PAGE_SLUG ) ),
 		);
-		echo '<div class="cfb-topbar"><span class="cfb-brand"><img class="cfb-logo" src="' . esc_url( CFB_URL . 'assets/img/logo.png' ) . '" alt="Suposa Technology" /><span class="cfb-brand__name">Visual Custom Fields</span></span><nav>';
+		echo '<div class="cfb-topbar"><span class="cfb-brand"><img class="cfb-logo" src="' . esc_url( CFB_URL . 'assets/img/logo.png' ) . '" alt="Abhijit Goswami" /><span class="cfb-brand__name">Visual Custom Fields</span></span><nav>';
 		foreach ( $items as $item ) {
 			printf(
 				'<a href="%1$s" class="%2$s"><span class="cfb-i cfb-i--sm cfb-i--%3$s" aria-hidden="true"></span>%4$s</a>',
@@ -131,7 +131,7 @@ class CFB_Admin {
 				esc_html( $item[0] )
 			);
 		}
-		echo '</nav><span class="cfb-topbar__brand">' . esc_html__( 'by Suposa Technology', 'visual-custom-fields' ) . '</span></div>';
+		echo '</nav><span class="cfb-topbar__brand">' . esc_html__( 'by Abhijit Goswami', 'visual-custom-fields' ) . '</span></div>';
 	}
 
 	/** First-run card shown instead of the empty table. */

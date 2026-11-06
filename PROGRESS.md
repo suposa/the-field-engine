@@ -1,6 +1,6 @@
 # Visual Custom Fields — Features & Progress
 
-Author: Suposa Technology · Version 1.0.0 · Last updated: 2026-10-26
+Author: Abhijit Goswami · Version 1.0.0 · Last updated: 2026-10-26
 
 A visual field builder for WordPress, powered by Carbon Fields 3.6 (bundled via Composer).
 Field groups are stored as JSON and registered at runtime as real Carbon Fields containers.

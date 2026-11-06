@@ -224,7 +224,7 @@ class CFB_Tools {
 					<img class="cfb-about__logo" src="<?php echo esc_url( CFB_URL . 'assets/img/logo.png' ); ?>" alt="" />
 					<div>
 						<strong class="cfb-about__name"><?php esc_html_e( 'Visual Custom Fields', 'visual-custom-fields' ); ?> <span class="cfb-status"><?php echo esc_html( sprintf( /* translators: %s: version number */ __( 'Version %s', 'visual-custom-fields' ), CFB_VERSION ) ); ?></span></strong>
-						<p class="cfb-ct-field__help"><?php esc_html_e( 'Build custom fields, options pages, post types and taxonomies visually. Made by Suposa Technology.', 'visual-custom-fields' ); ?></p>
+						<p class="cfb-ct-field__help"><?php esc_html_e( 'Build custom fields, options pages, post types and taxonomies visually. Made by Abhijit Goswami.', 'visual-custom-fields' ); ?></p>
 						<p class="cfb-about__powered">
 							<span class="cfb-i cfb-i--sm cfb-i--blocks" aria-hidden="true"></span>
 							<?php
