@@ -2,12 +2,12 @@
 /**
  * Validates and normalises field group configs coming from the builder UI or from an import.
  * Nothing stored by this plugin is ever executed — configs are only read back as data and
- * translated into Carbon Fields calls by CFB_Registrar.
+ * translated into Carbon Fields calls by TFENG_Registrar.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class CFB_Sanitizer {
+class TFENG_Sanitizer {
 
 	const MAX_DEPTH = 5;
 
@@ -66,7 +66,7 @@ class CFB_Sanitizer {
 		$raw = is_array( $raw ) ? $raw : array();
 		$def = self::defaults();
 
-		$container = isset( $raw['container'] ) && isset( CFB_Location::containers()[ $raw['container'] ] ) ? $raw['container'] : $def['container'];
+		$container = isset( $raw['container'] ) && isset( TFENG_Location::containers()[ $raw['container'] ] ) ? $raw['container'] : $def['container'];
 
 		$key = isset( $raw['key'] ) ? self::slug( $raw['key'] ) : '';
 		if ( '' === $key ) {
@@ -90,7 +90,7 @@ class CFB_Sanitizer {
 			'tab_layout'   => isset( $raw['tab_layout'] ) && 'vertical' === $raw['tab_layout'] ? 'vertical' : 'horizontal',
 			'menu_order'   => isset( $raw['menu_order'] ) && is_numeric( $raw['menu_order'] ) ? (int) $raw['menu_order'] : 0,
 			'hide_on_screen' => isset( $raw['hide_on_screen'] ) && is_array( $raw['hide_on_screen'] )
-				? array_values( array_intersect( array_keys( CFB_Screen::hide_options() ), array_map( 'strval', $raw['hide_on_screen'] ) ) )
+				? array_values( array_intersect( array_keys( TFENG_Screen::hide_options() ), array_map( 'strval', $raw['hide_on_screen'] ) ) )
 				: array(),
 			'fields'       => self::fields( isset( $raw['fields'] ) ? $raw['fields'] : array(), 0 ),
 		);
@@ -115,7 +115,7 @@ class CFB_Sanitizer {
 		$def = self::defaults()['options_page'];
 
 		$parent = isset( $raw['parent'] ) ? (string) $raw['parent'] : '';
-		if ( 'custom' !== $parent && ! isset( CFB_Location::parent_menus()[ $parent ] ) ) {
+		if ( 'custom' !== $parent && ! isset( TFENG_Location::parent_menus()[ $parent ] ) ) {
 			$parent = '';
 		}
 
@@ -161,7 +161,7 @@ class CFB_Sanitizer {
 				continue;
 			}
 			$container = (string) $target['container'];
-			if ( in_array( $container, $seen, true ) || ! isset( CFB_Location::containers()[ $container ] ) ) {
+			if ( in_array( $container, $seen, true ) || ! isset( TFENG_Location::containers()[ $container ] ) ) {
 				continue;
 			}
 			$seen[] = $container;
@@ -174,8 +174,8 @@ class CFB_Sanitizer {
 	}
 
 	public static function location( $raw, $container ) {
-		$params     = CFB_Location::params();
-		$containers = CFB_Location::containers();
+		$params     = TFENG_Location::params();
+		$containers = TFENG_Location::containers();
 		$allowed    = isset( $containers[ $container ] ) ? $containers[ $container ]['params'] : array();
 		$out        = array();
 
@@ -253,12 +253,12 @@ class CFB_Sanitizer {
 	}
 
 	private static function field( $raw, $depth ) {
-		if ( ! is_array( $raw ) || empty( $raw['type'] ) || ! CFB_Field_Types::exists( $raw['type'] ) ) {
+		if ( ! is_array( $raw ) || empty( $raw['type'] ) || ! TFENG_Field_Types::exists( $raw['type'] ) ) {
 			return null;
 		}
 
 		$type = $raw['type'];
-		$def  = CFB_Field_Types::all()[ $type ];
+		$def  = TFENG_Field_Types::all()[ $type ];
 
 		// Tabs only make sense directly inside the container.
 		if ( $def['rootOnly'] && $depth > 0 ) {
@@ -270,10 +270,10 @@ class CFB_Sanitizer {
 
 		if ( 'tab' === $type ) {
 			if ( '' === $label ) {
-				$label = __( 'Tab', 'visual-custom-fields' );
+				$label = __( 'Tab', 'field-engine' );
 			}
 			$name = 'tab';
-		} elseif ( '' === $name || ( $depth > 0 && in_array( $name, CFB_Field_Types::RESERVED_CHILD_NAMES, true ) ) ) {
+		} elseif ( '' === $name || ( $depth > 0 && in_array( $name, TFENG_Field_Types::RESERVED_CHILD_NAMES, true ) ) ) {
 			return null;
 		}
 
@@ -298,7 +298,12 @@ class CFB_Sanitizer {
 		);
 
 		if ( $def['groups'] ) {
-			$field['groups'] = self::groups( isset( $raw['groups'] ) ? $raw['groups'] : array(), $depth + 1 );
+			$raw_groups = isset( $raw['groups'] ) && is_array( $raw['groups'] ) ? $raw['groups'] : array();
+			// A Group field has one unnamed set of sub fields; imported JSON may leave its name out.
+			if ( $def['single'] && isset( $raw_groups[0] ) && is_array( $raw_groups[0] ) && empty( $raw_groups[0]['name'] ) ) {
+				$raw_groups[0]['name'] = 'fields';
+			}
+			$field['groups'] = self::groups( $raw_groups, $depth + 1 );
 			// A Group field has exactly one set of sub fields.
 			if ( $def['single'] ) {
 				$first           = $field['groups'] ? $field['groups'][0] : array( 'label' => '', 'header_template' => '', 'fields' => array() );
@@ -374,7 +379,7 @@ class CFB_Sanitizer {
 	public static function settings( $type, $raw ) {
 		$raw = is_array( $raw ) ? $raw : array();
 		$out = array();
-		$def = CFB_Field_Types::all()[ $type ];
+		$def = TFENG_Field_Types::all()[ $type ];
 
 		foreach ( $def['settings'] as $setting ) {
 			$key = $setting['key'];
@@ -407,16 +412,16 @@ class CFB_Sanitizer {
 				case 'checks':
 					switch ( $setting['options'] ) {
 						case 'taxonomies':
-							$allowed = CFB_Field_Types::taxonomy_options();
+							$allowed = TFENG_Field_Types::taxonomy_options();
 							break;
 						case 'post_statuses':
-							$allowed = CFB_Field_Types::post_status_options();
+							$allowed = TFENG_Field_Types::post_status_options();
 							break;
 						case 'user_roles':
-							$allowed = CFB_Field_Types::user_role_options();
+							$allowed = TFENG_Field_Types::user_role_options();
 							break;
 						default:
-							$allowed = CFB_Field_Types::post_type_options();
+							$allowed = TFENG_Field_Types::post_type_options();
 					}
 					$list    = array();
 					foreach ( (array) $val as $item ) {

@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 use Carbon_Fields\Container\Container;
 use Carbon_Fields\Field\Field;
 
-class CFB_Registrar {
+class TFENG_Registrar {
 
 	/** @var string[] */
 	private static $errors = array();
@@ -36,11 +36,11 @@ class CFB_Registrar {
 	 */
 	public static function save_terms( $post_id, $container ) {
 		$wanted = array();
-		foreach ( CFB_Registry::get_groups() as $group ) {
+		foreach ( TFENG_Registry::get_groups() as $group ) {
 			if ( empty( $group['active'] ) || empty( $group['fields'] ) ) {
 				continue;
 			}
-			foreach ( CFB_Registry::expand_clones( $group['fields'] ) as $def ) {
+			foreach ( TFENG_Registry::expand_clones( $group['fields'] ) as $def ) {
 				if ( 'taxonomy' === $def['type'] && ! empty( $def['settings']['save_terms'] ) ) {
 					$wanted[ '_' . $def['name'] ] = ! empty( $def['settings']['taxonomies'] ) ? (array) $def['settings']['taxonomies'] : array( 'category' );
 				}
@@ -71,7 +71,7 @@ class CFB_Registrar {
 	}
 
 	public static function maps_api_key( $key ) {
-		$settings = get_option( CFB_Tools::SETTINGS_OPTION, array() );
+		$settings = get_option( TFENG_Tools::SETTINGS_OPTION, array() );
 		return ! empty( $settings['maps_api_key'] ) ? $settings['maps_api_key'] : $key;
 	}
 
@@ -82,7 +82,7 @@ class CFB_Registrar {
 	}
 
 	private static function register_groups() {
-		foreach ( CFB_Registry::get_groups() as $group ) {
+		foreach ( TFENG_Registry::get_groups() as $group ) {
 			if ( empty( $group['active'] ) ) {
 				continue;
 			}
@@ -91,12 +91,12 @@ class CFB_Registrar {
 			} catch ( \Throwable $e ) {
 				self::$errors[] = sprintf(
 					/* translators: 1: field group title, 2: error message */
-					__( 'Field group "%1$s" could not be registered: %2$s', 'visual-custom-fields' ),
+					__( 'Field group "%1$s" could not be registered: %2$s', 'field-engine' ),
 					$group['title'],
 					wp_strip_all_tags( $e->getMessage() )
 				);
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( '[visual-custom-fields] ' . end( self::$errors ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+					error_log( '[field-engine] ' . end( self::$errors ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 				}
 			}
 		}
@@ -107,7 +107,7 @@ class CFB_Registrar {
 			return;
 		}
 		foreach ( self::$errors as $message ) {
-			printf( '<div class="notice notice-error"><p><strong>Visual Custom Fields:</strong> %s</p></div>', esc_html( $message ) );
+			printf( '<div class="notice notice-error"><p><strong>The Field Engine:</strong> %s</p></div>', esc_html( $message ) );
 		}
 	}
 
@@ -115,7 +115,7 @@ class CFB_Registrar {
 
 	/** One Carbon container per location type; the same fields are registered on each. */
 	private static function register_group( array $group ) {
-		foreach ( CFB_Location::targets( $group ) as $i => $target ) {
+		foreach ( TFENG_Location::targets( $group ) as $i => $target ) {
 			$id = 0 === $i ? $group['key'] : $group['key'] . '_' . $target['container'];
 			if ( 'block' === $target['container'] ) {
 				// "Block is equal to Hero": every named block gets its own container with the same fields.
@@ -157,7 +157,7 @@ class CFB_Registrar {
 	 */
 	private static function register_option_pages() {
 		foreach ( self::$page_groups as $slug => $groups ) {
-			$page = CFB_Options_Pages::get( $slug );
+			$page = TFENG_Options_Pages::get( $slug );
 			if ( ! $page ) {
 				continue;
 			}
@@ -174,17 +174,17 @@ class CFB_Registrar {
 				'slug'          => $slug,
 				'menu_title'    => $page['title'],
 				'parent'        => 'custom',
-				'custom_parent' => CFB_Options_Pages::TOP_SLUG,
+				'custom_parent' => TFENG_Options_Pages::TOP_SLUG,
 				'icon'          => '',
 				'position'      => '',
 				'capability'    => $page['capability'],
 			);
 			try {
-				self::register_target( $merged, 'theme_options', array(), 'cfb_page_' . $slug );
+				self::register_target( $merged, 'theme_options', array(), 'tfeng_page_' . $slug );
 			} catch ( \Throwable $e ) {
 				self::$errors[] = sprintf(
 					/* translators: 1: options page title, 2: error message */
-					__( 'Options page "%1$s" could not be registered: %2$s', 'visual-custom-fields' ),
+					__( 'Options page "%1$s" could not be registered: %2$s', 'field-engine' ),
 					$page['title'],
 					wp_strip_all_tags( $e->getMessage() )
 				);
@@ -217,7 +217,7 @@ class CFB_Registrar {
 
 	private static function register_target( array $group, $type, array $location, $id, $title = null ) {
 		$title = null === $title ? $group['title'] : $title;
-		$containers = CFB_Location::containers();
+		$containers = TFENG_Location::containers();
 		if ( ! isset( $containers[ $type ] ) ) {
 			return;
 		}
@@ -263,7 +263,7 @@ class CFB_Registrar {
 		$untabbed = array();
 		$tabs     = array();
 		$current  = null;
-		$group['fields'] = CFB_Registry::expand_clones( $group['fields'] );
+		$group['fields'] = TFENG_Registry::expand_clones( $group['fields'] );
 		$names    = self::names( $group['fields'] );
 
 		foreach ( $group['fields'] as $def ) {
@@ -327,7 +327,7 @@ class CFB_Registrar {
 					include $template;
 					return;
 				}
-				echo '<div class="cfb-block cfb-block-' . esc_attr( $slug ) . '"><strong>' . esc_html( $title ) . '</strong>';
+				echo '<div class="tfeng-block tfeng-block-' . esc_attr( $slug ) . '"><strong>' . esc_html( $title ) . '</strong>';
 				foreach ( (array) $fields as $name => $value ) {
 					if ( is_array( $value ) || is_object( $value ) || '' === (string) $value ) {
 						continue;
@@ -523,7 +523,7 @@ class CFB_Registrar {
 	 * @return Field[]
 	 */
 	private static function build_fields( array $defs ) {
-		$defs   = CFB_Registry::expand_clones( $defs );
+		$defs   = TFENG_Registry::expand_clones( $defs );
 		$names  = self::names( $defs );
 		$fields = array();
 		foreach ( $defs as $def ) {
@@ -549,13 +549,13 @@ class CFB_Registrar {
 		$label = '' !== $def['label'] ? $def['label'] : $def['name'];
 
 		if ( 'sidebar' === $type ) {
-			$field = new CFB_Sidebar_Field( 'sidebar', $def['name'], $label );
+			$field = new TFENG_Sidebar_Field( 'sidebar', $def['name'], $label );
 		} elseif ( 'icon_picker' === $type ) {
-			$field = new CFB_Icon_Field( 'text', $def['name'], $label );
+			$field = new TFENG_Icon_Field( 'text', $def['name'], $label );
 		} elseif ( 'date' === $type ) {
-			$field = new CFB_Date_Field( 'date', $def['name'], $label );
+			$field = new TFENG_Date_Field( 'date', $def['name'], $label );
 		} else {
-			$field = Field::make( CFB_Field_Types::all()[ $type ]['carbon'], $def['name'], $label );
+			$field = Field::make( TFENG_Field_Types::all()[ $type ]['carbon'], $def['name'], $label );
 		}
 		if ( ! $field ) {
 			return null;
@@ -567,13 +567,13 @@ class CFB_Registrar {
 				self::attr( $field, 'min', $s, 'min' );
 				self::attr( $field, 'max', $s, 'max' );
 				self::attr( $field, 'step', $s, 'step' );
-				$def['classes'] = trim( $def['classes'] . ' cfb-ui-range' );
+				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-range' );
 				break;
 
 			case 'true_false':
 				$field->set_option_value( 'yes' );
 				if ( ! empty( $s['ui'] ) ) {
-					$def['classes'] = trim( $def['classes'] . ' cfb-ui-toggle' );
+					$def['classes'] = trim( $def['classes'] . ' tfeng-ui-toggle' );
 				}
 				break;
 
@@ -586,7 +586,7 @@ class CFB_Registrar {
 					return null;
 				}
 				$field->add_options( $options );
-				$def['classes'] = trim( $def['classes'] . ' cfb-ui-buttons' );
+				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-buttons' );
 				break;
 
 			case 'link':
@@ -594,19 +594,19 @@ class CFB_Registrar {
 					'link',
 					$label,
 					array(
-						Field::make( 'text', 'url', __( 'URL', 'visual-custom-fields' ) )->set_attribute( 'type', 'url' )->set_width( 50 ),
-						Field::make( 'text', 'title', __( 'Link text', 'visual-custom-fields' ) )->set_width( 30 ),
-						Field::make( 'checkbox', 'target', __( 'Open in a new tab', 'visual-custom-fields' ) )->set_option_value( '_blank' )->set_width( 20 ),
+						Field::make( 'text', 'url', __( 'URL', 'field-engine' ) )->set_attribute( 'type', 'url' )->set_width( 50 ),
+						Field::make( 'text', 'title', __( 'Link text', 'field-engine' ) )->set_width( 30 ),
+						Field::make( 'checkbox', 'target', __( 'Open in a new tab', 'field-engine' ) )->set_option_value( '_blank' )->set_width( 20 ),
 					)
 				);
 				$field->set_max( 1 );
 				$field->setup_labels(
 					array(
-						'singular_name' => __( 'Link', 'visual-custom-fields' ),
-						'plural_name'   => __( 'Links', 'visual-custom-fields' ),
+						'singular_name' => __( 'Link', 'field-engine' ),
+						'plural_name'   => __( 'Links', 'field-engine' ),
 					)
 				);
-				$def['classes'] = trim( $def['classes'] . ' cfb-ui-single cfb-ui-link' );
+				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-single tfeng-ui-link' );
 				break;
 
 			case 'group':
@@ -620,7 +620,7 @@ class CFB_Registrar {
 						'plural_name'   => $label,
 					)
 				);
-				$def['classes'] = trim( $def['classes'] . ' cfb-ui-single cfb-ui-group' );
+				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-single tfeng-ui-group' );
 				break;
 
 			case 'post_object':
@@ -682,7 +682,7 @@ class CFB_Registrar {
 				// Carbon only passes a few attributes to the input, so the text rides along as hex in a class name that fields.js turns back into a label.
 					foreach ( array( 'prepend' => 'pre', 'append' => 'app' ) as $setting => $short ) {
 						if ( isset( $s[ $setting ] ) && '' !== trim( (string) $s[ $setting ] ) ) {
-							$def['classes'] = trim( $def['classes'] . ' cfb-' . $short . '-' . bin2hex( mb_substr( trim( (string) $s[ $setting ] ), 0, 20 ) ) );
+							$def['classes'] = trim( $def['classes'] . ' tfeng-' . $short . '-' . bin2hex( mb_substr( trim( (string) $s[ $setting ] ), 0, 20 ) ) );
 						}
 					}
 					break;
@@ -713,18 +713,18 @@ class CFB_Registrar {
 				// fields.css has one class per 50px between 100 and 1000.
 				if ( ! empty( $s['height'] ) ) {
 					$height         = (int) ( round( max( 100, min( 1000, (int) $s['height'] ) ) / 50 ) * 50 );
-					$def['classes'] = trim( $def['classes'] . ' cfb-rt-h-' . $height );
+					$def['classes'] = trim( $def['classes'] . ' tfeng-rt-h-' . $height );
 				}
 				break;
 
 			case 'icon_picker':
-				$sets = CFB_Icons::sets_for( isset( $s['sets'] ) ? $s['sets'] : 'both' );
+				$sets = TFENG_Icons::sets_for( isset( $s['sets'] ) ? $s['sets'] : 'both' );
 				$field->set_icon_sets( $sets );
-				$def['classes'] = trim( $def['classes'] . ' cfb-icon-picker cfb-icons-' . implode( ' cfb-icons-', $sets ) );
+				$def['classes'] = trim( $def['classes'] . ' tfeng-icon-picker tfeng-icons-' . implode( ' tfeng-icons-', $sets ) );
 				break;
 
 			case 'accordion':
-				$def['classes'] = trim( $def['classes'] . ' cfb-accordion' . ( ! empty( $s['open'] ) ? ' cfb-accordion--open' : '' ) );
+				$def['classes'] = trim( $def['classes'] . ' tfeng-accordion' . ( ! empty( $s['open'] ) ? ' tfeng-accordion--open' : '' ) );
 				break;
 
 			case 'message':
@@ -741,7 +741,7 @@ class CFB_Registrar {
 					}
 				);
 				// The label is shown for a message (Carbon hides it for an HTML block).
-				$def['classes'] = trim( $def['classes'] . ' cfb-message' );
+				$def['classes'] = trim( $def['classes'] . ' tfeng-message' );
 				break;
 
 			case 'html':
@@ -794,11 +794,11 @@ class CFB_Registrar {
 			case 'date':
 			case 'time':
 			case 'date_time':
-				$presets = CFB_Field_Types::format_presets( $type );
+				$presets = TFENG_Field_Types::format_presets( $type );
 				$choice  = isset( $s['format'], $presets[ $s['format'] ] ) ? $presets[ $s['format'] ] : reset( $presets );
 				if ( isset( $s['format'] ) && 'custom' === $s['format'] ) {
 					// An unusable custom format falls back to the first preset rather than breaking the field.
-					$custom = CFB_Field_Types::custom_format( $type, isset( $s['custom_format'] ) ? $s['custom_format'] : '' );
+					$custom = TFENG_Field_Types::custom_format( $type, isset( $s['custom_format'] ) ? $s['custom_format'] : '' );
 					$choice = $custom ? array( '', $custom[0], $custom[1] ) : $choice;
 				}
 				$field->set_input_format( $choice[1], $choice[2] );
@@ -883,7 +883,7 @@ class CFB_Registrar {
 				}
 				// The table display is a class on the field; fields.js lays it out. One layout only: with several, rows differ.
 				if ( self::is_table( $def ) ) {
-					$def['classes'] = trim( $def['classes'] . ' cfb-repeater-table' );
+					$def['classes'] = trim( $def['classes'] . ' tfeng-repeater-table' );
 				}
 				break;
 		}
@@ -905,7 +905,7 @@ class CFB_Registrar {
 	 */
 	private static function limit_choices( $name, $type, array $types, array $s ) {
 		if ( 'user' === $type ) {
-			$roles = isset( $s['roles'] ) ? array_values( array_intersect( array_keys( CFB_Field_Types::user_role_options() ), (array) $s['roles'] ) ) : array();
+			$roles = isset( $s['roles'] ) ? array_values( array_intersect( array_keys( TFENG_Field_Types::user_role_options() ), (array) $s['roles'] ) ) : array();
 			if ( $roles ) {
 				add_filter(
 					'carbon_fields_association_field_options_' . $name . '_user',
@@ -920,7 +920,7 @@ class CFB_Registrar {
 		if ( 'post_object' !== $type && 'page_link' !== $type ) {
 			return;
 		}
-		$statuses = isset( $s['post_statuses'] ) ? array_values( array_intersect( array_keys( CFB_Field_Types::post_status_options() ), (array) $s['post_statuses'] ) ) : array();
+		$statuses = isset( $s['post_statuses'] ) ? array_values( array_intersect( array_keys( TFENG_Field_Types::post_status_options() ), (array) $s['post_statuses'] ) ) : array();
 		if ( ! $statuses ) {
 			return;
 		}
@@ -979,8 +979,8 @@ class CFB_Registrar {
 		// A table reads "Add Row" unless the field names its entries.
 		if ( self::is_table( $def ) ) {
 			$labels += array(
-				'singular_name' => __( 'Row', 'visual-custom-fields' ),
-				'plural_name'   => __( 'Rows', 'visual-custom-fields' ),
+				'singular_name' => __( 'Row', 'field-engine' ),
+				'plural_name'   => __( 'Rows', 'field-engine' ),
 			);
 		}
 		if ( $labels ) {
@@ -1005,7 +1005,7 @@ class CFB_Registrar {
 	 * Options shared by every type: help text, width, classes, default value, REST and conditional logic.
 	 */
 	private static function apply_common( $field, array $def, array $siblings ) {
-		$type_def = CFB_Field_Types::all()[ $def['type'] ];
+		$type_def = TFENG_Field_Types::all()[ $def['type'] ];
 
 		if ( '' !== $def['help_text'] ) {
 			$field->set_help_text( $def['help_text'] );
@@ -1052,7 +1052,7 @@ class CFB_Registrar {
 
 	/** The "no selection" option, first in the list, for choice fields that may be left empty. */
 	private static function empty_choice( array $s ) {
-		return empty( $s['allow_empty'] ) ? array() : array( '' => __( 'None', 'visual-custom-fields' ) );
+		return empty( $s['allow_empty'] ) ? array() : array( '' => __( 'None', 'field-engine' ) );
 	}
 
 	private static function conditional_logic( array $conditional, array $siblings, $self ) {

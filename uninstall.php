@@ -8,6 +8,6 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-foreach ( array( 'cfb_registry', 'cfb_settings', 'cfb_options_pages', 'cfb_post_types', 'cfb_taxonomies', 'cfb_flush_rewrites' ) as $cfb_option ) {
-	delete_option( $cfb_option );
+foreach ( array( 'tfeng_registry', 'tfeng_settings', 'tfeng_options_pages', 'tfeng_post_types', 'tfeng_taxonomies', 'tfeng_flush_rewrites' ) as $tfeng_option ) {
+	delete_option( $tfeng_option );
 }

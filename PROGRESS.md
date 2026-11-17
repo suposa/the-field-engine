@@ -39,8 +39,8 @@ taxonomy terms · users · comments · menu items · options pages (title, slug,
 Rules: AND within a set, OR between sets.
 
 ### Front-end API
-`get_sfield()`, `the_sfield()`, `format_sfield()`, `resolve_sfield_source()` (each guarded by `function_exists`),
-shortcode `[sfield name="" source=""]`. Sources: current object (auto), post ID, `option`, `term_N`, `user_N`, `comment_N`, `menu_item_N`.
+`tfeng_get_field()`, `tfeng_the_field()`, `tfeng_format_field()`, `tfeng_resolve_source()` (each guarded by `function_exists`),
+shortcode `[tfeng_field name="" source=""]`. Sources: current object (auto), post ID, `option`, `term_N`, `user_N`, `comment_N`, `menu_item_N`.
 Carbon Fields' own `carbon_get_*()` also works.
 
 ### Tools
@@ -67,7 +67,7 @@ options page with tabs; kitchen-sink group with every type renders; hostile impo
 - Visual check of term/user/comment/menu-item screens (registration verified only)
 - Tools & Settings page and empty-state card after restyle
 - Two active groups using the same field name on the same object share data (no warning yet)
-- Internal `cfb_` / `CFB_` identifiers (post type, options, classes) intentionally not renamed
+- Internal `tfeng_` / `TFENG_` identifiers (post type, options, classes) intentionally not renamed
 - Not a git repository; nothing committed
 
 ## Ideas / next
@@ -80,17 +80,17 @@ Duplicate-name warning across groups · PHP-code export · field-group ordering 
 ## 2026-10-27: Additions (built, lint-checked, builder UI checked; not saved end-to-end)
 - **Field types:** Range, True / False (toggle), Button Group, Link, Group (one set of sub fields), Post Object, Page Link, User,
   Taxonomy (new "Relational" category), Clone (reuses another group's fields, optional name prefix). Built on Carbon types
-  (`carbon` key in the type schema); `get_sfield()` normalises them (bool, link array/URL, group row, IDs/objects/URLs).
+  (`carbon` key in the type schema); `tfeng_get_field()` normalises them (bool, link array/URL, group row, IDs/objects/URLs).
   Toggle and button-group looks come from `assets/css/fields.css`.
 - **Group settings:** Order No. (`menu_order`, sorts registration) and Hide on screen (post editor supports / meta boxes
-  for post types named in "Post Type is equal to" rules), see `class-cfb-screen.php`.
+  for post types named in "Post Type is equal to" rules), see `class-tfeng-screen.php`.
 - **Options pages:** Visual Fields → Options Pages creates pages under one "Theme Options" menu; groups attach with the
-  rule "Options Page is equal to …"; groups sharing a page are merged into tabs (`class-cfb-options-pages.php`).
-- **Local JSON:** a `cfb-json` folder in the theme receives `{key}.json` on save; Tools lists newer/new files to sync
-  (`class-cfb-local-json.php`).
-- **PHP export:** Tools → Export as PHP writes `sfield_add_local_group()` calls; the API registers groups from code.
+  rule "Options Page is equal to …"; groups sharing a page are merged into tabs (`class-tfeng-options-pages.php`).
+- **Local JSON:** a `tfeng-json` folder in the theme receives `{key}.json` on save; Tools lists newer/new files to sync
+  (`class-tfeng-local-json.php`).
+- **PHP export:** Tools → Export as PHP writes `tfeng_add_local_group()` calls; the API registers groups from code.
 - **Post Types & Taxonomies:** Visual Fields → Post Types / Taxonomies register custom post types and taxonomies without
   code (labels generated from singular/plural, supports, archive, REST, menu icon/position, URL slug, active switch).
-  Stored in the `cfb_post_types` / `cfb_taxonomies` options, registered on `init` (priority 5), rewrite rules flushed once
-  after a change (`class-cfb-content-types.php`). Tested: create → registered with menu, admin column and location-rule
+  Stored in the `tfeng_post_types` / `tfeng_taxonomies` options, registered on `init` (priority 5), rewrite rules flushed once
+  after a change (`class-tfeng-content-types.php`). Tested: create → registered with menu, admin column and location-rule
   option → delete.

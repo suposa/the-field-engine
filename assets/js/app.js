@@ -1,14 +1,14 @@
 /**
- * Visual Custom Fields — field group editor.
+ * The Field Engine — field group editor.
  *
- * A Vue 3 app (global build, runtime templates) mounted into #cfb-app on the field group edit
+ * A Vue 3 app (global build, runtime templates) mounted into #tfeng-app on the field group edit
  * screen. The whole group is one reactive state object; on submit it is serialised into the
- * hidden #cfb-config input and sanitised again on the server.
+ * hidden #tfeng-config input and sanitised again on the server.
  */
 (function () {
 	'use strict';
 
-	if (!window.Vue || !window.CFB) {
+	if (!window.Vue || !window.TFENG) {
 		return;
 	}
 
@@ -17,7 +17,7 @@
 	var reactive = Vue.reactive;
 	var nextTick = Vue.nextTick;
 
-	var D = window.CFB;
+	var D = window.TFENG;
 	var TYPES = D.types;
 	// Entries of the field type window that make a Text field with its input type preset (Email, URL, Number, Password).
 	var SHORTCUTS = D.shortcuts || {};
@@ -483,20 +483,20 @@
 		},
 		template: '\
 <teleport to="body">\
-  <div v-if="show" class="cfb-modal" @keydown.esc="$emit(\'close\')" @mousedown.self="$emit(\'close\')">\
-    <div class="cfb-modal__dialog" role="dialog" aria-modal="true" aria-label="Choose a field type">\
-      <div class="cfb-modal__head">\
+  <div v-if="show" class="tfeng-modal" @keydown.esc="$emit(\'close\')" @mousedown.self="$emit(\'close\')">\
+    <div class="tfeng-modal__dialog" role="dialog" aria-modal="true" aria-label="Choose a field type">\
+      <div class="tfeng-modal__head">\
         <h2>Choose a field type</h2>\
         <input ref="q" type="search" v-model="q" placeholder="Search field types…" @keydown.enter.prevent="best && $emit(\'pick\', best)" />\
-        <button type="button" class="cfb-icon-btn" title="Close" @click="$emit(\'close\')"><span class="cfb-i cfb-i--sm cfb-i--x"></span></button>\
+        <button type="button" class="tfeng-icon-btn" title="Close" @click="$emit(\'close\')"><span class="tfeng-i tfeng-i--sm tfeng-i--x"></span></button>\
       </div>\
-      <div class="cfb-modal__body">\
-        <p v-if="!groups.length" class="cfb-muted">No field type matches “{{ q }}”.</p>\
-        <section v-for="g in groups" :key="g.key" class="cfb-typegroup">\
+      <div class="tfeng-modal__body">\
+        <p v-if="!groups.length" class="tfeng-muted">No field type matches “{{ q }}”.</p>\
+        <section v-for="g in groups" :key="g.key" class="tfeng-typegroup">\
           <h3>{{ g.label }}</h3>\
-          <div class="cfb-typegrid">\
-            <button v-for="t in g.types" :key="t.key" type="button" class="cfb-typecard" :class="{ \'is-best\': t.key === best }" @click="$emit(\'pick\', t.key)">\
-              <span class="cfb-typecard__icon"><span class="cfb-i" :class="\'cfb-i--\' + t.icon"></span></span>\
+          <div class="tfeng-typegrid">\
+            <button v-for="t in g.types" :key="t.key" type="button" class="tfeng-typecard" :class="{ \'is-best\': t.key === best }" @click="$emit(\'pick\', t.key)">\
+              <span class="tfeng-typecard__icon"><span class="tfeng-i" :class="\'tfeng-i--\' + t.icon"></span></span>\
               <strong>{{ t.label }}</strong>\
               <small>{{ t.desc }}</small>\
             </button>\
@@ -516,7 +516,7 @@
 				this.rows.push({ value: '', label: '', _auto: true });
 				var self = this;
 				nextTick(function () {
-					var inputs = self.$el.querySelectorAll('.cfb-choice:last-of-type input');
+					var inputs = self.$el.querySelectorAll('.tfeng-choice:last-of-type input');
 					if (inputs.length) inputs[0].focus();
 				});
 			},
@@ -551,24 +551,24 @@
 			}
 		},
 		template: '\
-<div class="cfb-choices">\
+<div class="tfeng-choices">\
   <textarea v-if="bulk" rows="8" class="code" v-model="bulkText" @blur="applyBulk" placeholder="red : Red&#10;green : Green"></textarea>\
   <template v-else>\
-    <div v-if="rows.length" class="cfb-choices__head"><span>Value</span><span>{{ image ? \'Image URL\' : \'Label\' }}</span><span></span></div>\
-    <div v-for="(r, i) in rows" :key="i" class="cfb-choice">\
+    <div v-if="rows.length" class="tfeng-choices__head"><span>Value</span><span>{{ image ? \'Image URL\' : \'Label\' }}</span><span></span></div>\
+    <div v-for="(r, i) in rows" :key="i" class="tfeng-choice">\
       <input type="text" class="code" v-model="r.value" placeholder="value" @input="onValue(r)" />\
       <input type="text" v-model="r.label" :placeholder="image ? \'https://…\' : \'Label\'" @input="onLabel(r)" />\
-      <span class="cfb-choice__tools">\
+      <span class="tfeng-choice__tools">\
         <button v-if="image" type="button" class="button button-small" @click="pick(r)">Select</button>\
-        <button type="button" class="cfb-icon-btn cfb-icon-btn--danger" title="Remove choice" @click="remove(i)"><span class="cfb-i cfb-i--sm cfb-i--x"></span></button>\
+        <button type="button" class="tfeng-icon-btn tfeng-icon-btn--danger" title="Remove choice" @click="remove(i)"><span class="tfeng-i tfeng-i--sm tfeng-i--x"></span></button>\
       </span>\
     </div>\
   </template>\
-  <div class="cfb-choices__foot">\
+  <div class="tfeng-choices__foot">\
     <button v-if="!bulk" type="button" class="button button-small" @click="add">+ Add choice</button>\
     <button type="button" class="button-link" @click="toggleBulk">{{ bulk ? \'Done editing in bulk\' : \'Bulk edit\' }}</button>\
   </div>\
-  <p v-if="bulk" class="cfb-help">One choice per line: <code>value : Label</code>. A line with only a value uses it as the label too.</p>\
+  <p v-if="bulk" class="tfeng-help">One choice per line: <code>value : Label</code>. A line with only a value uses it as the label too.</p>\
 </div>'
 	};
 
@@ -587,10 +587,10 @@
 			}
 		},
 		template: '\
-<div class="cfb-setting">\
-  <label v-if="def.type === \'checkbox\'" class="cfb-switch"><input type="checkbox" v-model="settings[def.key]" /><span class="cfb-switch__track"></span><span class="cfb-switch__text">{{ def.label }}</span></label>\
+<div class="tfeng-setting">\
+  <label v-if="def.type === \'checkbox\'" class="tfeng-switch"><input type="checkbox" v-model="settings[def.key]" /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text">{{ def.label }}</span></label>\
   <template v-else>\
-    <label class="cfb-label">{{ def.label }}</label>\
+    <label class="tfeng-label">{{ def.label }}</label>\
     <input v-if="def.type === \'text\'" type="text" v-model="settings[def.key]" />\
     <input v-else-if="def.type === \'number\'" type="number" step="any" v-model.number="settings[def.key]" />\
     <textarea v-else-if="def.type === \'textarea\'" rows="6" class="code" v-model="settings[def.key]"></textarea>\
@@ -601,12 +601,12 @@
     <select v-else-if="def.type === \'select\'" v-model="settings[def.key]">\
       <option v-for="(label, val) in def.options" :key="val" :value="val">{{ label }}</option>\
     </select>\
-    <div v-else-if="def.type === \'checks\'" class="cfb-checks">\
-      <label v-for="(label, val) in checkOptions" :key="val" class="cfb-check"><input type="checkbox" :value="val" v-model="settings[def.key]" /> {{ label }}</label>\
-      <span v-if="!Object.keys(checkOptions).length" class="cfb-muted">Nothing available.</span>\
+    <div v-else-if="def.type === \'checks\'" class="tfeng-checks">\
+      <label v-for="(label, val) in checkOptions" :key="val" class="tfeng-check"><input type="checkbox" :value="val" v-model="settings[def.key]" /> {{ label }}</label>\
+      <span v-if="!Object.keys(checkOptions).length" class="tfeng-muted">Nothing available.</span>\
     </div>\
     <choices-editor v-else-if="def.type === \'choices\'" :rows="settings[def.key]" :image="!!def.image" />\
-    <p v-if="def.help" class="cfb-help">{{ def.help }}</p>\
+    <p v-if="def.help" class="tfeng-help">{{ def.help }}</p>\
   </template>\
 </div>'
 	};
@@ -644,15 +644,15 @@
 			removeRule: function (i) { this.cond.rules.splice(i, 1); }
 		},
 		template: '\
-<div class="cfb-pane cfb-pane--stack">\
-  <div class="cfb-section">\
-    <label class="cfb-switch"><input type="checkbox" v-model="cond.enabled" @change="onToggle" /><span class="cfb-switch__track"></span><span class="cfb-switch__text">Conditional Logic</span></label>\
+<div class="tfeng-pane tfeng-pane--stack">\
+  <div class="tfeng-section">\
+    <label class="tfeng-switch"><input type="checkbox" v-model="cond.enabled" @change="onToggle" /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text">Conditional Logic</span></label>\
   </div>\
-  <div v-if="cond.enabled" class="cfb-section cfb-logic">\
-    <p v-if="!candidates.length" class="cfb-warn">There are no other named fields on this level to base a condition on. Add one first.</p>\
-    <label class="cfb-label">Show this field if</label>\
-    <p v-if="cond.rules.length > 1" class="cfb-logic__relation">Show when <select v-model="cond.relation"><option value="AND">all</option><option value="OR">any</option></select> of these match:</p>\
-    <div v-for="(r, i) in cond.rules" :key="r.id" class="cfb-logic__rule">\
+  <div v-if="cond.enabled" class="tfeng-section tfeng-logic">\
+    <p v-if="!candidates.length" class="tfeng-warn">There are no other named fields on this level to base a condition on. Add one first.</p>\
+    <label class="tfeng-label">Show this field if</label>\
+    <p v-if="cond.rules.length > 1" class="tfeng-logic__relation">Show when <select v-model="cond.relation"><option value="AND">all</option><option value="OR">any</option></select> of these match:</p>\
+    <div v-for="(r, i) in cond.rules" :key="r.id" class="tfeng-logic__rule">\
       <select v-model="r.field" @change="r.value = \'\'">\
         <option value="">Choose a field…</option>\
         <option v-for="c in candidates" :key="c.id" :value="c.name">{{ c.label || c.name }} ({{ c.name }})</option>\
@@ -664,7 +664,7 @@
       </select>\
       <input v-else type="text" v-model="r.value" placeholder="value" />\
       <button type="button" class="button button-small" :disabled="!candidates.length" @click="addRule">and</button>\
-      <button type="button" class="cfb-icon-btn cfb-icon-btn--danger" title="Remove condition" @click="removeRule(i)"><span class="cfb-i cfb-i--sm cfb-i--x"></span></button>\
+      <button type="button" class="tfeng-icon-btn tfeng-icon-btn--danger" title="Remove condition" @click="removeRule(i)"><span class="tfeng-i tfeng-i--sm tfeng-i--x"></span></button>\
     </div>\
   </div>\
 </div>'
@@ -674,7 +674,7 @@
 		name: 'field-item',
 		props: ['field', 'siblings', 'depth'],
 		emits: ['remove', 'duplicate', 'move'],
-		inject: ['cfbState'],
+		inject: ['tfengState'],
 		data: function () { return { confirming: false, confirmTimer: null, copiedKey: '' }; },
 		computed: {
 			meta: function () { return TYPES[this.field.type]; },
@@ -739,8 +739,8 @@
 				return n + (n === 1 ? ' layout' : ' layouts');
 			},
 			usage: function () {
-				if (this.depth > 0 || this.isTab || !this.meta.stores || !this.field.name || this.cfbState.container === 'block') return '';
-				return "get_sfield( '" + this.field.name + "' )";
+				if (this.depth > 0 || this.isTab || !this.meta.stores || !this.field.name || this.tfengState.container === 'block') return '';
+				return "tfeng_get_field( '" + this.field.name + "' )";
 			},
 			// How to read this field in a theme: shown in the Info tab.
 			snippets: function () {
@@ -748,8 +748,8 @@
 				var n = this.field.name;
 				var out = [
 					{ key: 'get', label: 'Get the value', code: this.usage },
-					{ key: 'the', label: 'Print the value', code: "the_sfield( '" + n + "' )" },
-					{ key: 'short', label: 'Shortcode', code: '[sfield name="' + n + '"]' }
+					{ key: 'the', label: 'Print the value', code: "tfeng_the_field( '" + n + "' )" },
+					{ key: 'short', label: 'Shortcode', code: '[tfeng_field name="' + n + '"]' }
 				];
 				if (this.usageLong) out.push({ key: 'native', label: 'Carbon Fields function', code: this.usageLong });
 				return out;
@@ -764,7 +764,7 @@
 					nav_menu_item: "carbon_get_nav_menu_item_meta( $item_id, '" + n + "' )",
 					theme_options: "carbon_get_theme_option( '" + n + "' )"
 				};
-				return map[this.cfbState.container] || '';
+				return map[this.tfengState.container] || '';
 			}
 		},
 		methods: {
@@ -910,45 +910,45 @@
 			}
 		},
 		template: '\
-<div class="cfb-field" :class="{ \'is-open\': field._open, \'is-invalid\': shownErrors.length && field._open, \'is-tab\': isTab }">\
-  <div class="cfb-field__bar" @click="toggle">\
-    <span class="cfb-handle" title="Drag to reorder" @click.stop><span class="cfb-i cfb-i--sm cfb-i--grip"></span></span>\
-    <span class="cfb-field__num"></span>\
-    <span class="cfb-field__main">\
-      <span class="cfb-caret cfb-i cfb-i--sm" :class="field._open ? \'cfb-i--chevron-up\' : \'cfb-i--chevron-down\'"></span>\
-      <span class="cfb-field__labelcol">\
-        <span class="cfb-field__labelline">\
-          <span class="cfb-field__label">{{ field.label || \'(no label)\' }}</span>\
-          <span v-if="summary" class="cfb-chip cfb-chip--soft">{{ summary }}</span>\
-          <span v-if="field.required" class="cfb-chip cfb-chip--req">required</span>\
-          <span v-if="field.conditional.enabled" class="cfb-chip cfb-chip--logic">conditional</span>\
-          <span v-if="shownErrors.length" class="cfb-field__warn cfb-i cfb-i--sm cfb-i--alert" :title="shownErrors.join(\' \')"></span>\
+<div class="tfeng-field" :class="{ \'is-open\': field._open, \'is-invalid\': shownErrors.length && field._open, \'is-tab\': isTab }">\
+  <div class="tfeng-field__bar" @click="toggle">\
+    <span class="tfeng-handle" title="Drag to reorder" @click.stop><span class="tfeng-i tfeng-i--sm tfeng-i--grip"></span></span>\
+    <span class="tfeng-field__num"></span>\
+    <span class="tfeng-field__main">\
+      <span class="tfeng-caret tfeng-i tfeng-i--sm" :class="field._open ? \'tfeng-i--chevron-up\' : \'tfeng-i--chevron-down\'"></span>\
+      <span class="tfeng-field__labelcol">\
+        <span class="tfeng-field__labelline">\
+          <span class="tfeng-field__label">{{ field.label || \'(no label)\' }}</span>\
+          <span v-if="summary" class="tfeng-chip tfeng-chip--soft">{{ summary }}</span>\
+          <span v-if="field.required" class="tfeng-chip tfeng-chip--req">required</span>\
+          <span v-if="field.conditional.enabled" class="tfeng-chip tfeng-chip--logic">conditional</span>\
+          <span v-if="shownErrors.length" class="tfeng-field__warn tfeng-i tfeng-i--sm tfeng-i--alert" :title="shownErrors.join(\' \')"></span>\
         </span>\
-        <span class="cfb-field__rowactions" @click.stop>\
+        <span class="tfeng-field__rowactions" @click.stop>\
           <a href="#" @click.prevent="toggle">{{ field._open ? \'Close\' : \'Edit\' }}</a>\
           <a href="#" @click.prevent="$emit(\'duplicate\')">Duplicate</a>\
           <a href="#" class="is-danger" :class="{ \'is-armed\': confirming }" @click.prevent="askDelete">{{ confirming ? \'Click again to delete\' : \'Delete\' }}</a>\
         </span>\
       </span>\
     </span>\
-    <span class="cfb-field__namecell"><code v-if="!isTab && field.name" class="cfb-field__name">{{ field.name }}</code></span>\
-    <span class="cfb-field__type"><span class="cfb-field__badge"><span class="cfb-i cfb-i--sm" :class="\'cfb-i--\' + meta.icon"></span></span>{{ meta.label }}</span>\
-    <span class="cfb-field__actions" @click.stop>\
-      <button type="button" class="cfb-icon-btn" title="Move up" @click="$emit(\'move\', -1)"><span class="cfb-i cfb-i--sm cfb-i--chevron-up"></span></button>\
-      <button type="button" class="cfb-icon-btn" title="Move down" @click="$emit(\'move\', 1)"><span class="cfb-i cfb-i--sm cfb-i--chevron-down"></span></button>\
+    <span class="tfeng-field__namecell"><code v-if="!isTab && field.name" class="tfeng-field__name">{{ field.name }}</code></span>\
+    <span class="tfeng-field__type"><span class="tfeng-field__badge"><span class="tfeng-i tfeng-i--sm" :class="\'tfeng-i--\' + meta.icon"></span></span>{{ meta.label }}</span>\
+    <span class="tfeng-field__actions" @click.stop>\
+      <button type="button" class="tfeng-icon-btn" title="Move up" @click="$emit(\'move\', -1)"><span class="tfeng-i tfeng-i--sm tfeng-i--chevron-up"></span></button>\
+      <button type="button" class="tfeng-icon-btn" title="Move down" @click="$emit(\'move\', 1)"><span class="tfeng-i tfeng-i--sm tfeng-i--chevron-down"></span></button>\
     </span>\
   </div>\
 \
   <transition :css="false" @enter="onPanelEnter" @leave="onPanelLeave">\
-  <div v-if="field._open" class="cfb-field__panel">\
-    <div class="cfb-tabs" role="tablist">\
-      <button v-for="t in tabs" :key="t.id" type="button" role="tab" :class="{ active: field._tab === t.id }" @click="field._tab = t.id">{{ t.label }}<span v-if="t.id === \'logic\' && field.conditional.enabled" class="cfb-tabdot"></span></button>\
+  <div v-if="field._open" class="tfeng-field__panel">\
+    <div class="tfeng-tabs" role="tablist">\
+      <button v-for="t in tabs" :key="t.id" type="button" role="tab" :class="{ active: field._tab === t.id }" @click="field._tab = t.id">{{ t.label }}<span v-if="t.id === \'logic\' && field.conditional.enabled" class="tfeng-tabdot"></span></button>\
     </div>\
 \
-    <div v-show="field._tab === \'general\'" class="cfb-pane cfb-pane--stack">\
-      <div class="cfb-section">\
-        <div class="cfb-row">\
-          <label class="cfb-label">Field Type</label>\
+    <div v-show="field._tab === \'general\'" class="tfeng-pane tfeng-pane--stack">\
+      <div class="tfeng-section">\
+        <div class="tfeng-row">\
+          <label class="tfeng-label">Field Type</label>\
           <select :value="field.type" @change="changeType">\
             <optgroup v-for="cat in typeGroups" :key="cat.label" :label="cat.label">\
               <option v-for="t in cat.types" :key="t.key" :value="t.key">{{ t.label }}</option>\
@@ -956,140 +956,140 @@
           </select>\
         </div>\
       </div>\
-      <div class="cfb-section">\
-        <div class="cfb-row">\
-          <label class="cfb-label">{{ isTab ? \'Tab Label\' : \'Field Label\' }}</label>\
+      <div class="tfeng-section">\
+        <div class="tfeng-row">\
+          <label class="tfeng-label">{{ isTab ? \'Tab Label\' : \'Field Label\' }}</label>\
           <input type="text" v-model="field.label" @input="autoName" :placeholder="isTab ? \'e.g. Details\' : \'e.g. Event date\'" />\
-          <p class="cfb-help">This is the name which will appear on the EDIT page</p>\
+          <p class="tfeng-help">This is the name which will appear on the EDIT page</p>\
         </div>\
-        <div v-if="meta.name !== false" class="cfb-row">\
-          <label class="cfb-label">Field Name</label>\
+        <div v-if="meta.name !== false" class="tfeng-row">\
+          <label class="tfeng-label">Field Name</label>\
           <input type="text" class="code" spellcheck="false" v-model="field.name" @input="onName" :class="{ \'has-error\': nameErr }" placeholder="event_date" />\
-          <p v-if="nameErr" class="cfb-error">{{ nameErr }}</p>\
-          <p v-else-if="renamed" class="cfb-warn">Renaming a saved field detaches the data already stored under “{{ field._origName }}”.</p>\
-          <p v-else class="cfb-help">Single word, no spaces. Underscores and dashes allowed</p>\
+          <p v-if="nameErr" class="tfeng-error">{{ nameErr }}</p>\
+          <p v-else-if="renamed" class="tfeng-warn">Renaming a saved field detaches the data already stored under “{{ field._origName }}”.</p>\
+          <p v-else class="tfeng-help">Single word, no spaces. Underscores and dashes allowed</p>\
         </div>\
-        <div v-if="meta.default !== \'none\'" class="cfb-row">\
-          <label class="cfb-label">Default Value</label>\
-          <label v-if="meta.default === \'bool\'" class="cfb-switch"><input type="checkbox" v-model="field.default_value" /><span class="cfb-switch__track"></span><span class="cfb-switch__text">Ticked by default</span></label>\
+        <div v-if="meta.default !== \'none\'" class="tfeng-row">\
+          <label class="tfeng-label">Default Value</label>\
+          <label v-if="meta.default === \'bool\'" class="tfeng-switch"><input type="checkbox" v-model="field.default_value" /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text">Ticked by default</span></label>\
           <input v-else-if="meta.default === \'text\'" type="text" v-model="field.default_value" />\
           <textarea v-else-if="meta.default === \'textarea\'" rows="2" v-model="field.default_value"></textarea>\
           <select v-else-if="meta.default === \'choice\'" v-model="field.default_value">\
             <option value="">— none —</option>\
             <option v-for="c in choices" :key="c.value" :value="c.value">{{ c.value }}</option>\
           </select>\
-          <div v-else-if="meta.default === \'choices\'" class="cfb-checks">\
-            <label v-for="c in choices" :key="c.value" class="cfb-check"><input type="checkbox" :value="c.value" v-model="field.default_value" /> {{ c.value }}</label>\
-            <span v-if="!choices.length" class="cfb-muted">Add choices first.</span>\
+          <div v-else-if="meta.default === \'choices\'" class="tfeng-checks">\
+            <label v-for="c in choices" :key="c.value" class="tfeng-check"><input type="checkbox" :value="c.value" v-model="field.default_value" /> {{ c.value }}</label>\
+            <span v-if="!choices.length" class="tfeng-muted">Add choices first.</span>\
           </div>\
-          <p class="cfb-help">Appears when creating a new post</p>\
+          <p class="tfeng-help">Appears when creating a new post</p>\
         </div>\
       </div>\
     </div>\
 \
-    <div v-show="field._tab === \'validation\'" class="cfb-pane cfb-pane--stack">\
-      <div class="cfb-section">\
-        <div v-if="meta.required" class="cfb-row">\
-          <label class="cfb-switch"><input type="checkbox" v-model="field.required" /><span class="cfb-switch__track"></span><span class="cfb-switch__text">Required</span></label>\
+    <div v-show="field._tab === \'validation\'" class="tfeng-pane tfeng-pane--stack">\
+      <div class="tfeng-section">\
+        <div v-if="meta.required" class="tfeng-row">\
+          <label class="tfeng-switch"><input type="checkbox" v-model="field.required" /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text">Required</span></label>\
         </div>\
-        <div v-for="def in validationSettings" :key="def.key" class="cfb-row">\
+        <div v-for="def in validationSettings" :key="def.key" class="tfeng-row">\
           <setting-control :def="def" :settings="field.settings" />\
         </div>\
       </div>\
     </div>\
 \
-    <div v-show="field._tab === \'options\'" class="cfb-pane">\
-      <p v-if="!optionSettings.length" class="cfb-muted">This field type has no extra options.</p>\
-      <div class="cfb-optgrid">\
+    <div v-show="field._tab === \'options\'" class="tfeng-pane">\
+      <p v-if="!optionSettings.length" class="tfeng-muted">This field type has no extra options.</p>\
+      <div class="tfeng-optgrid">\
         <setting-control v-for="def in optionSettings" :key="def.key" :def="def" :settings="field.settings" :class="{ \'is-wide\': def.type === \'choices\' || def.type === \'textarea\' || def.type === \'checks\' }" />\
       </div>\
     </div>\
 \
-    <div v-show="field._tab === \'appearance\'" class="cfb-pane cfb-pane--stack">\
-      <div v-if="meta.help || presentationSettings.length" class="cfb-section">\
-        <div v-if="meta.help" class="cfb-row">\
-          <label class="cfb-label">Instructions</label>\
+    <div v-show="field._tab === \'appearance\'" class="tfeng-pane tfeng-pane--stack">\
+      <div v-if="meta.help || presentationSettings.length" class="tfeng-section">\
+        <div v-if="meta.help" class="tfeng-row">\
+          <label class="tfeng-label">Instructions</label>\
           <textarea rows="3" v-model="field.help_text"></textarea>\
-          <p class="cfb-help">Instructions for authors. Shown when submitting data</p>\
+          <p class="tfeng-help">Instructions for authors. Shown when submitting data</p>\
         </div>\
-        <div v-for="def in presentationSettings" :key="def.key" class="cfb-row">\
+        <div v-for="def in presentationSettings" :key="def.key" class="tfeng-row">\
           <setting-control :def="def" :settings="field.settings" />\
         </div>\
       </div>\
-      <div v-if="meta.width || meta.stores" class="cfb-section">\
-        <div v-if="meta.width" class="cfb-row cfb-row--wide">\
-          <label class="cfb-label">Wrapper Attributes</label>\
-          <div class="cfb-igroup">\
-            <span class="cfb-ig"><span class="cfb-ig__pre">width</span><input type="number" min="0" max="99" v-model.number="field.width" /><span class="cfb-ig__suf">%</span></span>\
-            <span class="cfb-ig"><span class="cfb-ig__pre">class</span><input type="text" v-model="field.classes" /></span>\
+      <div v-if="meta.width || meta.stores" class="tfeng-section">\
+        <div v-if="meta.width" class="tfeng-row tfeng-row--wide">\
+          <label class="tfeng-label">Wrapper Attributes</label>\
+          <div class="tfeng-igroup">\
+            <span class="tfeng-ig"><span class="tfeng-ig__pre">width</span><input type="number" min="0" max="99" v-model.number="field.width" /><span class="tfeng-ig__suf">%</span></span>\
+            <span class="tfeng-ig"><span class="tfeng-ig__pre">class</span><input type="text" v-model="field.classes" /></span>\
           </div>\
-          <p class="cfb-help">Width 0 means full width. Fields with a width sit side by side when they fit on one row.</p>\
+          <p class="tfeng-help">Width 0 means full width. Fields with a width sit side by side when they fit on one row.</p>\
         </div>\
-        <div v-if="meta.stores" class="cfb-row">\
-          <label class="cfb-switch"><input type="checkbox" v-model="field.rest" /><span class="cfb-switch__track"></span><span class="cfb-switch__text">Expose in the REST API</span></label>\
+        <div v-if="meta.stores" class="tfeng-row">\
+          <label class="tfeng-switch"><input type="checkbox" v-model="field.rest" /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text">Expose in the REST API</span></label>\
         </div>\
       </div>\
     </div>\
 \
     <conditional-logic v-if="field._tab === \'logic\'" :field="field" :siblings="siblings" />\
 \
-    <div v-if="meta.groups && field.groups.length" v-show="field._tab === \'general\'" class="cfb-subfields">\
+    <div v-if="meta.groups && field.groups.length" v-show="field._tab === \'general\'" class="tfeng-subfields">\
       <template v-if="meta.single || field.groups.length === 1">\
-        <div class="cfb-subfields__head">\
-          <label class="cfb-label">Sub Fields</label>\
-          <span class="cfb-help">{{ meta.single ? \'get_sfield() returns them together as one array.\' : \'Each row repeats these fields. get_sfield() returns a list of rows.\' }}</span>\
+        <div class="tfeng-subfields__head">\
+          <label class="tfeng-label">Sub Fields</label>\
+          <span class="tfeng-help">{{ meta.single ? \'tfeng_get_field() returns them together as one array.\' : \'Each row repeats these fields. tfeng_get_field() returns a list of rows.\' }}</span>\
         </div>\
         <field-list :fields="field.groups[0].fields" :depth="depth + 1" />\
-        <div v-if="!meta.single" class="cfb-subfields__extra">\
-          <div class="cfb-subfields__row">\
-            <label class="cfb-label" :for="\'cfb-rt-\' + field.id">Row title</label>\
-            <input :id="\'cfb-rt-\' + field.id" type="text" class="code" v-model="field.groups[0].header_template" placeholder="&lt;%- title %&gt;" />\
-            <p class="cfb-help">Shown on collapsed rows. Use <code>&lt;%- sub_field_name %&gt;</code> to insert a sub field value.</p>\
+        <div v-if="!meta.single" class="tfeng-subfields__extra">\
+          <div class="tfeng-subfields__row">\
+            <label class="tfeng-label" :for="\'tfeng-rt-\' + field.id">Row title</label>\
+            <input :id="\'tfeng-rt-\' + field.id" type="text" class="code" v-model="field.groups[0].header_template" placeholder="&lt;%- title %&gt;" />\
+            <p class="tfeng-help">Shown on collapsed rows. Use <code>&lt;%- sub_field_name %&gt;</code> to insert a sub field value.</p>\
           </div>\
-          <button type="button" class="cfb-linkbtn" @click="addLayout"><span class="cfb-i cfb-i--sm cfb-i--plus"></span>Add another layout (flexible content)</button>\
+          <button type="button" class="tfeng-linkbtn" @click="addLayout"><span class="tfeng-i tfeng-i--sm tfeng-i--plus"></span>Add another layout (flexible content)</button>\
         </div>\
       </template>\
       <template v-else>\
-        <div class="cfb-subfields__head">\
-          <label class="cfb-label">Layouts</label>\
-          <span class="cfb-help">Editors pick one of these layouts for each row. get_sfield() returns the rows with a <code>_type</code> key.</span>\
+        <div class="tfeng-subfields__head">\
+          <label class="tfeng-label">Layouts</label>\
+          <span class="tfeng-help">Editors pick one of these layouts for each row. tfeng_get_field() returns the rows with a <code>_type</code> key.</span>\
         </div>\
-        <div v-for="(g, gi) in field.groups" :key="g.id" class="cfb-layout" :class="{ \'is-open\': g._open }">\
-          <div class="cfb-layout__bar">\
-            <button type="button" class="cfb-layout__toggle" :title="g._open ? \'Collapse layout\' : \'Expand layout\'" @click="g._open = !g._open"><span class="cfb-i cfb-i--sm" :class="g._open ? \'cfb-i--chevron-down\' : \'cfb-i--chevron-right\'"></span></button>\
-            <span class="cfb-layout__tag">Layout {{ gi + 1 }}</span>\
-            <label class="cfb-layout__input"><span>Label</span><input type="text" v-model="g.label" @input="onLayoutLabel(g)" placeholder="e.g. Hero" /></label>\
-            <label class="cfb-layout__input"><span>Name</span><input type="text" class="code" v-model="g.name" @input="onLayoutName(g)" placeholder="hero" /></label>\
-            <span class="cfb-chip cfb-chip--soft">{{ g.fields.length }} {{ g.fields.length === 1 ? \'field\' : \'fields\' }}</span>\
-            <span class="cfb-layout__actions">\
-              <button type="button" class="cfb-icon-btn" title="Duplicate layout" @click="duplicateLayout(gi)"><span class="cfb-i cfb-i--sm cfb-i--type-clone"></span></button>\
-              <button type="button" class="cfb-icon-btn cfb-icon-btn--danger" title="Delete layout" @click="removeLayout(gi)"><span class="cfb-i cfb-i--sm cfb-i--trash"></span></button>\
+        <div v-for="(g, gi) in field.groups" :key="g.id" class="tfeng-layout" :class="{ \'is-open\': g._open }">\
+          <div class="tfeng-layout__bar">\
+            <button type="button" class="tfeng-layout__toggle" :title="g._open ? \'Collapse layout\' : \'Expand layout\'" @click="g._open = !g._open"><span class="tfeng-i tfeng-i--sm" :class="g._open ? \'tfeng-i--chevron-down\' : \'tfeng-i--chevron-right\'"></span></button>\
+            <span class="tfeng-layout__tag">Layout {{ gi + 1 }}</span>\
+            <label class="tfeng-layout__input"><span>Label</span><input type="text" v-model="g.label" @input="onLayoutLabel(g)" placeholder="e.g. Hero" /></label>\
+            <label class="tfeng-layout__input"><span>Name</span><input type="text" class="code" v-model="g.name" @input="onLayoutName(g)" placeholder="hero" /></label>\
+            <span class="tfeng-chip tfeng-chip--soft">{{ g.fields.length }} {{ g.fields.length === 1 ? \'field\' : \'fields\' }}</span>\
+            <span class="tfeng-layout__actions">\
+              <button type="button" class="tfeng-icon-btn" title="Duplicate layout" @click="duplicateLayout(gi)"><span class="tfeng-i tfeng-i--sm tfeng-i--type-clone"></span></button>\
+              <button type="button" class="tfeng-icon-btn tfeng-icon-btn--danger" title="Delete layout" @click="removeLayout(gi)"><span class="tfeng-i tfeng-i--sm tfeng-i--trash"></span></button>\
             </span>\
           </div>\
-          <div v-if="g._open" class="cfb-layout__body">\
+          <div v-if="g._open" class="tfeng-layout__body">\
             <field-list :fields="g.fields" :depth="depth + 1" />\
-            <div class="cfb-subfields__row">\
-              <label class="cfb-label" :for="\'cfb-rt-\' + g.id">Row title</label>\
-              <input :id="\'cfb-rt-\' + g.id" type="text" class="code" v-model="g.header_template" placeholder="&lt;%- title %&gt;" />\
-              <p class="cfb-help">Shown on collapsed rows. Use <code>&lt;%- sub_field_name %&gt;</code> to insert a sub field value.</p>\
+            <div class="tfeng-subfields__row">\
+              <label class="tfeng-label" :for="\'tfeng-rt-\' + g.id">Row title</label>\
+              <input :id="\'tfeng-rt-\' + g.id" type="text" class="code" v-model="g.header_template" placeholder="&lt;%- title %&gt;" />\
+              <p class="tfeng-help">Shown on collapsed rows. Use <code>&lt;%- sub_field_name %&gt;</code> to insert a sub field value.</p>\
             </div>\
           </div>\
         </div>\
-        <button type="button" class="cfb-ct-btn cfb-ct-btn--sm" @click="addLayout"><span class="cfb-i cfb-i--sm cfb-i--plus"></span>Add Layout</button>\
+        <button type="button" class="tfeng-ct-btn tfeng-ct-btn--sm" @click="addLayout"><span class="tfeng-i tfeng-i--sm tfeng-i--plus"></span>Add Layout</button>\
       </template>\
     </div>\
 \
-    <div v-show="field._tab === \'info\'" v-if="usage" class="cfb-pane cfb-pane--stack">\
-      <div class="cfb-section">\
-        <p class="cfb-help cfb-help--lead">Use this field in your theme templates.</p>\
-        <div v-for="snip in snippets" :key="snip.key" class="cfb-row">\
-          <label class="cfb-label">{{ snip.label }}</label>\
-          <div class="cfb-snippet"><code>{{ snip.code }}</code><button type="button" class="button-link" @click="copySnippet(snip)">{{ copiedKey === snip.key ? \'Copied!\' : \'Copy\' }}</button></div>\
+    <div v-show="field._tab === \'info\'" v-if="usage" class="tfeng-pane tfeng-pane--stack">\
+      <div class="tfeng-section">\
+        <p class="tfeng-help tfeng-help--lead">Use this field in your theme templates.</p>\
+        <div v-for="snip in snippets" :key="snip.key" class="tfeng-row">\
+          <label class="tfeng-label">{{ snip.label }}</label>\
+          <div class="tfeng-snippet"><code>{{ snip.code }}</code><button type="button" class="button-link" @click="copySnippet(snip)">{{ copiedKey === snip.key ? \'Copied!\' : \'Copy\' }}</button></div>\
         </div>\
       </div>\
     </div>\
 \
-    <div class="cfb-field__foot"><button type="button" class="button" @click="field._open = false">Close Field</button></div>\
+    <div class="tfeng-field__foot"><button type="button" class="button" @click="field._open = false">Close Field</button></div>\
   </div>\
   </transition>\
 </div>'
@@ -1127,8 +1127,8 @@
 				if (item.parentNode) item.parentNode.removeChild(item);
 				from.insertBefore(item, from.children[evt.oldIndex] || null);
 
-				var source = from.__cfbList();
-				var target = to.__cfbList();
+				var source = from.__tfengList();
+				var target = to.__tfengList();
 				var moved = source.splice(evt.oldIndex, 1)[0];
 				target.splice(evt.newIndex, 0, moved);
 			}
@@ -1138,23 +1138,23 @@
 			var el = this.$refs.el;
 			if (this.depth === 0) {
 				this.onAddEvent = function () { self.picker = true; };
-				window.addEventListener('cfb:add-field', this.onAddEvent);
+				window.addEventListener('tfeng:add-field', this.onAddEvent);
 			}
-			el.__cfbList = function () { return self.fields; };
+			el.__tfengList = function () { return self.fields; };
 			this.sortable = window.Sortable.create(el, {
 				group: {
-					name: 'cfb',
+					name: 'tfeng',
 					pull: true,
 					put: function (to, from, dragEl) {
 						var t = TYPES[dragEl.getAttribute('data-type')];
 						return !(t && t.rootOnly && to.el.getAttribute('data-root') !== '1');
 					}
 				},
-				draggable: '.cfb-field',
-				handle: '.cfb-handle',
+				draggable: '.tfeng-field',
+				handle: '.tfeng-handle',
 				animation: 150,
-				ghostClass: 'cfb-ghost',
-				chosenClass: 'cfb-chosen',
+				ghostClass: 'tfeng-ghost',
+				chosenClass: 'tfeng-chosen',
 				swapThreshold: 0.6,
 				fallbackOnBody: true,
 				onMove: function (evt) { return !evt.dragged.contains(evt.to); },
@@ -1162,18 +1162,18 @@
 			});
 		},
 		beforeUnmount: function () {
-			if (this.onAddEvent) window.removeEventListener('cfb:add-field', this.onAddEvent);
+			if (this.onAddEvent) window.removeEventListener('tfeng:add-field', this.onAddEvent);
 			if (this.sortable) this.sortable.destroy();
 		},
 		template: '\
-<div class="cfb-list" :class="{ \'is-empty\': !fields.length, \'cfb-list--root\': depth === 0, \'cfb-list--nested\': depth > 0 }">\
-  <div class="cfb-thead"><span></span><span>#</span><span>Label</span><span>Name</span><span>Type</span><span></span></div>\
-  <div ref="el" class="cfb-sortable" :data-root="depth === 0 ? \'1\' : \'0\'" :data-empty="depth === 0 ? \'No fields yet — add your first one below.\' : \'No fields in here yet.\'">\
+<div class="tfeng-list" :class="{ \'is-empty\': !fields.length, \'tfeng-list--root\': depth === 0, \'tfeng-list--nested\': depth > 0 }">\
+  <div class="tfeng-thead"><span></span><span>#</span><span>Label</span><span>Name</span><span>Type</span><span></span></div>\
+  <div ref="el" class="tfeng-sortable" :data-root="depth === 0 ? \'1\' : \'0\'" :data-empty="depth === 0 ? \'No fields yet — add your first one below.\' : \'No fields in here yet.\'">\
     <field-item v-for="(f, i) in fields" :key="f.id" :field="f" :siblings="fields" :depth="depth" :data-type="f.type"\
       @remove="removeAt(i)" @duplicate="duplicateAt(i)" @move="move(i, $event)" />\
   </div>\
-  <div v-if="depth === 0" class="cfb-list__foot"><button type="button" class="button button-primary" @click="picker = true"><span class="cfb-i cfb-i--sm cfb-i--plus"></span> Add Field</button></div>\
-  <div v-else class="cfb-list__foot cfb-list__foot--nested"><button type="button" class="cfb-ct-btn cfb-ct-btn--sm" @click="picker = true"><span class="cfb-i cfb-i--sm cfb-i--plus"></span>Add Field</button></div>\
+  <div v-if="depth === 0" class="tfeng-list__foot"><button type="button" class="button button-primary" @click="picker = true"><span class="tfeng-i tfeng-i--sm tfeng-i--plus"></span> Add Field</button></div>\
+  <div v-else class="tfeng-list__foot tfeng-list__foot--nested"><button type="button" class="tfeng-ct-btn tfeng-ct-btn--sm" @click="picker = true"><span class="tfeng-i tfeng-i--sm tfeng-i--plus"></span>Add Field</button></div>\
   <type-picker :show="picker" :root-level="depth === 0" @pick="onPick" @close="picker = false" />\
 </div>'
 	};
@@ -1305,19 +1305,19 @@
 			param: function (r) { return PARAMS[r.param] || { kind: 'text' }; }
 		},
 		template: '\
-<div class="cfb-card__body">\
-  <h3 class="cfb-sub cfb-sub--rules">Rules <span class="cfb-i cfb-i--sm cfb-i--help" title="The group is shown wherever any rule group matches. Choose an entry under Forms to pick a different location type, and add a rule group to show the same fields on another one."></span></h3>\
-  <div v-for="(set, si) in state.location" :key="set.id" class="cfb-ruleset">\
-    <div class="cfb-ruleset__label">{{ si === 0 ? \'Show this field group if\' : \'or\' }}</div>\
-    <div class="cfb-ruleset__rules">\
-      <div v-if="!set.rules.length" class="cfb-rule cfb-rule--empty">\
+<div class="tfeng-card__body">\
+  <h3 class="tfeng-sub tfeng-sub--rules">Rules <span class="tfeng-i tfeng-i--sm tfeng-i--help" title="The group is shown wherever any rule group matches. Choose an entry under Forms to pick a different location type, and add a rule group to show the same fields on another one."></span></h3>\
+  <div v-for="(set, si) in state.location" :key="set.id" class="tfeng-ruleset">\
+    <div class="tfeng-ruleset__label">{{ si === 0 ? \'Show this field group if\' : \'or\' }}</div>\
+    <div class="tfeng-ruleset__rules">\
+      <div v-if="!set.rules.length" class="tfeng-rule tfeng-rule--empty">\
         <select :value="\'container:\' + set.container" @change="pickEmpty(set, $event)">\
           <optgroup v-for="g in paramGroups" :key="g.label" :label="g.label"><option v-for="p in g.params" :key="p.key" :value="p.key">{{ p.label }}</option></optgroup>\
         </select>\
-        <span class="cfb-muted" :class="{ \'cfb-warn\': containers[set.container].rules_required }">{{ hintFor(set) }}</span>\
-        <button v-if="state.location.length > 1" type="button" class="cfb-icon-btn cfb-icon-btn--danger" title="Remove rule group" @click="removeSet(set)"><span class="cfb-i cfb-i--sm cfb-i--x"></span></button>\
+        <span class="tfeng-muted" :class="{ \'tfeng-warn\': containers[set.container].rules_required }">{{ hintFor(set) }}</span>\
+        <button v-if="state.location.length > 1" type="button" class="tfeng-icon-btn tfeng-icon-btn--danger" title="Remove rule group" @click="removeSet(set)"><span class="tfeng-i tfeng-i--sm tfeng-i--x"></span></button>\
       </div>\
-      <div v-for="(r, ri) in set.rules" :key="r.id" class="cfb-rule">\
+      <div v-for="(r, ri) in set.rules" :key="r.id" class="tfeng-rule">\
         <select :value="r.param" @change="pickParam(set, r, $event)">\
           <optgroup v-for="g in paramGroups" :key="g.label" :label="g.label"><option v-for="p in g.params" :key="p.key" :value="p.key">{{ p.label }}</option></optgroup>\
         </select>\
@@ -1325,15 +1325,15 @@
         <select v-if="param(r).kind === \'select\'" v-model="r.value"><option v-for="(label, val) in param(r).options" :key="val" :value="val">{{ label }}</option></select>\
         <template v-else-if="param(r).kind === \'number\'"><input type="number" min="0" v-model="r.value" placeholder="ID / number" /></template>\
         <template v-else>\
-          <input type="text" v-model="r.value" :placeholder="param(r).hint || \'value\'" :list="\'cfb-dl-\' + r.id" />\
-          <datalist v-if="param(r).suggest" :id="\'cfb-dl-\' + r.id"><option v-for="s in param(r).suggest" :key="s" :value="s"></option></datalist>\
+          <input type="text" v-model="r.value" :placeholder="param(r).hint || \'value\'" :list="\'tfeng-dl-\' + r.id" />\
+          <datalist v-if="param(r).suggest" :id="\'tfeng-dl-\' + r.id"><option v-for="s in param(r).suggest" :key="s" :value="s"></option></datalist>\
         </template>\
         <button type="button" class="button button-small" @click="addRule(set)">and</button>\
-        <button type="button" class="cfb-icon-btn cfb-icon-btn--danger" title="Remove rule" @click="removeRule(set, ri)"><span class="cfb-i cfb-i--sm cfb-i--x"></span></button>\
+        <button type="button" class="tfeng-icon-btn tfeng-icon-btn--danger" title="Remove rule" @click="removeRule(set, ri)"><span class="tfeng-i tfeng-i--sm tfeng-i--x"></span></button>\
       </div>\
     </div>\
   </div>\
-  <div class="cfb-ruleset__label">or</div>\
+  <div class="tfeng-ruleset__label">or</div>\
   <button type="button" class="button" @click="addSet()">Add rule group</button>\
 </div>'
 	};
@@ -1358,51 +1358,51 @@
 			hasPresentation: function () { return true; }
 		},
 		template: '\
-<div class="cfb-card__body">\
+<div class="tfeng-card__body">\
   <template v-if="part === \'group\'">\
-  <label class="cfb-switch"><input type="checkbox" v-model="state.active" /><span class="cfb-switch__track"></span><span class="cfb-switch__text">Active</span></label>\
-  <p class="cfb-help">Inactive groups are kept but their fields are not registered, so they disappear from edit screens. Stored data is never deleted.</p>\
-  <div class="cfb-row">\
-    <label class="cfb-label">Description</label>\
+  <label class="tfeng-switch"><input type="checkbox" v-model="state.active" /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text">Active</span></label>\
+  <p class="tfeng-help">Inactive groups are kept but their fields are not registered, so they disappear from edit screens. Stored data is never deleted.</p>\
+  <div class="tfeng-row">\
+    <label class="tfeng-label">Description</label>\
     <textarea rows="2" v-model="state.description" placeholder="Internal note for other developers. Not shown to editors."></textarea>\
   </div>\
   </template>\
   <template v-else>\
-  <p v-if="!hasPresentation" class="cfb-muted">There are no presentation options for this location yet.</p>\
-  <div v-if="usesPosts" class="cfb-row">\
-    <label class="cfb-label">Position</label>\
-    <div class="cfb-seg"><button v-for="o in positions" :key="o[0]" type="button" :class="{ active: state.context === o[0] }" @click="state.context = o[0]">{{ o[1] }}</button></div>\
-    <p class="cfb-help">Where the box sits on the post edit screen. “High” is not supported in the Block Editor.</p>\
+  <p v-if="!hasPresentation" class="tfeng-muted">There are no presentation options for this location yet.</p>\
+  <div v-if="usesPosts" class="tfeng-row">\
+    <label class="tfeng-label">Position</label>\
+    <div class="tfeng-seg"><button v-for="o in positions" :key="o[0]" type="button" :class="{ active: state.context === o[0] }" @click="state.context = o[0]">{{ o[1] }}</button></div>\
+    <p class="tfeng-help">Where the box sits on the post edit screen. “High” is not supported in the Block Editor.</p>\
   </div>\
-  <div v-if="usesPosts" class="cfb-row">\
-    <label class="cfb-label">Priority</label>\
-    <div class="cfb-seg"><button v-for="o in priorities" :key="o[0]" type="button" :class="{ active: state.priority === o[0] }" @click="state.priority = o[0]">{{ o[1] }}</button></div>\
+  <div v-if="usesPosts" class="tfeng-row">\
+    <label class="tfeng-label">Priority</label>\
+    <div class="tfeng-seg"><button v-for="o in priorities" :key="o[0]" type="button" :class="{ active: state.priority === o[0] }" @click="state.priority = o[0]">{{ o[1] }}</button></div>\
   </div>\
-  <div class="cfb-row">\
-    <label class="cfb-label">Order No.</label>\
-    <input type="number" class="cfb-input--short" v-model.number="state.menu_order" />\
-    <p class="cfb-help">Field groups with a lower order appear first on a screen.</p>\
+  <div class="tfeng-row">\
+    <label class="tfeng-label">Order No.</label>\
+    <input type="number" class="tfeng-input--short" v-model.number="state.menu_order" />\
+    <p class="tfeng-help">Field groups with a lower order appear first on a screen.</p>\
   </div>\
-  <div v-if="usesPosts" class="cfb-row">\
-    <label class="cfb-label">Hide on screen</label>\
-    <div class="cfb-checks cfb-checks--cols">\
-      <label v-for="(label, key) in hideOptions" :key="key" class="cfb-check"><input type="checkbox" :value="key" v-model="state.hide_on_screen" /> {{ label }}</label>\
+  <div v-if="usesPosts" class="tfeng-row">\
+    <label class="tfeng-label">Hide on screen</label>\
+    <div class="tfeng-checks tfeng-checks--cols">\
+      <label v-for="(label, key) in hideOptions" :key="key" class="tfeng-check"><input type="checkbox" :value="key" v-model="state.hide_on_screen" /> {{ label }}</label>\
     </div>\
-    <p class="cfb-help">Removes these items from the edit screens of the post types in the rules (Post Type is equal to …). Hiding the content editor also switches those screens to the classic editor.</p>\
+    <p class="tfeng-help">Removes these items from the edit screens of the post types in the rules (Post Type is equal to …). Hiding the content editor also switches those screens to the classic editor.</p>\
   </div>\
-  <div v-if="hasTabs" class="cfb-row">\
-    <label class="cfb-label">Tab layout</label>\
-    <div class="cfb-seg"><button v-for="o in tabLayouts" :key="o[0]" type="button" :class="{ active: state.tab_layout === o[0] }" @click="state.tab_layout = o[0]">{{ o[1] }}</button></div>\
+  <div v-if="hasTabs" class="tfeng-row">\
+    <label class="tfeng-label">Tab layout</label>\
+    <div class="tfeng-seg"><button v-for="o in tabLayouts" :key="o[0]" type="button" :class="{ active: state.tab_layout === o[0] }" @click="state.tab_layout = o[0]">{{ o[1] }}</button></div>\
   </div>\
-  <div v-if="isBlock" class="cfb-optionspage">\
-    <h3 class="cfb-sub">Gutenberg block</h3>\
-    <div class="cfb-grid2">\
-      <div class="cfb-row"><label class="cfb-label">Category</label><select v-model="state.block.category"><option v-for="o in blockCategories" :key="o[0]" :value="o[0]">{{ o[1] }}</option></select></div>\
-      <div class="cfb-row"><label class="cfb-label">Icon</label><input type="text" class="code" v-model="state.block.icon" placeholder="block-default" /><p class="cfb-help">A Dashicons name without the prefix, e.g. <code>megaphone</code>.</p></div>\
+  <div v-if="isBlock" class="tfeng-optionspage">\
+    <h3 class="tfeng-sub">Gutenberg block</h3>\
+    <div class="tfeng-grid2">\
+      <div class="tfeng-row"><label class="tfeng-label">Category</label><select v-model="state.block.category"><option v-for="o in blockCategories" :key="o[0]" :value="o[0]">{{ o[1] }}</option></select></div>\
+      <div class="tfeng-row"><label class="tfeng-label">Icon</label><input type="text" class="code" v-model="state.block.icon" placeholder="block-default" /><p class="tfeng-help">A Dashicons name without the prefix, e.g. <code>megaphone</code>.</p></div>\
     </div>\
-    <div class="cfb-row"><label class="cfb-label">Description</label><input type="text" v-model="state.block.description" placeholder="Shown in the block inserter" /></div>\
-    <div class="cfb-row"><label class="cfb-label">Mode</label><div class="cfb-seg"><button v-for="o in blockModes" :key="o[0]" type="button" :class="{ active: state.block.mode === o[0] }" @click="state.block.mode = o[0]">{{ o[1] }}</button></div></div>\
-    <p class="cfb-help">Output: each block uses <code>blocks/block-name.php</code> from your theme if it exists (slug of the name in the “Block is equal to” rule; it receives <code>$fields</code>, <code>$attributes</code>, <code>$content</code>, <code>$post_id</code>, <code>$block</code>), otherwise it prints a simple list of the field values.</p>\
+    <div class="tfeng-row"><label class="tfeng-label">Description</label><input type="text" v-model="state.block.description" placeholder="Shown in the block inserter" /></div>\
+    <div class="tfeng-row"><label class="tfeng-label">Mode</label><div class="tfeng-seg"><button v-for="o in blockModes" :key="o[0]" type="button" :class="{ active: state.block.mode === o[0] }" @click="state.block.mode = o[0]">{{ o[1] }}</button></div></div>\
+    <p class="tfeng-help">Output: each block uses <code>blocks/block-name.php</code> from your theme if it exists (slug of the name in the “Block is equal to” rule; it receives <code>$fields</code>, <code>$attributes</code>, <code>$content</code>, <code>$post_id</code>, <code>$block</code>), otherwise it prints a simple list of the field values.</p>\
   </div>\
   </template>\
 </div>'
@@ -1439,7 +1439,7 @@ data: function () { return { errors: [], tab: 'location' }; },
 				if (errs.length) {
 					errs[0].open.forEach(function (n) { n._open = true; });
 					nextTick(function () {
-						var bad = document.querySelector('.cfb-field.is-invalid, .cfb-banner');
+						var bad = document.querySelector('.tfeng-field.is-invalid, .tfeng-banner');
 						if (bad) bad.scrollIntoView({ block: 'center', behavior: 'smooth' });
 					});
 				}
@@ -1452,17 +1452,17 @@ data: function () { return { errors: [], tab: 'location' }; },
 			}
 		},
 		template: '\
-<div class="cfb-root" @keydown="blockEnter">\
-  <div v-if="errors.length" class="cfb-banner" role="alert">\
+<div class="tfeng-root" @keydown="blockEnter">\
+  <div v-if="errors.length" class="tfeng-banner" role="alert">\
     <strong>Fix {{ errors.length === 1 ? \'this problem\' : \'these \' + errors.length + \' problems\' }} before saving:</strong>\
     <ul><li v-for="(e, i) in errors.slice(0, 6)" :key="i"><b>{{ e.path }}</b> — {{ e.message }}</li></ul>\
     <p v-if="errors.length > 6">…and {{ errors.length - 6 }} more.</p>\
   </div>\
 \
-  <section class="cfb-card cfb-card--table">\
-    <header class="cfb-card__head">\
-      <h2><span class="cfb-i cfb-i--sm cfb-i--layers"></span>Fields <span class="cfb-count">{{ total }}</span></h2>\
-      <span class="cfb-card__tools">\
+  <section class="tfeng-card tfeng-card--table">\
+    <header class="tfeng-card__head">\
+      <h2><span class="tfeng-i tfeng-i--sm tfeng-i--layers"></span>Fields <span class="tfeng-count">{{ total }}</span></h2>\
+      <span class="tfeng-card__tools">\
         <button type="button" class="button-link" @click="setAll(true)">Expand all</button>\
         <button type="button" class="button-link" @click="setAll(false)">Collapse all</button>\
       </span>\
@@ -1470,9 +1470,9 @@ data: function () { return { errors: [], tab: 'location' }; },
     <field-list :fields="state.fields" :depth="0" />\
   </section>\
 \
-  <section class="cfb-card">\
-    <header class="cfb-card__head"><h2><span class="cfb-i cfb-i--sm cfb-i--settings"></span>Settings</h2></header>\
-    <div class="cfb-settabs" role="tablist">\
+  <section class="tfeng-card">\
+    <header class="tfeng-card__head"><h2><span class="tfeng-i tfeng-i--sm tfeng-i--settings"></span>Settings</h2></header>\
+    <div class="tfeng-settabs" role="tablist">\
       <button v-for="t in settingsTabs" :key="t[0]" type="button" role="tab" :class="{ active: tab === t[0] }" @click="tab = t[0]">{{ t[1] }}</button>\
     </div>\
     <location-editor v-show="tab === \'location\'" :state="state" />\
@@ -1486,26 +1486,26 @@ data: function () { return { errors: [], tab: 'location' }; },
 
 	/** Moves the title input into the white edit bar and wires its buttons. */
 	function wireEditBar() {
-		var bar = document.querySelector('.cfb-editbar');
+		var bar = document.querySelector('.tfeng-editbar');
 		var title = document.getElementById('titlediv');
 		if (!bar) return;
-		var slot = bar.querySelector('.cfb-editbar__title');
+		var slot = bar.querySelector('.tfeng-editbar__title');
 		if (slot && title) slot.appendChild(title);
-		var add = bar.querySelector('[data-cfb="add-field"]');
-		if (add) add.addEventListener('click', function () { window.dispatchEvent(new Event('cfb:add-field')); });
-		var save = bar.querySelector('[data-cfb="save"]');
+		var add = bar.querySelector('[data-tfeng="add-field"]');
+		if (add) add.addEventListener('click', function () { window.dispatchEvent(new Event('tfeng:add-field')); });
+		var save = bar.querySelector('[data-tfeng="save"]');
 		var publish = document.getElementById('publish');
 		if (save && publish) save.addEventListener('click', function () { publish.click(); });
 	}
 
 	function boot() {
-		var mount = document.getElementById('cfb-app');
-		var input = document.getElementById('cfb-config');
+		var mount = document.getElementById('tfeng-app');
+		var input = document.getElementById('tfeng-config');
 		if (!mount || !input) return;
 
 		var state = buildState(D.config);
 		var app = createApp(Root, { state: state });
-		app.provide('cfbState', state);
+		app.provide('tfengState', state);
 		app.component('type-picker', TypePicker);
 		app.component('choices-editor', ChoicesEditor);
 		app.component('setting-control', SettingControl);
@@ -1517,7 +1517,7 @@ data: function () { return { errors: [], tab: 'location' }; },
 
 		var root = app.mount(mount);
 		wireEditBar();
-		window.CFB_APP = { state: state, root: root, serialize: function () { return serialize(state); } };
+		window.TFENG_APP = { state: state, root: root, serialize: function () { return serialize(state); } };
 
 		var form = document.getElementById('post');
 		if (!form) return;

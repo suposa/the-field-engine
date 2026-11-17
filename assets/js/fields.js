@@ -1,5 +1,5 @@
 /**
- * Visual Custom Fields: small runtime touches for fields on edit screens.
+ * The Field Engine: small runtime touches for fields on edit screens.
  * Range fields get a live value readout next to the slider. Carbon renders fields with React and
  * can add them later (repeater rows, blocks), so new sliders are picked up as they appear.
  */
@@ -7,10 +7,10 @@
 	'use strict';
 
 	function enhance(input) {
-		if (input.dataset.cfbRange) return;
-		input.dataset.cfbRange = '1';
+		if (input.dataset.tfengRange) return;
+		input.dataset.tfengRange = '1';
 		var out = document.createElement('output');
-		out.className = 'cfb-range-value';
+		out.className = 'tfeng-range-value';
 		out.value = input.value;
 		input.insertAdjacentElement('afterend', out);
 	}
@@ -25,7 +25,7 @@
 	// The field is a Carbon text field holding an icon's class(es). It is hidden and replaced by a button that shows the
 	// chosen icon and opens a searchable grid of icons. The icon lists (Dashicons, Font Awesome Free) are fetched once,
 	// the first time a picker is opened, and Font Awesome's stylesheet is added to the page only when it is needed.
-	var iconCfg = window.cfbIcons || {};
+	var iconCfg = window.tfengIcons || {};
 	var iconText = iconCfg.text || {};
 	var iconLists = {};
 	var iconItems = {};
@@ -142,11 +142,11 @@
 	}
 
 	function initIconPicker(input) {
-		var box = input.closest('.cfb-icon-picker');
-		if (!box || input.dataset.cfbIcon) return;
-		input.dataset.cfbIcon = '1';
+		var box = input.closest('.tfeng-icon-picker');
+		if (!box || input.dataset.tfengIcon) return;
+		input.dataset.tfengIcon = '1';
 
-		var libs = ['fontawesome', 'dashicons'].filter(function (l) { return box.classList.contains('cfb-icons-' + l); });
+		var libs = ['fontawesome', 'dashicons'].filter(function (l) { return box.classList.contains('tfeng-icons-' + l); });
 		if (!libs.length) libs = ['fontawesome', 'dashicons'];
 		var tab = 'all';
 		var query = '';
@@ -155,39 +155,39 @@
 		var timer = null;
 		var isOpen = false;
 
-		var ui = makeEl('div', 'cfb-ip');
-		var bar = makeEl('div', 'cfb-ip__bar');
-		var button = makeEl('button', 'cfb-ip__button');
+		var ui = makeEl('div', 'tfeng-ip');
+		var bar = makeEl('div', 'tfeng-ip__bar');
+		var button = makeEl('button', 'tfeng-ip__button');
 		button.type = 'button';
 		button.setAttribute('aria-haspopup', 'dialog');
 		button.setAttribute('aria-expanded', 'false');
-		var preview = makeEl('span', 'cfb-ip__preview');
+		var preview = makeEl('span', 'tfeng-ip__preview');
 		preview.setAttribute('aria-hidden', 'true');
-		var name = makeEl('span', 'cfb-ip__name');
-		var caret = makeEl('span', 'cfb-ip__caret');
+		var name = makeEl('span', 'tfeng-ip__name');
+		var caret = makeEl('span', 'tfeng-ip__caret');
 		caret.setAttribute('aria-hidden', 'true');
 		button.append(preview, name, caret);
-		var clear = makeEl('button', 'cfb-ip__clear', '×');
+		var clear = makeEl('button', 'tfeng-ip__clear', '×');
 		clear.type = 'button';
 		clear.setAttribute('aria-label', iconText.clear || 'Clear icon');
 		clear.title = iconText.clear || 'Clear icon';
 		bar.append(button, clear);
 
-		var panel = makeEl('div', 'cfb-ip__panel');
+		var panel = makeEl('div', 'tfeng-ip__panel');
 		panel.hidden = true;
 		panel.setAttribute('role', 'dialog');
 		panel.setAttribute('aria-label', iconText.choose || 'Choose an icon');
-		var search = makeEl('input', 'cfb-ip__search');
+		var search = makeEl('input', 'tfeng-ip__search');
 		search.type = 'search';
 		search.placeholder = iconText.search || 'Search icons';
 		search.setAttribute('aria-label', iconText.search || 'Search icons');
 		search.autocomplete = 'off';
 		panel.appendChild(search);
-		var tabs = makeEl('div', 'cfb-ip__tabs');
+		var tabs = makeEl('div', 'tfeng-ip__tabs');
 		var tabButtons = {};
 		if (libs.length > 1) {
 			[['all', iconText.all || 'All'], ['fontawesome', iconText.fa || 'Font Awesome'], ['dashicons', iconText.dash || 'Dashicons']].forEach(function (t) {
-				var b = makeEl('button', 'cfb-ip__tab', t[1]);
+				var b = makeEl('button', 'tfeng-ip__tab', t[1]);
 				b.type = 'button';
 				b.dataset.tab = t[0];
 				tabButtons[t[0]] = b;
@@ -195,7 +195,7 @@
 			});
 			panel.appendChild(tabs);
 		}
-		var grid = makeEl('div', 'cfb-ip__grid');
+		var grid = makeEl('div', 'tfeng-ip__grid');
 		grid.setAttribute('role', 'listbox');
 		panel.appendChild(grid);
 		ui.append(bar, panel);
@@ -206,7 +206,7 @@
 		// Shows the saved value on the button.
 		function refresh() {
 			var value = input.value || '';
-			preview.className = 'cfb-ip__preview' + (value ? ' ' + iconClass(value) : '');
+			preview.className = 'tfeng-ip__preview' + (value ? ' ' + iconClass(value) : '');
 			name.textContent = value ? iconName(value) : (iconText.choose || 'Choose an icon');
 			name.classList.toggle('is-empty', !value);
 			clear.hidden = !value;
@@ -215,7 +215,7 @@
 		}
 
 		function cell(item) {
-			var b = makeEl('button', 'cfb-ip__cell');
+			var b = makeEl('button', 'tfeng-ip__cell');
 			b.type = 'button';
 			b.dataset.value = item.value;
 			b.title = item.label;
@@ -240,9 +240,9 @@
 			next.forEach(function (item) { frag.appendChild(cell(item)); });
 			grid.appendChild(frag);
 			shown += next.length;
-			if (!list.length) grid.appendChild(makeEl('p', 'cfb-ip__empty', iconText.none || 'No icons found'));
+			if (!list.length) grid.appendChild(makeEl('p', 'tfeng-ip__empty', iconText.none || 'No icons found'));
 			// Exactly one cell is a tab stop: the chosen icon, or the first.
-			var stop = grid.querySelector('[aria-selected="true"]') || grid.querySelector('.cfb-ip__cell');
+			var stop = grid.querySelector('[aria-selected="true"]') || grid.querySelector('.tfeng-ip__cell');
 			if (stop) stop.tabIndex = 0;
 		}
 
@@ -289,7 +289,7 @@
 		}
 
 		function place() {
-			fitPopup(panel, ui, bar, 'cfb-ip__panel--up', grid);
+			fitPopup(panel, ui, bar, 'tfeng-ip__panel--up', grid);
 		}
 
 		function open() {
@@ -326,14 +326,14 @@
 			timer = setTimeout(function () { query = search.value; filter(); }, 80);
 		});
 		tabs.addEventListener('click', function (e) {
-			var b = e.target.closest('.cfb-ip__tab');
+			var b = e.target.closest('.tfeng-ip__tab');
 			if (!b) return;
 			tab = b.dataset.tab;
 			markTabs();
 			filter();
 		});
 		grid.addEventListener('click', function (e) {
-			var c = e.target.closest('.cfb-ip__cell');
+			var c = e.target.closest('.tfeng-ip__cell');
 			if (c) choose(c.dataset.value);
 		});
 		grid.addEventListener('scroll', function () {
@@ -351,7 +351,7 @@
 				e.preventDefault();
 				return;
 			}
-			var cells = Array.prototype.slice.call(grid.querySelectorAll('.cfb-ip__cell'));
+			var cells = Array.prototype.slice.call(grid.querySelectorAll('.tfeng-ip__cell'));
 			var at = cells.indexOf(document.activeElement);
 			var move = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity }[e.key];
 			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -363,7 +363,7 @@
 			if (move === undefined || at < 0) return;
 			e.preventDefault();
 			var to = move === Infinity ? cells.length - 1 : move === -Infinity ? 0 : Math.max(0, Math.min(cells.length - 1, at + move));
-			if (to >= cells.length - 1 && shown < list.length) { draw(true); cells = Array.prototype.slice.call(grid.querySelectorAll('.cfb-ip__cell')); }
+			if (to >= cells.length - 1 && shown < list.length) { draw(true); cells = Array.prototype.slice.call(grid.querySelectorAll('.tfeng-ip__cell')); }
 			cells[at].tabIndex = -1;
 			cells[to].tabIndex = 0;
 			cells[to].focus();
@@ -382,7 +382,7 @@
 	// (above the field near the bottom of a scrolling area) instead of always dropping over the fields below.
 	function initDateField(field, tries) {
 		var wrap = field.querySelector('.flatpickr-wrapper');
-		if (!wrap || wrap.querySelector('.cfb-dp-clear')) return;
+		if (!wrap || wrap.querySelector('.tfeng-dp-clear')) return;
 		// Flatpickr keeps its instance on the element Carbon marked as the wrapper (data-wrap).
 		var source = wrap.querySelector('.cf-datetime__inner');
 		var shown = wrap.querySelector('input.cf-datetime__input[type="text"]');
@@ -392,7 +392,7 @@
 			if ((tries || 0) < 10) setTimeout(function () { initDateField(field, (tries || 0) + 1); }, 150);
 			return;
 		}
-		var clear = makeEl('button', 'cfb-dp-clear', '×');
+		var clear = makeEl('button', 'tfeng-dp-clear', '×');
 		clear.type = 'button';
 		clear.setAttribute('aria-label', iconText.clearDate || 'Clear');
 		clear.title = iconText.clearDate || 'Clear';
@@ -404,7 +404,7 @@
 		picker.config.onChange.push(sync);
 		picker.config.onValueUpdate.push(sync);
 		picker.config.onOpen.push(function () {
-			var fits = fitPopup(picker.calendarContainer, wrap, wrap, 'cfb-dp-up', null);
+			var fits = fitPopup(picker.calendarContainer, wrap, wrap, 'tfeng-dp-up', null);
 			// In a scrolling area too short for the whole calendar, line its top edge up so the month header is visible.
 			picker.calendarContainer.scrollIntoView({ block: fits ? 'nearest' : 'start' });
 		});
@@ -417,19 +417,19 @@
 	// picker itself is untouched.
 	function initColorField(field) {
 		var inner = field.querySelector('.cf-color__inner');
-		if (!inner || inner.dataset.cfbColor) return;
+		if (!inner || inner.dataset.tfengColor) return;
 		var input = inner.querySelector('input[type="hidden"]');
 		var preview = inner.querySelector('.cf-color__preview');
 		var text = inner.querySelector('.cf-color__toggle-text');
 		var reset = inner.querySelector('.cf-color__reset');
 		if (!input || !preview || !text || !reset) return;
-		inner.dataset.cfbColor = '1';
+		inner.dataset.tfengColor = '1';
 		var placeholder = text.textContent;
 
 		function sync() {
 			var value = input.value || '';
 			var css = value || 'transparent';
-			if (preview.style.getPropertyValue('--cfb-c') !== css) preview.style.setProperty('--cfb-c', css);
+			if (preview.style.getPropertyValue('--tfeng-c') !== css) preview.style.setProperty('--tfeng-c', css);
 			if (text.textContent !== (value || placeholder)) text.textContent = value || placeholder;
 			text.classList.toggle('is-empty', !value);
 			reset.hidden = !value;
@@ -443,10 +443,10 @@
 	// Without an API key Google replaces the map with an error box. Say why above the field, and where the key goes.
 	function initMapNotice(field) {
 		// wp_localize_script turns false into "" and true into "1", so "no key" is exactly the empty string.
-		if (iconCfg.hasMapKey !== '' || field.querySelector(':scope > .cfb-map-notice')) return;
+		if (iconCfg.hasMapKey !== '' || field.querySelector(':scope > .tfeng-map-notice')) return;
 		var body = field.querySelector(':scope > .cf-field__body');
 		if (!body) return;
-		var notice = makeEl('p', 'cfb-map-notice', (iconText.mapNoKey || 'Google Maps needs an API key before it can show the map.') + ' ');
+		var notice = makeEl('p', 'tfeng-map-notice', (iconText.mapNoKey || 'Google Maps needs an API key before it can show the map.') + ' ');
 		var add = iconText.mapAddKey || 'Add your key under Tools & Settings.';
 		if (iconCfg.toolsUrl) {
 			var link = makeEl('a', '', add);
@@ -465,7 +465,7 @@
 	function syncTable(field) {
 		var body = field.querySelector(':scope > .cf-field__body');
 		var groups = body && body.querySelector(':scope > .cf-complex__groups');
-		var head = body && body.querySelector(':scope > .cfb-tbl-head');
+		var head = body && body.querySelector(':scope > .tfeng-tbl-head');
 		var first = groups && groups.querySelector(':scope > .cf-complex__group');
 		if (!first) {
 			if (head) head.remove();
@@ -476,20 +476,20 @@
 			var label = cell.querySelector('.cf-field__label');
 			return label ? label.textContent : '';
 		});
-		field.style.setProperty('--cfb-cols', String(Math.max(1, labels.length)));
+		field.style.setProperty('--tfeng-cols', String(Math.max(1, labels.length)));
 		var signature = labels.join('\u0001');
 		if (head && head.dataset.signature === signature) return;
 		if (!head) {
-			head = makeEl('div', 'cfb-tbl-head');
+			head = makeEl('div', 'tfeng-tbl-head');
 			// The labels stay in every row for screen readers, so the heading line is only for the eye.
 			head.setAttribute('aria-hidden', 'true');
 			body.insertBefore(head, groups);
 		}
 		head.dataset.signature = signature;
 		head.textContent = '';
-		head.appendChild(makeEl('span', 'cfb-tbl-head__spacer'));
-		labels.forEach(function (text) { head.appendChild(makeEl('span', 'cfb-tbl-head__cell', text)); });
-		head.appendChild(makeEl('span', 'cfb-tbl-head__spacer'));
+		head.appendChild(makeEl('span', 'tfeng-tbl-head__spacer'));
+		labels.forEach(function (text) { head.appendChild(makeEl('span', 'tfeng-tbl-head__cell', text)); });
+		head.appendChild(makeEl('span', 'tfeng-tbl-head__spacer'));
 	}
 
 	// A table needs about this much room per column, plus the number and action columns. Narrower than that (a phone, a
@@ -498,13 +498,13 @@
 	var TABLE_EDGES = 128;
 
 	function initRepeaterTable(field) {
-		if (field.dataset.cfbTable) return;
-		field.dataset.cfbTable = '1';
+		if (field.dataset.tfengTable) return;
+		field.dataset.tfengTable = '1';
 		var body = field.querySelector(':scope > .cf-field__body');
 		if (!body) return;
 		function fit() {
-			var cols = parseInt(field.style.getPropertyValue('--cfb-cols'), 10) || 1;
-			field.classList.toggle('cfb-tbl-narrow', body.clientWidth > 0 && body.clientWidth < cols * TABLE_COLUMN + TABLE_EDGES);
+			var cols = parseInt(field.style.getPropertyValue('--tfeng-cols'), 10) || 1;
+			field.classList.toggle('tfeng-tbl-narrow', body.clientWidth > 0 && body.clientWidth < cols * TABLE_COLUMN + TABLE_EDGES);
 		}
 		new MutationObserver(function () { syncTable(field); fit(); }).observe(body, { childList: true, subtree: true });
 		if (window.ResizeObserver) new ResizeObserver(fit).observe(body);
@@ -521,7 +521,7 @@
 		requestAnimationFrame(function () {
 			var menu = host.querySelector('.cf-complex__inserter-menu');
 			if (!menu || menu.hidden) return;
-			var fits = fitPopup(menu, host, button, 'cfb-menu-up', null);
+			var fits = fitPopup(menu, host, button, 'tfeng-menu-up', null);
 			menu.scrollIntoView({ block: fits ? 'nearest' : 'start' });
 		});
 	});
@@ -531,77 +531,77 @@
 	function applyAccordions(parent) {
 		var closed = false;
 		Array.prototype.forEach.call(parent.children, function (el) {
-			if (el.classList.contains('cfb-accordion')) {
-				if (!el.dataset.cfbAccInit) {
-					el.dataset.cfbAccInit = '1';
-					el.dataset.cfbAccOpen = el.classList.contains('cfb-accordion--open') ? '1' : '0';
+			if (el.classList.contains('tfeng-accordion')) {
+				if (!el.dataset.tfengAccInit) {
+					el.dataset.tfengAccInit = '1';
+					el.dataset.tfengAccOpen = el.classList.contains('tfeng-accordion--open') ? '1' : '0';
 					el.setAttribute('role', 'button');
 					el.setAttribute('tabindex', '0');
 				}
-				closed = el.dataset.cfbAccOpen !== '1';
+				closed = el.dataset.tfengAccOpen !== '1';
 				el.setAttribute('aria-expanded', closed ? 'false' : 'true');
 			} else if (closed) {
-				el.setAttribute('data-cfb-acc-closed', '1');
+				el.setAttribute('data-tfeng-acc-closed', '1');
 			} else {
-				el.removeAttribute('data-cfb-acc-closed');
+				el.removeAttribute('data-tfeng-acc-closed');
 			}
 		});
 	}
 
 	function toggleAccordion(el) {
-		el.dataset.cfbAccOpen = el.dataset.cfbAccOpen === '1' ? '0' : '1';
+		el.dataset.tfengAccOpen = el.dataset.tfengAccOpen === '1' ? '0' : '1';
 		applyAccordions(el.parentElement);
 	}
 
 	document.addEventListener('click', function (e) {
-		var head = e.target.closest && e.target.closest('.cf-field.cfb-accordion');
+		var head = e.target.closest && e.target.closest('.cf-field.tfeng-accordion');
 		if (head) toggleAccordion(head);
 	});
 	document.addEventListener('keydown', function (e) {
 		if (e.key !== 'Enter' && e.key !== ' ') return;
-		var head = e.target.classList && e.target.classList.contains('cfb-accordion') ? e.target : null;
+		var head = e.target.classList && e.target.classList.contains('tfeng-accordion') ? e.target : null;
 		if (!head) return;
 		e.preventDefault();
 		toggleAccordion(head);
 	});
 
-	// Text prepend / append: the text is hex in a class (cfb-pre-… / cfb-app-…), shown as a label beside the input.
+	// Text prepend / append: the text is hex in a class (tfeng-pre-… / tfeng-app-…), shown as a label beside the input.
 	function initAffixes(field) {
 		var input = field.querySelector('.cf-field__body > input, .cf-text__input');
-		if (!input || !input.parentNode || field.dataset.cfbAffix) return;
-		field.dataset.cfbAffix = '1';
-		[['pre', 'cfb-affix--pre', true], ['app', 'cfb-affix--app', false]].forEach(function (a) {
-			var cls = Array.prototype.find.call(field.classList, function (c) { return c.indexOf('cfb-' + a[0] + '-') === 0; });
+		if (!input || !input.parentNode || field.dataset.tfengAffix) return;
+		field.dataset.tfengAffix = '1';
+		[['pre', 'tfeng-affix--pre', true], ['app', 'tfeng-affix--app', false]].forEach(function (a) {
+			var cls = Array.prototype.find.call(field.classList, function (c) { return c.indexOf('tfeng-' + a[0] + '-') === 0; });
 			if (!cls) return;
-			var hex = cls.slice(('cfb-' + a[0] + '-').length), bytes = [];
+			var hex = cls.slice(('tfeng-' + a[0] + '-').length), bytes = [];
 			for (var i = 0; i + 1 < hex.length; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));
 			var span = document.createElement('span');
-			span.className = 'cfb-affix ' + a[1];
+			span.className = 'tfeng-affix ' + a[1];
 			try { span.textContent = new TextDecoder().decode(new Uint8Array(bytes)); } catch (e) { return; }
 			input.parentNode.insertBefore(span, a[2] ? input : input.nextSibling);
 		});
-		input.parentNode.classList.add('cfb-has-affix');
+		input.parentNode.classList.add('tfeng-has-affix');
 	}
 
 	function scan(root) {
 		var scope = root.querySelectorAll ? root : document;
-		scope.querySelectorAll('.cf-field.cf-text[class*="cfb-pre-"], .cf-field.cf-text[class*="cfb-app-"]').forEach(initAffixes);
-		scope.querySelectorAll('.cfb-ui-range input[type="range"]').forEach(enhance);
-		scope.querySelectorAll('.cfb-icon-picker input[type="text"]').forEach(initIconPicker);
+		scope.querySelectorAll('.cf-field.cf-text[class*="tfeng-pre-"], .cf-field.cf-text[class*="tfeng-app-"]').forEach(initAffixes);
+		scope.querySelectorAll('.tfeng-ui-range input[type="range"]').forEach(enhance);
+		scope.querySelectorAll('.tfeng-icon-picker input[type="text"]').forEach(initIconPicker);
 		scope.querySelectorAll('.cf-field.cf-date, .cf-field.cf-time, .cf-field.cf-date-time').forEach(function (f) { initDateField(f); });
 		scope.querySelectorAll('.cf-field.cf-color').forEach(initColorField);
 		scope.querySelectorAll('.cf-field.cf-map').forEach(initMapNotice);
-		scope.querySelectorAll('.cf-field.cf-complex.cfb-repeater-table').forEach(initRepeaterTable);
-		new Set(Array.prototype.map.call(scope.querySelectorAll('.cf-field.cfb-accordion'), function (el) { return el.parentElement; })).forEach(applyAccordions);
-		scope.querySelectorAll('.cf-field.cfb-ui-group').forEach(openGroup);
-		if (root.matches && root.matches('.cf-field.cfb-ui-group')) openGroup(root);
+		scope.querySelectorAll('.cf-field.cf-complex.tfeng-repeater-table').forEach(initRepeaterTable);
+		new Set(Array.prototype.map.call(scope.querySelectorAll('.cf-field.tfeng-accordion'), function (el) { return el.parentElement; })).forEach(applyAccordions);
+		scope.querySelectorAll('.cf-field.tfeng-ui-group').forEach(openGroup);
+		if (root.matches && root.matches('.cf-field.tfeng-ui-group')) openGroup(root);
 	}
 
 	document.addEventListener('input', function (e) {
 		var t = e.target;
-		if (t && t.dataset && t.dataset.cfbRange) {
+		if (t && t.dataset && t.dataset.tfengRange) {
 			var out = t.nextElementSibling;
-			if (out && out.classList.contains('cfb-range-value')) out.value = t.value;
+			if (out && out.classList.contains('tfeng-range-value')) out.value = t.value;
 		}
 	});
 
@@ -644,7 +644,7 @@
 		}
 		var saving = false;
 		function pull() {
-			fetch(window.ajaxurl + '?action=cfb_validation_notice', { credentials: 'same-origin' })
+			fetch(window.ajaxurl + '?action=tfeng_validation_notice', { credentials: 'same-origin' })
 				.then(function (r) { return r.json(); })
 				.then(function (res) {
 					if (!res || !res.success || !res.data.errors.length) return;
@@ -666,7 +666,7 @@
 		new MutationObserver(function (list) {
 			list.forEach(function (m) {
 				// The icon grid adds a lot of nodes of its own; there is nothing in them to enhance.
-				m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !(n.closest && n.closest('.cfb-ip'))) scan(n); });
+				m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !(n.closest && n.closest('.tfeng-ip'))) scan(n); });
 			});
 		}).observe(document.body, { childList: true, subtree: true });
 	}

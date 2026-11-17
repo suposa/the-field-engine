@@ -1,4 +1,4 @@
-# Visual Custom Fields
+# The Field Engine – Visual Custom Fields
 
 A **visual field builder** for WordPress, powered by [Carbon Fields](https://github.com/htmlburger/carbon-fields).
 Create field groups from the admin with a drag-and-drop interface — no PHP required. Behind the scenes every
@@ -12,8 +12,8 @@ group is registered as a real Carbon Fields container, so you get Carbon Fields'
 
 ## Install
 
-1. Copy the `visual-custom-fields` folder into `wp-content/plugins/` (it already contains `vendor/` with Carbon Fields 3.6).
-2. Activate **Visual Custom Fields**.
+1. Copy the `field-engine` folder into `wp-content/plugins/` (it already contains `vendor/` with Carbon Fields 3.6).
+2. Activate **The Field Engine**.
 3. A new **Visual Fields** menu appears in the admin.
 
 If you cloned without `vendor/`, run `composer install --no-dev` inside the plugin folder.
@@ -64,29 +64,29 @@ ancestor, depth, logged-in role) · taxonomy terms · users · comments · menu 
 
 ```php
 // Current post / term / user — or an options page, auto-detected from where the field lives
-$subtitle = get_sfield( 'subtitle' );
+$subtitle = tfeng_get_field( 'subtitle' );
 
-get_sfield( 'subtitle', 42 );        // post 42
-get_sfield( 'footer_text', 'option' ); // options page
-get_sfield( 'color', 'term_7' );     // term 7   (also user_3, comment_9, menu_item_5)
+tfeng_get_field( 'subtitle', 42 );        // post 42
+tfeng_get_field( 'footer_text', 'option' ); // options page
+tfeng_get_field( 'color', 'term_7' );     // term 7   (also user_3, comment_9, menu_item_5)
 
-the_sfield( 'subtitle' );            // echo, escaped according to the field type
+tfeng_the_field( 'subtitle' );            // echo, escaped according to the field type
 
 // Repeaters come back as arrays:
-foreach ( (array) get_sfield( 'speakers' ) as $row ) {
+foreach ( (array) tfeng_get_field( 'speakers' ) as $row ) {
 	echo esc_html( $row['speaker_name'] );
 }
 ```
 
-Shortcode: `[sfield name="subtitle" source="option"]`
+Shortcode: `[tfeng_field name="subtitle" source="option"]`
 
 ### What each field returns
 
-`get_sfield()` returns the stored value, shaped by the field type; `the_sfield()` / `format_sfield()` return a string
+`tfeng_get_field()` returns the stored value, shaped by the field type; `tfeng_the_field()` / `tfeng_format_field()` return a string
 that is safe to print. Text, textarea, select, radio, color and range fields return a plain string. Fields whose
 value is not a plain string include:
 
-| Field | `get_sfield()` returns | `the_sfield()` prints |
+| Field | `tfeng_get_field()` returns | `tfeng_the_field()` prints |
 |---|---|---|
 | True / False | `true` / `false` | Yes / No |
 | Date / Time / Date & Time | string as stored — `2026-10-25`, or `20261025` when a Date's **Stored as** is Ymd; `15:45:00`; `2026-10-25 15:45:00` | the stored value, or the field's **Print format** (PHP date format, e.g. `F j, Y`) in the site timezone |
@@ -101,11 +101,11 @@ value is not a plain string include:
 | Repeater / Flexible content / Group | list of rows (a group is one row); flexible rows carry `_type` | nothing |
 
 ```php
-foreach ( (array) get_sfield( 'related' ) as $item ) {
+foreach ( (array) tfeng_get_field( 'related' ) as $item ) {
 	echo esc_html( get_the_title( (int) $item['id'] ) );   // cast: ids come back as strings
 }
 
-$map = get_sfield( 'office' );
+$map = tfeng_get_field( 'office' );
 $lat = $map ? $map['lat'] : 0;
 ```
 
@@ -131,24 +131,24 @@ Each field panel shows the exact snippet to copy.
 ## Structure
 
 ```
-visual-custom-fields.php        bootstrap
+field-engine.php               bootstrap
 includes/
-  class-cfb-field-types.php      single schema driving the UI, sanitizer and mapping
-  class-cfb-location.php         container types & location rules
-  class-cfb-sanitizer.php        validates every config (builder + import)
-  class-cfb-registry.php         storage (post meta JSON) + compiled option cache
-  class-cfb-registrar.php        config -> Carbon Fields containers/fields
-  class-cfb-admin.php            post type, edit screen, list table, duplicate
-  class-cfb-tools.php            settings, export, import
-  functions.php                  get_sfield() & friends, shortcode
+  class-tfeng-field-types.php      single schema driving the UI, sanitizer and mapping
+  class-tfeng-location.php         container types & location rules
+  class-tfeng-sanitizer.php        validates every config (builder + import)
+  class-tfeng-registry.php         storage (post meta JSON) + compiled option cache
+  class-tfeng-registrar.php        config -> Carbon Fields containers/fields
+  class-tfeng-admin.php            post type, edit screen, list table, duplicate
+  class-tfeng-tools.php            settings, export, import
+  functions.php                  tfeng_get_field() & friends, shortcode
 assets/js/app.js                 the builder (Vue 3 + SortableJS, bundled — no CDN)
 assets/css/admin.css
 ```
 
 ### Adding a field type
 
-Add an entry to `CFB_Field_Types::all()` (label, category, settings schema — the UI form is generated from it) and a
-`case` in `CFB_Registrar::build_field()` mapping it to Carbon Fields calls.
+Add an entry to `TFENG_Field_Types::all()` (label, category, settings schema — the UI form is generated from it) and a
+`case` in `TFENG_Registrar::build_field()` mapping it to Carbon Fields calls.
 
 ## Licences
 
@@ -156,6 +156,6 @@ Plugin: GPL-2.0-or-later (see `license.txt`). Bundled, each with its licence not
 
 * Carbon Fields 3.6.11: GPL v2 or later per its licence notice (package metadata says GPL-2.0-only); compatible either way.
 * Vue 3.5.13: MIT, `assets/js/vendor/vue.LICENSE.txt`.
-* SortableJS 1.15.6: MIT, `assets/js/vendor/Sortable.LICENSE.txt`.
+* SortableJS 1.15.7: MIT, `assets/js/vendor/Sortable.LICENSE.txt`.
 
-Full credits are in `readme.txt`. Visual Custom Fields is not affiliated with the Carbon Fields project.
+Full credits are in `readme.txt`. The Field Engine is not affiliated with the Carbon Fields project.

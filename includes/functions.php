@@ -2,12 +2,12 @@
 /**
  * Public template API.
  *
- *   get_sfield( 'subtitle' )              // current post / term / user, or an options page
- *   get_sfield( 'subtitle', 42 )          // post 42
- *   get_sfield( 'logo', 'option' )        // options page
- *   get_sfield( 'color', 'term_7' )       // term 7   (also user_3, comment_9, menu_item_5)
- *   the_sfield( 'subtitle' )              // echo, escaped according to the field type
- *   [sfield name="subtitle" source="option"]
+ *   tfeng_get_field( 'subtitle' )              // current post / term / user, or an options page
+ *   tfeng_get_field( 'subtitle', 42 )          // post 42
+ *   tfeng_get_field( 'logo', 'option' )        // options page
+ *   tfeng_get_field( 'color', 'term_7' )       // term 7   (also user_3, comment_9, menu_item_5)
+ *   tfeng_the_field( 'subtitle' )              // echo, escaped according to the field type
+ *   [tfeng_field name="subtitle" source="option"]
  *
  * For anything fancier, Carbon Fields' own carbon_get_post_meta() & friends work as usual.
  */
@@ -21,8 +21,8 @@ defined( 'ABSPATH' ) || exit;
  * @param mixed  $source Post ID, WP_Post/WP_Term/WP_User/WP_Comment, "option", "term_5", … or null.
  * @return array|null
  */
-if ( ! function_exists( 'resolve_sfield_source' ) ) :
-function resolve_sfield_source( $name, $source = null ) {
+if ( ! function_exists( 'tfeng_resolve_source' ) ) :
+function tfeng_resolve_source( $name, $source = null ) {
 	if ( $source instanceof WP_Post ) {
 		return array( 'post_meta', $source->ID );
 	}
@@ -68,7 +68,7 @@ function resolve_sfield_source( $name, $source = null ) {
 		$context['user_meta'] = $queried->ID;
 	}
 
-	$index    = CFB_Registry::field_index();
+	$index    = TFENG_Registry::field_index();
 	$declared = isset( $index[ $name ] ) ? wp_list_pluck( $index[ $name ], 'container' ) : array();
 
 	if ( ! $declared ) {
@@ -88,9 +88,9 @@ endif;
  *
  * @return array|null { container, type, settings }
  */
-if ( ! function_exists( 'cfb_sfield_def' ) ) :
-function cfb_sfield_def( $name, $container ) {
-	$index = CFB_Registry::field_index();
+if ( ! function_exists( 'tfeng_field_def' ) ) :
+function tfeng_field_def( $name, $container ) {
+	$index = TFENG_Registry::field_index();
 	foreach ( isset( $index[ $name ] ) ? $index[ $name ] : array() as $candidate ) {
 		if ( $candidate['container'] === $container ) {
 			return $candidate;
@@ -107,8 +107,8 @@ endif;
  * @param int|string $value Attachment ID or URL.
  * @return array|null
  */
-if ( ! function_exists( 'cfb_attachment_array' ) ) :
-function cfb_attachment_array( $value ) {
+if ( ! function_exists( 'tfeng_attachment_array' ) ) :
+function tfeng_attachment_array( $value ) {
 	if ( is_numeric( $value ) ) {
 		$id = (int) $value;
 	} elseif ( is_string( $value ) && '' !== $value ) {
@@ -151,8 +151,8 @@ endif;
  * Turn Carbon's storage shape into something handy for the field types that are built on top of
  * other Carbon fields (True / False, Link, Group, Post Object, Page Link, User, Taxonomy).
  */
-if ( ! function_exists( 'cfb_normalize_sfield' ) ) :
-function cfb_normalize_sfield( $value, $def ) {
+if ( ! function_exists( 'tfeng_normalize_field' ) ) :
+function tfeng_normalize_field( $value, $def ) {
 	if ( ! $def ) {
 		return $value;
 	}
@@ -191,7 +191,7 @@ function cfb_normalize_sfield( $value, $def ) {
 		case 'image':
 		case 'file':
 			if ( isset( $s['return'] ) && 'array' === $s['return'] ) {
-				return cfb_attachment_array( $value );
+				return tfeng_attachment_array( $value );
 			}
 			return $value;
 
@@ -240,13 +240,13 @@ endif;
  *
  * @return mixed|null
  */
-if ( ! function_exists( 'get_sfield' ) ) :
-function get_sfield( $name, $source = null ) {
+if ( ! function_exists( 'tfeng_get_field' ) ) :
+function tfeng_get_field( $name, $source = null ) {
 	if ( ! did_action( 'carbon_fields_fields_registered' ) ) {
 		return null;
 	}
 
-	$resolved = resolve_sfield_source( $name, $source );
+	$resolved = tfeng_resolve_source( $name, $source );
 	if ( ! $resolved ) {
 		return null;
 	}
@@ -275,9 +275,9 @@ function get_sfield( $name, $source = null ) {
 			return null;
 	}
 
-	$value = cfb_normalize_sfield( $value, cfb_sfield_def( $name, $type ) );
+	$value = tfeng_normalize_field( $value, tfeng_field_def( $name, $type ) );
 
-	return apply_filters( 'get_sfield', $value, $name, $source );
+	return apply_filters( 'tfeng_get_field', $value, $name, $source );
 }
 endif;
 
@@ -290,8 +290,8 @@ endif;
  * @param array  $settings The field's settings.
  * @return string Not escaped.
  */
-if ( ! function_exists( 'cfb_print_date' ) ) :
-function cfb_print_date( $value, $type, array $settings ) {
+if ( ! function_exists( 'tfeng_print_date' ) ) :
+function tfeng_print_date( $value, $type, array $settings ) {
 	if ( 'date' === $type && preg_match( '/^(\d{4})(\d{2})(\d{2})$/', $value, $m ) ) {
 		$plain = $m[1] . '-' . $m[2] . '-' . $m[3];
 	} else {
@@ -318,13 +318,13 @@ endif;
 
 /**
  * Value converted to a string that is safe to print, according to the field type.
- * Repeaters and other array values return an empty string — loop over get_sfield() instead.
+ * Repeaters and other array values return an empty string — loop over tfeng_get_field() instead.
  */
-if ( ! function_exists( 'format_sfield' ) ) :
-function format_sfield( $name, $source = null ) {
-	$value    = get_sfield( $name, $source );
-	$resolved = resolve_sfield_source( $name, $source );
-	$def      = $resolved ? cfb_sfield_def( $name, $resolved[0] ) : null;
+if ( ! function_exists( 'tfeng_format_field' ) ) :
+function tfeng_format_field( $name, $source = null ) {
+	$value    = tfeng_get_field( $name, $source );
+	$resolved = tfeng_resolve_source( $name, $source );
+	$def      = $resolved ? tfeng_field_def( $name, $resolved[0] ) : null;
 	$type     = $def ? $def['type'] : '';
 
 	// An image or file set to return an array is printed from its ID.
@@ -333,7 +333,7 @@ function format_sfield( $name, $source = null ) {
 	}
 
 	if ( 'true_false' === $type ) {
-		return $value ? esc_html__( 'Yes', 'visual-custom-fields' ) : esc_html__( 'No', 'visual-custom-fields' );
+		return $value ? esc_html__( 'Yes', 'field-engine' ) : esc_html__( 'No', 'field-engine' );
 	}
 	if ( 'link' === $type && is_array( $value ) ) {
 		$text = '' !== $value['title'] ? $value['title'] : $value['url'];
@@ -364,7 +364,7 @@ function format_sfield( $name, $source = null ) {
 
 	switch ( $type ) {
 		case 'rich_text':
-			return wpautop( do_shortcode( wp_kses_post( $value ) ) );
+			return wp_kses_post( wpautop( do_shortcode( wp_kses_post( $value ) ) ) );
 
 		case 'textarea':
 			return nl2br( esc_html( $value ) );
@@ -387,16 +387,16 @@ function format_sfield( $name, $source = null ) {
 				}
 			}
 			$html = wp_oembed_get( $value, $size );
-			return $html ? $html : '';
+			return $html ? wp_kses( $html, tfeng_embed_allowed_html() ) : '';
 
 		case 'date':
 		case 'time':
 		case 'date_time':
-			return esc_html( cfb_print_date( (string) $value, $type, $def ? $def['settings'] : array() ) );
+			return esc_html( tfeng_print_date( (string) $value, $type, $def ? $def['settings'] : array() ) );
 
 		case 'icon_picker':
-			// The icon itself, with the stylesheet that draws it queued. Use get_sfield() for the class string.
-			return CFB_Icons::html( $value );
+			// The icon itself, with the stylesheet that draws it queued. Use tfeng_get_field() for the class string.
+			return TFENG_Icons::html( $value );
 
 		case 'color':
 		default:
@@ -405,14 +405,40 @@ function format_sfield( $name, $source = null ) {
 }
 endif;
 
-if ( ! function_exists( 'the_sfield' ) ) :
-function the_sfield( $name, $source = null ) {
-	echo format_sfield( $name, $source ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped per field type.
+/**
+ * Tags allowed in embed output: normal post content plus the iframe an oEmbed provider returns.
+ *
+ * @return array
+ */
+function tfeng_embed_allowed_html() {
+	$allowed           = wp_kses_allowed_html( 'post' );
+	$allowed['iframe'] = array(
+		'src'             => true,
+		'width'           => true,
+		'height'          => true,
+		'title'           => true,
+		'class'           => true,
+		'id'              => true,
+		'style'           => true,
+		'frameborder'     => true,
+		'allow'           => true,
+		'allowfullscreen' => true,
+		'loading'         => true,
+		'referrerpolicy'  => true,
+		'sandbox'         => true,
+		'scrolling'       => true,
+	);
+	return $allowed;
+}
+
+if ( ! function_exists( 'tfeng_the_field' ) ) :
+function tfeng_the_field( $name, $source = null ) {
+	echo tfeng_format_field( $name, $source ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped per field type.
 }
 endif;
 
 add_shortcode(
-	'sfield',
+	'tfeng_field',
 	function ( $atts ) {
 		$atts = shortcode_atts(
 			array(
@@ -420,7 +446,7 @@ add_shortcode(
 				'source' => '',
 			),
 			$atts,
-			'sfield'
+			'tfeng_field'
 		);
 		if ( '' === $atts['name'] ) {
 			return '';
@@ -428,24 +454,24 @@ add_shortcode(
 		$source = '' === $atts['source'] ? null : $atts['source'];
 		if ( null !== $source ) {
 			// Content authors can type any source; only show data the visitor could already read.
-			$resolved = resolve_sfield_source( sanitize_key( $atts['name'] ), $source );
-			if ( ! $resolved || ! cfb_shortcode_can_read( $resolved[0], (int) $resolved[1] ) ) {
+			$resolved = tfeng_resolve_source( sanitize_key( $atts['name'] ), $source );
+			if ( ! $resolved || ! tfeng_shortcode_can_read( $resolved[0], (int) $resolved[1] ) ) {
 				return '';
 			}
 		}
-		return format_sfield( sanitize_key( $atts['name'] ), $source );
+		return wp_kses( tfeng_format_field( sanitize_key( $atts['name'] ), $source ), tfeng_embed_allowed_html() );
 	}
 );
 
 /**
- * Whether the current visitor may see a value from this location through the [sfield] shortcode.
+ * Whether the current visitor may see a value from this location through the [tfeng_field] shortcode.
  *
- * @param string $container Container type from resolve_sfield_source().
+ * @param string $container Container type from tfeng_resolve_source().
  * @param int    $id        Object ID.
  * @return bool
  */
-if ( ! function_exists( 'cfb_shortcode_can_read' ) ) :
-function cfb_shortcode_can_read( $container, $id ) {
+if ( ! function_exists( 'tfeng_shortcode_can_read' ) ) :
+function tfeng_shortcode_can_read( $container, $id ) {
 	switch ( $container ) {
 		case 'post_meta':
 			$post = get_post( $id );
@@ -466,8 +492,8 @@ endif;
  *
  * @param array $config Group config, including 'key', 'title', 'location' and 'fields'.
  */
-if ( ! function_exists( 'sfield_add_local_group' ) ) :
-function sfield_add_local_group( array $config ) {
-	CFB_Registry::add_local( $config );
+if ( ! function_exists( 'tfeng_add_local_group' ) ) :
+function tfeng_add_local_group( array $config ) {
+	TFENG_Registry::add_local( $config );
 }
 endif;

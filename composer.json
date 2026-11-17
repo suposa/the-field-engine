@@ -1,5 +1,5 @@
 {
-  "name": "abhijitgoswami/visual-custom-fields",
+  "name": "abhijitgoswami/field-engine",
   "description": "Visual builder for Carbon Fields.",
   "type": "wordpress-plugin",
   "authors": [ { "name": "Abhijit Goswami", "email": "abhijitgoswami47@gmail.com" } ],

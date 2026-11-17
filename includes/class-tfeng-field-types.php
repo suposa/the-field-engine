@@ -3,7 +3,7 @@
  * Field type schema.
  *
  * This single definition drives three things: the type picker and settings forms in the
- * builder UI, the server-side sanitizer, and (together with CFB_Registrar) the mapping to
+ * builder UI, the server-side sanitizer, and (together with TFENG_Registrar) the mapping to
  * Carbon Fields calls.
  *
  * Setting types understood by the UI and the sanitizer:
@@ -15,20 +15,20 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class CFB_Field_Types {
+class TFENG_Field_Types {
 
 	/** Names Carbon Fields reserves inside complex field groups. */
 	const RESERVED_CHILD_NAMES = array( 'value', '_type' );
 
 	public static function categories() {
 		return array(
-			'basic'    => __( 'Basic', 'visual-custom-fields' ),
-			'choice'   => __( 'Choice', 'visual-custom-fields' ),
-			'content'  => __( 'Content', 'visual-custom-fields' ),
-			'datetime' => __( 'Date & Time', 'visual-custom-fields' ),
-			'relational' => __( 'Relational', 'visual-custom-fields' ),
-			'advanced' => __( 'Advanced', 'visual-custom-fields' ),
-			'layout'   => __( 'Layout', 'visual-custom-fields' ),
+			'basic'    => __( 'Basic', 'field-engine' ),
+			'choice'   => __( 'Choice', 'field-engine' ),
+			'content'  => __( 'Content', 'field-engine' ),
+			'datetime' => __( 'Date & Time', 'field-engine' ),
+			'relational' => __( 'Relational', 'field-engine' ),
+			'advanced' => __( 'Advanced', 'field-engine' ),
+			'layout'   => __( 'Layout', 'field-engine' ),
 		);
 	}
 
@@ -43,65 +43,65 @@ class CFB_Field_Types {
 
 		$choices = array(
 			'key'   => 'choices',
-			'label' => __( 'Choices', 'visual-custom-fields' ),
+			'label' => __( 'Choices', 'field-engine' ),
 			'type'  => 'choices',
 		);
 		$multiple = array(
 			'key'   => 'multiple',
-			'label' => __( 'Allow multiple selections', 'visual-custom-fields' ),
+			'label' => __( 'Allow multiple selections', 'field-engine' ),
 			'type'  => 'checkbox',
 		);
 		$return_object = array(
 			'key'     => 'return',
-			'label'   => __( 'Return format', 'visual-custom-fields' ),
+			'label'   => __( 'Return format', 'field-engine' ),
 			'type'    => 'select',
 			'default' => 'id',
 			'options' => array(
 				'id'     => 'ID',
 				'object' => 'Object',
 			),
-			'help'    => __( 'What get_sfield() gives back.', 'visual-custom-fields' ),
+			'help'    => __( 'What tfeng_get_field() gives back.', 'field-engine' ),
 		);
 
 		$statuses = array(
 			'key'     => 'post_statuses',
-			'label'   => __( 'Post statuses', 'visual-custom-fields' ),
+			'label'   => __( 'Post statuses', 'field-engine' ),
 			'type'    => 'checks',
 			'options' => 'post_statuses',
 			'default' => array(),
-			'help'    => __( 'Which posts the picker offers. Leave all unticked to offer every post that is not in the trash.', 'visual-custom-fields' ),
+			'help'    => __( 'Which posts the picker offers. Leave all unticked to offer every post that is not in the trash.', 'field-engine' ),
 		);
 		$roles = array(
 			'key'     => 'roles',
-			'label'   => __( 'Roles', 'visual-custom-fields' ),
+			'label'   => __( 'Roles', 'field-engine' ),
 			'type'    => 'checks',
 			'options' => 'user_roles',
 			'default' => array(),
-			'help'    => __( 'Only offer users with these roles. Leave all unticked for every user.', 'visual-custom-fields' ),
+			'help'    => __( 'Only offer users with these roles. Leave all unticked for every user.', 'field-engine' ),
 		);
 		$media_return = array(
 			'key'     => 'return',
-			'label'   => __( 'Return format', 'visual-custom-fields' ),
+			'label'   => __( 'Return format', 'field-engine' ),
 			'type'    => 'select',
 			'default' => 'value',
 			'options' => array(
 				'value' => 'As stored (ID or URL)',
 				'array' => 'Array (id, url, alt, title, sizes…)',
 			),
-			'help'    => __( 'What get_sfield() gives back. The array also lists the URL of every image size.', 'visual-custom-fields' ),
+			'help'    => __( 'What tfeng_get_field() gives back. The array also lists the URL of every image size.', 'field-engine' ),
 		);
 
 		$types = array(
 			'text'          => array(
-				'label'    => __( 'Text', 'visual-custom-fields' ),
+				'label'    => __( 'Text', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-editor-textcolor',
-				'desc'     => __( 'Single line of text, email, URL, number…', 'visual-custom-fields' ),
+				'desc'     => __( 'Single line of text, email, URL, number…', 'field-engine' ),
 				'default'  => 'text',
 				'settings' => array(
 					array(
 						'key'     => 'input_type',
-						'label'   => __( 'Input type', 'visual-custom-fields' ),
+						'label'   => __( 'Input type', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'text',
 						'options' => array(
@@ -116,102 +116,102 @@ class CFB_Field_Types {
 					),
 					array(
 						'key'   => 'placeholder',
-						'label' => __( 'Placeholder Text', 'visual-custom-fields' ),
-						'help' => __( 'Appears within the input', 'visual-custom-fields' ),
+						'label' => __( 'Placeholder Text', 'field-engine' ),
+						'help' => __( 'Appears within the input', 'field-engine' ),
 						'type'  => 'text',
 					),
 					array(
 							'key'   => 'prepend',
-							'label' => __( 'Prepend', 'visual-custom-fields' ),
-							'help'  => __( 'Text shown before the input in the editor, such as $. It is not saved with the value.', 'visual-custom-fields' ),
+							'label' => __( 'Prepend', 'field-engine' ),
+							'help'  => __( 'Text shown before the input in the editor, such as $. It is not saved with the value.', 'field-engine' ),
 							'type'  => 'text',
 						),
 						array(
 							'key'   => 'append',
-							'label' => __( 'Append', 'visual-custom-fields' ),
-							'help'  => __( 'Text shown after the input in the editor, such as kg or %. It is not saved with the value.', 'visual-custom-fields' ),
+							'label' => __( 'Append', 'field-engine' ),
+							'help'  => __( 'Text shown after the input in the editor, such as kg or %. It is not saved with the value.', 'field-engine' ),
 							'type'  => 'text',
 						),
 						array(
 						'key'     => 'maxlength',
-						'label'   => __( 'Character Limit', 'visual-custom-fields' ),
-						'help'   => __( 'Leave blank for no limit', 'visual-custom-fields' ),
+						'label'   => __( 'Character Limit', 'field-engine' ),
+						'help'   => __( 'Leave blank for no limit', 'field-engine' ),
 						'type'    => 'number',
 						'show_if' => array( 'key' => 'input_type', 'not_in' => array( 'number' ) ),
 					),
 					array(
 						'key'     => 'min',
-						'label'   => __( 'Minimum value', 'visual-custom-fields' ),
+						'label'   => __( 'Minimum value', 'field-engine' ),
 						'type'    => 'number',
 						'show_if' => array( 'key' => 'input_type', 'in' => array( 'number' ) ),
 					),
 					array(
 						'key'     => 'max',
-						'label'   => __( 'Maximum value', 'visual-custom-fields' ),
+						'label'   => __( 'Maximum value', 'field-engine' ),
 						'type'    => 'number',
 						'show_if' => array( 'key' => 'input_type', 'in' => array( 'number' ) ),
 					),
 					array(
 						'key'     => 'step',
-						'label'   => __( 'Step', 'visual-custom-fields' ),
+						'label'   => __( 'Step', 'field-engine' ),
 						'type'    => 'number',
 						'show_if' => array( 'key' => 'input_type', 'in' => array( 'number' ) ),
 					),
 					array(
 						'key'   => 'readonly',
-						'label' => __( 'Read only', 'visual-custom-fields' ),
+						'label' => __( 'Read only', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 			'textarea'      => array(
-				'label'    => __( 'Text Area', 'visual-custom-fields' ),
+				'label'    => __( 'Text Area', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-text',
-				'desc'     => __( 'Multi-line plain text.', 'visual-custom-fields' ),
+				'desc'     => __( 'Multi-line plain text.', 'field-engine' ),
 				'default'  => 'textarea',
 				'settings' => array(
 					array(
 						'key'     => 'rows',
-						'label'   => __( 'Rows', 'visual-custom-fields' ),
+						'label'   => __( 'Rows', 'field-engine' ),
 						'type'    => 'number',
 						'default' => 4,
 					),
 					array(
 						'key'   => 'placeholder',
-						'label' => __( 'Placeholder Text', 'visual-custom-fields' ),
-						'help' => __( 'Appears within the input', 'visual-custom-fields' ),
+						'label' => __( 'Placeholder Text', 'field-engine' ),
+						'help' => __( 'Appears within the input', 'field-engine' ),
 						'type'  => 'text',
 					),
 					array(
 						'key'   => 'maxlength',
-						'label' => __( 'Character Limit', 'visual-custom-fields' ),
-						'help' => __( 'Leave blank for no limit', 'visual-custom-fields' ),
+						'label' => __( 'Character Limit', 'field-engine' ),
+						'help' => __( 'Leave blank for no limit', 'field-engine' ),
 						'type'  => 'number',
 					),
 					array(
 						'key'   => 'readonly',
-						'label' => __( 'Read only', 'visual-custom-fields' ),
+						'label' => __( 'Read only', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 			'rich_text'     => array(
-				'label'    => __( 'Rich Text', 'visual-custom-fields' ),
+				'label'    => __( 'Rich Text', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-edit-page',
-				'desc'     => __( 'WordPress visual (TinyMCE) editor.', 'visual-custom-fields' ),
+				'desc'     => __( 'WordPress visual (TinyMCE) editor.', 'field-engine' ),
 				'default'  => 'textarea',
 				'settings' => array(
 					array(
 						'key'     => 'media_buttons',
-						'label'   => __( 'Show "Add Media" button', 'visual-custom-fields' ),
+						'label'   => __( 'Show "Add Media" button', 'field-engine' ),
 						'type'    => 'checkbox',
 						'default' => true,
 					),
 					array(
 						'key'     => 'toolbar',
-						'label'   => __( 'Toolbar', 'visual-custom-fields' ),
+						'label'   => __( 'Toolbar', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'full',
 						'options' => array(
@@ -221,7 +221,7 @@ class CFB_Field_Types {
 					),
 					array(
 						'key'     => 'tabs',
-						'label'   => __( 'Editor tabs', 'visual-custom-fields' ),
+						'label'   => __( 'Editor tabs', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'all',
 						'options' => array(
@@ -232,82 +232,82 @@ class CFB_Field_Types {
 					),
 					array(
 						'key'   => 'height',
-						'label' => __( 'Height (px)', 'visual-custom-fields' ),
+						'label' => __( 'Height (px)', 'field-engine' ),
 						'type'  => 'number',
-						'help'  => __( 'Minimum height of the editor, between 100 and 1000, rounded to the nearest 50. Leave empty for the default.', 'visual-custom-fields' ),
+						'help'  => __( 'Minimum height of the editor, between 100 and 1000, rounded to the nearest 50. Leave empty for the default.', 'field-engine' ),
 					),
 				),
 			),
 			'range'         => array(
-				'label'    => __( 'Range', 'visual-custom-fields' ),
+				'label'    => __( 'Range', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-leftright',
-				'desc'     => __( 'A slider for picking a number between a minimum and a maximum.', 'visual-custom-fields' ),
+				'desc'     => __( 'A slider for picking a number between a minimum and a maximum.', 'field-engine' ),
 				'carbon'   => 'text',
 				'default'  => 'text',
 				'settings' => array(
 					array(
 						'key'     => 'min',
-						'label'   => __( 'Minimum value', 'visual-custom-fields' ),
+						'label'   => __( 'Minimum value', 'field-engine' ),
 						'type'    => 'number',
 						'default' => 0,
 					),
 					array(
 						'key'     => 'max',
-						'label'   => __( 'Maximum value', 'visual-custom-fields' ),
+						'label'   => __( 'Maximum value', 'field-engine' ),
 						'type'    => 'number',
 						'default' => 100,
 					),
 					array(
 						'key'     => 'step',
-						'label'   => __( 'Step', 'visual-custom-fields' ),
+						'label'   => __( 'Step', 'field-engine' ),
 						'type'    => 'number',
 						'default' => 1,
 					),
 				),
 			),
 			'hidden'        => array(
-				'label'    => __( 'Hidden', 'visual-custom-fields' ),
+				'label'    => __( 'Hidden', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-hidden',
-				'desc'     => __( 'Stores a value without showing an input.', 'visual-custom-fields' ),
+				'desc'     => __( 'Stores a value without showing an input.', 'field-engine' ),
 				'default'  => 'text',
 				'settings' => array(),
 			),
 			'html'          => array(
-				'label'    => __( 'HTML Block', 'visual-custom-fields' ),
+				'label'    => __( 'HTML Block', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-editor-code',
-				'desc'     => __( 'Static HTML shown in the editor, stores nothing.', 'visual-custom-fields' ),
+				'desc'     => __( 'Static HTML shown in the editor, stores nothing.', 'field-engine' ),
 				'default'  => 'none',
 				'required' => false,
 				'settings' => array(
 					array(
 						'key'   => 'content',
-						'label' => __( 'HTML content', 'visual-custom-fields' ),
+						'label' => __( 'HTML content', 'field-engine' ),
 						'type'  => 'textarea',
 						'html'  => true,
 					),
 				),
 			),
 			'message'       => array(
-				'label'    => __( 'Message', 'visual-custom-fields' ),
+				'label'    => __( 'Message', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-info-outline',
 				'carbon'   => 'html',
-				'desc'     => __( 'A note shown to editors, with its label. Plain text, stores nothing.', 'visual-custom-fields' ),
+				'desc'     => __( 'A note shown to editors, with its label. Plain text, stores nothing.', 'field-engine' ),
 				'default'  => 'none',
 				'required' => false,
 				'settings' => array(
 					array(
 						'key'   => 'message',
-						'label' => __( 'Message', 'visual-custom-fields' ),
+						'label' => __( 'Message', 'field-engine' ),
 						'type'  => 'textarea',
-						'help'  => __( 'Plain text: HTML tags are removed when the field group is saved. Use an HTML Block for markup.', 'visual-custom-fields' ),
+						'help'  => __( 'Plain text: HTML tags are removed when the field group is saved. Use an HTML Block for markup.', 'field-engine' ),
 					),
 					array(
 						'key'     => 'newlines',
-						'label'   => __( 'Line breaks', 'visual-custom-fields' ),
+						'label'   => __( 'Line breaks', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'paragraphs',
 						'options' => array(
@@ -319,165 +319,165 @@ class CFB_Field_Types {
 				),
 			),
 			'separator'     => array(
-				'label'    => __( 'Separator', 'visual-custom-fields' ),
+				'label'    => __( 'Separator', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-minus',
-				'desc'     => __( 'A heading line that splits the fields visually.', 'visual-custom-fields' ),
+				'desc'     => __( 'A heading line that splits the fields visually.', 'field-engine' ),
 				'default'  => 'none',
 				'required' => false,
 				'settings' => array(),
 			),
 
 			'accordion'     => array(
-				'label'    => __( 'Accordion', 'visual-custom-fields' ),
+				'label'    => __( 'Accordion', 'field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-arrow-down-alt2',
 				'carbon'   => 'separator',
-				'desc'     => __( 'A heading that opens and closes the fields below it, up to the next accordion.', 'visual-custom-fields' ),
+				'desc'     => __( 'A heading that opens and closes the fields below it, up to the next accordion.', 'field-engine' ),
 				'default'  => 'none',
 				'required' => false,
 				'settings' => array(
 					array(
 						'key'   => 'open',
-						'label' => __( 'Open by default', 'visual-custom-fields' ),
+						'label' => __( 'Open by default', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 
 			'checkbox'      => array(
-				'label'    => __( 'Checkbox', 'visual-custom-fields' ),
+				'label'    => __( 'Checkbox', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-yes-alt',
-				'desc'     => __( 'A single on/off tick box.', 'visual-custom-fields' ),
+				'desc'     => __( 'A single on/off tick box.', 'field-engine' ),
 				'default'  => 'bool',
 				'settings' => array(
 					array(
 						'key'     => 'option_value',
-						'label'   => __( 'Value when ticked', 'visual-custom-fields' ),
+						'label'   => __( 'Value when ticked', 'field-engine' ),
 						'type'    => 'text',
 						'default' => 'yes',
 					),
 				),
 			),
 			'true_false'    => array(
-				'label'    => __( 'True / False', 'visual-custom-fields' ),
+				'label'    => __( 'True / False', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-controls-pause',
-				'desc'     => __( 'A yes/no switch. get_sfield() returns true or false.', 'visual-custom-fields' ),
+				'desc'     => __( 'A yes/no switch. tfeng_get_field() returns true or false.', 'field-engine' ),
 				'carbon'   => 'checkbox',
 				'default'  => 'bool',
 				'settings' => array(
 					array(
 						'key'     => 'ui',
-						'label'   => __( 'Show as a toggle switch', 'visual-custom-fields' ),
+						'label'   => __( 'Show as a toggle switch', 'field-engine' ),
 						'type'    => 'checkbox',
 						'default' => true,
 					),
 				),
 			),
 			'button_group'  => array(
-				'label'    => __( 'Button Group', 'visual-custom-fields' ),
+				'label'    => __( 'Button Group', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-ellipsis',
-				'desc'     => __( 'Pick one option from a row of buttons.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick one option from a row of buttons.', 'field-engine' ),
 				'carbon'   => 'radio',
 				'default'  => 'choice',
 				'settings' => array(
 					$choices,
 					array(
 						'key'   => 'allow_empty',
-						'label' => __( 'Allow no selection', 'visual-custom-fields' ),
+						'label' => __( 'Allow no selection', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 			'radio'         => array(
-				'label'    => __( 'Radio', 'visual-custom-fields' ),
+				'label'    => __( 'Radio', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-marker',
-				'desc'     => __( 'Pick one option from a list.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick one option from a list.', 'field-engine' ),
 				'default'  => 'choice',
 				'settings' => array(
 					$choices,
 					array(
 						'key'   => 'allow_empty',
-						'label' => __( 'Allow no selection', 'visual-custom-fields' ),
+						'label' => __( 'Allow no selection', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 			'select'        => array(
-				'label'    => __( 'Select', 'visual-custom-fields' ),
+				'label'    => __( 'Select', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-menu-alt3',
-				'desc'     => __( 'Dropdown with a single choice.', 'visual-custom-fields' ),
+				'desc'     => __( 'Dropdown with a single choice.', 'field-engine' ),
 				'default'  => 'choice',
 				'settings' => array(
 					$choices,
 					array(
 						'key'   => 'allow_empty',
-						'label' => __( 'Allow no selection', 'visual-custom-fields' ),
+						'label' => __( 'Allow no selection', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 			'icon_picker'   => array(
-				'label'    => __( 'Icon Picker', 'visual-custom-fields' ),
+				'label'    => __( 'Icon Picker', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-star-filled',
 				'carbon'   => 'text',
-				'desc'     => __( 'Pick an icon from a grid, with search. Saves its class, e.g. dashicons-admin-home or fa-solid fa-house.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick an icon from a grid, with search. Saves its class, e.g. dashicons-admin-home or fa-solid fa-house.', 'field-engine' ),
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'sets',
-						'label'   => __( 'Icon library', 'visual-custom-fields' ),
+						'label'   => __( 'Icon library', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'both',
 						'options' => array(
-							'both'        => __( 'Dashicons and Font Awesome Free', 'visual-custom-fields' ),
-							'dashicons'   => __( 'Dashicons (WordPress), 349 icons', 'visual-custom-fields' ),
-							'fontawesome' => __( 'Font Awesome Free, 2,000+ icons', 'visual-custom-fields' ),
+							'both'        => __( 'Dashicons and Font Awesome Free', 'field-engine' ),
+							'dashicons'   => __( 'Dashicons (WordPress), 349 icons', 'field-engine' ),
+							'fontawesome' => __( 'Font Awesome Free, 2,000+ icons', 'field-engine' ),
 						),
-						'help'    => __( 'Which icons the picker offers. Dashicons are saved as dashicons-name, Font Awesome as fa-solid fa-name.', 'visual-custom-fields' ),
+						'help'    => __( 'Which icons the picker offers. Dashicons are saved as dashicons-name, Font Awesome as fa-solid fa-name.', 'field-engine' ),
 					),
 				),
 			),
 
 			'multiselect'   => array(
-				'label'    => __( 'Multi Select', 'visual-custom-fields' ),
+				'label'    => __( 'Multi Select', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-list-view',
-				'desc'     => __( 'Dropdown allowing several choices.', 'visual-custom-fields' ),
+				'desc'     => __( 'Dropdown allowing several choices.', 'field-engine' ),
 				'default'  => 'choices',
 				'settings' => array( $choices ),
 			),
 			'set'           => array(
-				'label'    => __( 'Checkbox Set', 'visual-custom-fields' ),
+				'label'    => __( 'Checkbox Set', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-forms',
-				'desc'     => __( 'A group of checkboxes.', 'visual-custom-fields' ),
+				'desc'     => __( 'A group of checkboxes.', 'field-engine' ),
 				'default'  => 'choices',
 				'settings' => array(
 					$choices,
 					array(
 						'key'   => 'limit_options',
-						'label' => __( 'Show first N options, collapse the rest', 'visual-custom-fields' ),
+						'label' => __( 'Show first N options, collapse the rest', 'field-engine' ),
 						'type'  => 'number',
 					),
 				),
 			),
 			'radio_image'   => array(
-				'label'    => __( 'Radio Image', 'visual-custom-fields' ),
+				'label'    => __( 'Radio Image', 'field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-format-image',
-				'desc'     => __( 'Pick one option from a set of images.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick one option from a set of images.', 'field-engine' ),
 				'default'  => 'choice',
 				'settings' => array(
 					array(
 						'key'   => 'choices',
-						'label' => __( 'Choices', 'visual-custom-fields' ),
+						'label' => __( 'Choices', 'field-engine' ),
 						'type'  => 'choices',
 						'image' => true,
 					),
@@ -485,15 +485,15 @@ class CFB_Field_Types {
 			),
 
 			'image'         => array(
-				'label'    => __( 'Image', 'visual-custom-fields' ),
+				'label'    => __( 'Image', 'field-engine' ),
 				'category' => 'content',
 				'icon'     => 'dashicons-format-image',
-				'desc'     => __( 'Choose one image from the media library.', 'visual-custom-fields' ),
+				'desc'     => __( 'Choose one image from the media library.', 'field-engine' ),
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'value_type',
-						'label'   => __( 'Store as', 'visual-custom-fields' ),
+						'label'   => __( 'Store as', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'id',
 						'options' => array(
@@ -505,15 +505,15 @@ class CFB_Field_Types {
 				),
 			),
 			'file'          => array(
-				'label'    => __( 'File', 'visual-custom-fields' ),
+				'label'    => __( 'File', 'field-engine' ),
 				'category' => 'content',
 				'icon'     => 'dashicons-media-default',
-				'desc'     => __( 'Choose one file from the media library.', 'visual-custom-fields' ),
+				'desc'     => __( 'Choose one file from the media library.', 'field-engine' ),
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'value_type',
-						'label'   => __( 'Store as', 'visual-custom-fields' ),
+						'label'   => __( 'Store as', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'id',
 						'options' => array(
@@ -524,48 +524,48 @@ class CFB_Field_Types {
 					$media_return,
 					array(
 						'key'   => 'file_types',
-						'label' => __( 'Allowed file types', 'visual-custom-fields' ),
+						'label' => __( 'Allowed file types', 'field-engine' ),
 						'type'  => 'text',
-						'help'  => __( 'Comma separated, e.g. audio, video, application/pdf. Leave empty for all.', 'visual-custom-fields' ),
+						'help'  => __( 'Comma separated, e.g. audio, video, application/pdf. Leave empty for all.', 'field-engine' ),
 					),
 				),
 			),
 			'media_gallery' => array(
-				'label'    => __( 'Media Gallery', 'visual-custom-fields' ),
+				'label'    => __( 'Media Gallery', 'field-engine' ),
 				'category' => 'content',
 				'icon'     => 'dashicons-images-alt2',
-				'desc'     => __( 'A sortable list of media files.', 'visual-custom-fields' ),
+				'desc'     => __( 'A sortable list of media files.', 'field-engine' ),
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'   => 'file_types',
-						'label' => __( 'Allowed file types', 'visual-custom-fields' ),
+						'label' => __( 'Allowed file types', 'field-engine' ),
 						'type'  => 'text',
-						'help'  => __( 'Comma separated, e.g. image, video. Leave empty for all.', 'visual-custom-fields' ),
+						'help'  => __( 'Comma separated, e.g. image, video. Leave empty for all.', 'field-engine' ),
 					),
 					array(
 						'key'   => 'duplicates',
-						'label' => __( 'Allow the same file more than once', 'visual-custom-fields' ),
+						'label' => __( 'Allow the same file more than once', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 					array(
 						'key'   => 'edit_inline',
-						'label' => __( 'Allow editing items inline', 'visual-custom-fields' ),
+						'label' => __( 'Allow editing items inline', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 			'link'          => array(
-				'label'    => __( 'Link', 'visual-custom-fields' ),
+				'label'    => __( 'Link', 'field-engine' ),
 				'category' => 'content',
 				'icon'     => 'dashicons-admin-links',
-				'desc'     => __( 'URL, link text and "open in a new tab". get_sfield() returns an array.', 'visual-custom-fields' ),
+				'desc'     => __( 'URL, link text and "open in a new tab". tfeng_get_field() returns an array.', 'field-engine' ),
 				'carbon'   => 'complex',
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'return',
-						'label'   => __( 'Return format', 'visual-custom-fields' ),
+						'label'   => __( 'Return format', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'array',
 						'options' => array(
@@ -576,122 +576,122 @@ class CFB_Field_Types {
 				),
 			),
 			'oembed'        => array(
-				'label'    => __( 'oEmbed', 'visual-custom-fields' ),
+				'label'    => __( 'oEmbed', 'field-engine' ),
 				'category' => 'content',
 				'icon'     => 'dashicons-video-alt3',
-				'desc'     => __( 'Paste a YouTube, Vimeo, Twitter… URL and preview it.', 'visual-custom-fields' ),
+				'desc'     => __( 'Paste a YouTube, Vimeo, Twitter… URL and preview it.', 'field-engine' ),
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'   => 'width',
-						'label' => __( 'Embed width (px)', 'visual-custom-fields' ),
+						'label' => __( 'Embed width (px)', 'field-engine' ),
 						'type'  => 'number',
-						'help'  => __( 'Used when the embed is printed with the_sfield(). Leave empty to use WordPress\'s default.', 'visual-custom-fields' ),
+						'help'  => __( 'Used when the embed is printed with tfeng_the_field(). Leave empty to use WordPress\'s default.', 'field-engine' ),
 					),
 					array(
 						'key'   => 'height',
-						'label' => __( 'Embed height (px)', 'visual-custom-fields' ),
+						'label' => __( 'Embed height (px)', 'field-engine' ),
 						'type'  => 'number',
 					),
 				),
 			),
 
 			'date'          => array(
-				'label'    => __( 'Date', 'visual-custom-fields' ),
+				'label'    => __( 'Date', 'field-engine' ),
 				'category' => 'datetime',
 				'icon'     => 'dashicons-calendar-alt',
-				'desc'     => __( 'Date picker.', 'visual-custom-fields' ),
+				'desc'     => __( 'Date picker.', 'field-engine' ),
 				'default'  => 'text',
 				'settings' => array(
 					...self::format_settings( 'date' ),
 					array(
 						'key'     => 'storage',
-						'label'   => __( 'Stored as', 'visual-custom-fields' ),
+						'label'   => __( 'Stored as', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'iso',
 						'options' => array(
-							'iso'     => __( '2026-10-25 (Y-m-d)', 'visual-custom-fields' ),
-							'compact' => __( '20261025 (Ymd)', 'visual-custom-fields' ),
+							'iso'     => __( '2026-10-25 (Y-m-d)', 'field-engine' ),
+							'compact' => __( '20261025 (Ymd)', 'field-engine' ),
 						),
-						'help'    => __( 'How the date is saved in the database. Choose the second option when another tool or plugin expects dates as YYYYMMDD. Values already saved in either form still show correctly in the editor.', 'visual-custom-fields' ),
+						'help'    => __( 'How the date is saved in the database. Choose the second option when another tool or plugin expects dates as YYYYMMDD. Values already saved in either form still show correctly in the editor.', 'field-engine' ),
 					),
 				),
 			),
 			'time'          => array(
-				'label'    => __( 'Time', 'visual-custom-fields' ),
+				'label'    => __( 'Time', 'field-engine' ),
 				'category' => 'datetime',
 				'icon'     => 'dashicons-clock',
-				'desc'     => __( 'Time picker.', 'visual-custom-fields' ),
+				'desc'     => __( 'Time picker.', 'field-engine' ),
 				'default'  => 'text',
 				'settings' => self::format_settings( 'time' ),
 			),
 			'date_time'     => array(
-				'label'    => __( 'Date & Time', 'visual-custom-fields' ),
+				'label'    => __( 'Date & Time', 'field-engine' ),
 				'category' => 'datetime',
 				'icon'     => 'dashicons-calendar',
-				'desc'     => __( 'Date and time picker.', 'visual-custom-fields' ),
+				'desc'     => __( 'Date and time picker.', 'field-engine' ),
 				'default'  => 'text',
 				'settings' => self::format_settings( 'date_time' ),
 			),
 
 			'color'         => array(
-				'label'    => __( 'Color', 'visual-custom-fields' ),
+				'label'    => __( 'Color', 'field-engine' ),
 				'category' => 'advanced',
 				'icon'     => 'dashicons-art',
-				'desc'     => __( 'Color picker.', 'visual-custom-fields' ),
+				'desc'     => __( 'Color picker.', 'field-engine' ),
 				'default'  => 'text',
 				'settings' => array(
 					array(
 						'key'   => 'alpha',
-						'label' => __( 'Allow transparency (alpha)', 'visual-custom-fields' ),
+						'label' => __( 'Allow transparency (alpha)', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 					array(
 						'key'   => 'palette',
-						'label' => __( 'Palette', 'visual-custom-fields' ),
+						'label' => __( 'Palette', 'field-engine' ),
 						'type'  => 'text',
-						'help'  => __( 'Comma separated hex colors, e.g. #ff0000, #00ff00. Leave empty for the default palette.', 'visual-custom-fields' ),
+						'help'  => __( 'Comma separated hex colors, e.g. #ff0000, #00ff00. Leave empty for the default palette.', 'field-engine' ),
 					),
 				),
 			),
 			'map'           => array(
-				'label'    => __( 'Google Map', 'visual-custom-fields' ),
+				'label'    => __( 'Google Map', 'field-engine' ),
 				'category' => 'advanced',
 				'icon'     => 'dashicons-location-alt',
-				'desc'     => __( 'Pick a location on a map. Needs a Google Maps API key (Tools & Settings).', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick a location on a map. Needs a Google Maps API key (Tools & Settings).', 'field-engine' ),
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'lat',
-						'label'   => __( 'Default latitude', 'visual-custom-fields' ),
+						'label'   => __( 'Default latitude', 'field-engine' ),
 						'type'    => 'number',
 						'default' => 37.4219983,
 					),
 					array(
 						'key'     => 'lng',
-						'label'   => __( 'Default longitude', 'visual-custom-fields' ),
+						'label'   => __( 'Default longitude', 'field-engine' ),
 						'type'    => 'number',
 						'default' => -122.084,
 					),
 					array(
 						'key'     => 'zoom',
-						'label'   => __( 'Default zoom', 'visual-custom-fields' ),
+						'label'   => __( 'Default zoom', 'field-engine' ),
 						'type'    => 'number',
 						'default' => 14,
 					),
 				),
 			),
 			'post_object'   => array(
-				'label'    => __( 'Post Object', 'visual-custom-fields' ),
+				'label'    => __( 'Post Object', 'field-engine' ),
 				'category' => 'relational',
 				'icon'     => 'dashicons-admin-post',
-				'desc'     => __( 'Pick one (or more) posts, pages or custom post type entries.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick one (or more) posts, pages or custom post type entries.', 'field-engine' ),
 				'carbon'   => 'association',
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'post_types',
-						'label'   => __( 'Post types', 'visual-custom-fields' ),
+						'label'   => __( 'Post types', 'field-engine' ),
 						'type'    => 'checks',
 						'options' => 'post_types',
 						'default' => array( 'post' ),
@@ -702,16 +702,16 @@ class CFB_Field_Types {
 				),
 			),
 			'page_link'     => array(
-				'label'    => __( 'Page Link', 'visual-custom-fields' ),
+				'label'    => __( 'Page Link', 'field-engine' ),
 				'category' => 'relational',
 				'icon'     => 'dashicons-admin-page',
-				'desc'     => __( 'Pick a page or post. get_sfield() returns its URL.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick a page or post. tfeng_get_field() returns its URL.', 'field-engine' ),
 				'carbon'   => 'association',
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'post_types',
-						'label'   => __( 'Post types', 'visual-custom-fields' ),
+						'label'   => __( 'Post types', 'field-engine' ),
 						'type'    => 'checks',
 						'options' => 'post_types',
 						'default' => array( 'page' ),
@@ -721,10 +721,10 @@ class CFB_Field_Types {
 				),
 			),
 			'user'          => array(
-				'label'    => __( 'User', 'visual-custom-fields' ),
+				'label'    => __( 'User', 'field-engine' ),
 				'category' => 'relational',
 				'icon'     => 'dashicons-admin-users',
-				'desc'     => __( 'Pick one (or more) users.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick one (or more) users.', 'field-engine' ),
 				'carbon'   => 'association',
 				'default'  => 'none',
 				'settings' => array(
@@ -734,16 +734,16 @@ class CFB_Field_Types {
 				),
 			),
 			'taxonomy'      => array(
-				'label'    => __( 'Taxonomy', 'visual-custom-fields' ),
+				'label'    => __( 'Taxonomy', 'field-engine' ),
 				'category' => 'relational',
 				'icon'     => 'dashicons-tag',
-				'desc'     => __( 'Pick one (or more) terms.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick one (or more) terms.', 'field-engine' ),
 				'carbon'   => 'association',
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'taxonomies',
-						'label'   => __( 'Taxonomies', 'visual-custom-fields' ),
+						'label'   => __( 'Taxonomies', 'field-engine' ),
 						'type'    => 'checks',
 						'options' => 'taxonomies',
 						'default' => array( 'category' ),
@@ -752,96 +752,96 @@ class CFB_Field_Types {
 					array_merge( $return_object, array( 'options' => array( 'id' => 'Term ID', 'object' => 'WP_Term object' ) ) ),
 					array(
 						'key'   => 'save_terms',
-						'label' => __( 'Also assign the selected terms to the post', 'visual-custom-fields' ),
+						'label' => __( 'Also assign the selected terms to the post', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 			'association'   => array(
-				'label'    => __( 'Relationship', 'visual-custom-fields' ),
+				'label'    => __( 'Relationship', 'field-engine' ),
 				'category' => 'relational',
 				'icon'     => 'dashicons-networking',
-				'desc'     => __( 'Link to posts, terms, users or comments.', 'visual-custom-fields' ),
+				'desc'     => __( 'Link to posts, terms, users or comments.', 'field-engine' ),
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'     => 'post_types',
-						'label'   => __( 'Post types', 'visual-custom-fields' ),
+						'label'   => __( 'Post types', 'field-engine' ),
 						'type'    => 'checks',
 						'options' => 'post_types',
 						'default' => array( 'post' ),
 					),
 					array(
 						'key'     => 'taxonomies',
-						'label'   => __( 'Taxonomies', 'visual-custom-fields' ),
+						'label'   => __( 'Taxonomies', 'field-engine' ),
 						'type'    => 'checks',
 						'options' => 'taxonomies',
 					),
 					array(
 						'key'   => 'users',
-						'label' => __( 'Users', 'visual-custom-fields' ),
+						'label' => __( 'Users', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 					array(
 						'key'   => 'comments',
-						'label' => __( 'Comments', 'visual-custom-fields' ),
+						'label' => __( 'Comments', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 					array(
 						'key'   => 'min',
-						'label' => __( 'Minimum selections', 'visual-custom-fields' ),
+						'label' => __( 'Minimum selections', 'field-engine' ),
 						'type'  => 'number',
 					),
 					array(
 						'key'   => 'max',
-						'label' => __( 'Maximum selections', 'visual-custom-fields' ),
+						'label' => __( 'Maximum selections', 'field-engine' ),
 						'type'  => 'number',
 					),
 					array(
 						'key'   => 'per_page',
-						'label' => __( 'Items per page in the picker', 'visual-custom-fields' ),
+						'label' => __( 'Items per page in the picker', 'field-engine' ),
 						'type'  => 'number',
 					),
 					array(
 						'key'   => 'duplicates',
-						'label' => __( 'Allow the same item more than once', 'visual-custom-fields' ),
+						'label' => __( 'Allow the same item more than once', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 				),
 			),
 			'sidebar'       => array(
-				'label'    => __( 'Sidebar', 'visual-custom-fields' ),
+				'label'    => __( 'Sidebar', 'field-engine' ),
 				'category' => 'advanced',
 				'icon'     => 'dashicons-align-pull-right',
-				'desc'     => __( 'Pick one of the registered widget areas.', 'visual-custom-fields' ),
+				'desc'     => __( 'Pick one of the registered widget areas.', 'field-engine' ),
 				'default'  => 'none',
 				'settings' => array(
 					array(
 						'key'   => 'disable_add_new',
-						'label' => __( 'Do not let editors create new sidebars', 'visual-custom-fields' ),
+						'label' => __( 'Do not let editors create new sidebars', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 					array(
 						'key'   => 'excluded',
-						'label' => __( 'Excluded sidebar IDs', 'visual-custom-fields' ),
+						'label' => __( 'Excluded sidebar IDs', 'field-engine' ),
 						'type'  => 'text',
-						'help'  => __( 'Comma separated sidebar IDs to hide from the list.', 'visual-custom-fields' ),
+						'help'  => __( 'Comma separated sidebar IDs to hide from the list.', 'field-engine' ),
 					),
 				),
 			),
 
 			'complex'       => array(
-				'label'    => __( 'Repeater / Layouts', 'visual-custom-fields' ),
+				'label'    => __( 'Repeater / Layouts', 'field-engine' ),
 				'category' => 'layout',
 				'icon'     => 'dashicons-screenoptions',
-				'desc'     => __( 'A repeatable set of sub fields. One layout = repeater, several layouts = flexible content.', 'visual-custom-fields' ),
+				'desc'     => __( 'A repeatable set of sub fields. One layout = repeater, several layouts = flexible content.', 'field-engine' ),
 				'default'  => 'none',
 				'required' => false,
 				'groups'   => true,
 				'settings' => array(
 					array(
 						'key'     => 'layout',
-						'label'   => __( 'Display', 'visual-custom-fields' ),
+						'label'   => __( 'Display', 'field-engine' ),
 						'type'    => 'select',
 						'default' => 'table',
 						'options' => array(
@@ -850,48 +850,48 @@ class CFB_Field_Types {
 							'tabbed-horizontal' => 'Tabs (horizontal)',
 							'tabbed-vertical'   => 'Tabs (vertical)',
 						),
-						'help'    => __( 'Table puts each sub field in its own column, with a numbered row. It suits a few short fields, and falls back to stacked rows when the field has several layouts.', 'visual-custom-fields' ),
+						'help'    => __( 'Table puts each sub field in its own column, with a numbered row. It suits a few short fields, and falls back to stacked rows when the field has several layouts.', 'field-engine' ),
 					),
 					array(
 						'key'   => 'singular',
-						'label' => __( 'Singular label', 'visual-custom-fields' ),
+						'label' => __( 'Singular label', 'field-engine' ),
 						'type'  => 'text',
-						'help'  => __( 'Used on the "Add …" button, e.g. Slide.', 'visual-custom-fields' ),
+						'help'  => __( 'Used on the "Add …" button, e.g. Slide.', 'field-engine' ),
 					),
 					array(
 						'key'   => 'plural',
-						'label' => __( 'Plural label', 'visual-custom-fields' ),
+						'label' => __( 'Plural label', 'field-engine' ),
 						'type'  => 'text',
-						'help'  => __( 'e.g. Slides.', 'visual-custom-fields' ),
+						'help'  => __( 'e.g. Slides.', 'field-engine' ),
 					),
 					array(
 						'key'   => 'min',
-						'label' => __( 'Minimum rows', 'visual-custom-fields' ),
+						'label' => __( 'Minimum rows', 'field-engine' ),
 						'type'  => 'number',
 					),
 					array(
 						'key'   => 'max',
-						'label' => __( 'Maximum rows', 'visual-custom-fields' ),
+						'label' => __( 'Maximum rows', 'field-engine' ),
 						'type'  => 'number',
 					),
 					array(
 						'key'   => 'collapsed',
-						'label' => __( 'Start with rows collapsed', 'visual-custom-fields' ),
+						'label' => __( 'Start with rows collapsed', 'field-engine' ),
 						'type'  => 'checkbox',
 					),
 					array(
 						'key'     => 'duplicates',
-						'label'   => __( 'Allow editors to duplicate rows', 'visual-custom-fields' ),
+						'label'   => __( 'Allow editors to duplicate rows', 'field-engine' ),
 						'type'    => 'checkbox',
 						'default' => true,
 					),
 				),
 			),
 			'group'         => array(
-				'label'    => __( 'Group', 'visual-custom-fields' ),
+				'label'    => __( 'Group', 'field-engine' ),
 				'category' => 'layout',
 				'icon'     => 'dashicons-feedback',
-				'desc'     => __( 'Keeps a few sub fields together under one name. get_sfield() returns an array.', 'visual-custom-fields' ),
+				'desc'     => __( 'Keeps a few sub fields together under one name. tfeng_get_field() returns an array.', 'field-engine' ),
 				'carbon'   => 'complex',
 				'default'  => 'none',
 				'required' => false,
@@ -900,10 +900,10 @@ class CFB_Field_Types {
 				'settings' => array(),
 			),
 			'clone'         => array(
-				'label'       => __( 'Clone', 'visual-custom-fields' ),
+				'label'       => __( 'Clone', 'field-engine' ),
 				'category'    => 'layout',
 				'icon'        => 'dashicons-admin-page',
-				'desc'        => __( 'Reuses every field of another field group here, so you define them once.', 'visual-custom-fields' ),
+				'desc'        => __( 'Reuses every field of another field group here, so you define them once.', 'field-engine' ),
 				'default'     => 'none',
 				'required'    => false,
 				'conditional' => false,
@@ -912,22 +912,22 @@ class CFB_Field_Types {
 				'settings'    => array(
 					array(
 						'key'   => 'group',
-						'label' => __( 'Field group to clone', 'visual-custom-fields' ),
+						'label' => __( 'Field group to clone', 'field-engine' ),
 						'type'  => 'groupref',
 					),
 					array(
 						'key'   => 'prefix',
-						'label' => __( 'Prefix the cloned field names with this field\'s name', 'visual-custom-fields' ),
+						'label' => __( 'Prefix the cloned field names with this field\'s name', 'field-engine' ),
 						'type'  => 'checkbox',
-						'help'  => __( 'Lets you clone the same group twice in one place, e.g. hero_title and footer_title.', 'visual-custom-fields' ),
+						'help'  => __( 'Lets you clone the same group twice in one place, e.g. hero_title and footer_title.', 'field-engine' ),
 					),
 				),
 			),
 			'tab'           => array(
-				'label'      => __( 'Tab', 'visual-custom-fields' ),
+				'label'      => __( 'Tab', 'field-engine' ),
 				'category'   => 'layout',
 				'icon'       => 'dashicons-category',
-				'desc'       => __( 'Starts a new tab. The fields below it (until the next tab) go inside it.', 'visual-custom-fields' ),
+				'desc'       => __( 'Starts a new tab. The fields below it (until the next tab) go inside it.', 'field-engine' ),
 				'default'    => 'none',
 				'required'   => false,
 				'help'       => false,
@@ -1017,7 +1017,7 @@ class CFB_Field_Types {
 
 	/**
 	 * The three settings every date and time field shares: how it looks in the editor (a preset, or a custom format),
-	 * and how it is printed by the_sfield().
+	 * and how it is printed by tfeng_the_field().
 	 *
 	 * @return array<int,array>
 	 */
@@ -1027,7 +1027,7 @@ class CFB_Field_Types {
 			$options[ $key ] = $preset[0];
 		}
 		$default           = key( $options );
-		$options['custom'] = __( 'Custom (set below)', 'visual-custom-fields' );
+		$options['custom'] = __( 'Custom (set below)', 'field-engine' );
 
 		$allowed = array(
 			'date'      => 'd j D l m n M F y Y',
@@ -1037,23 +1037,23 @@ class CFB_Field_Types {
 		return array(
 			array(
 				'key'     => 'format',
-				'label'   => __( 'Display format', 'visual-custom-fields' ),
+				'label'   => __( 'Display format', 'field-engine' ),
 				'type'    => 'select',
 				'default' => $default,
 				'options' => $options,
 			),
 			array(
 				'key'   => 'custom_format',
-				'label' => __( 'Custom display format', 'visual-custom-fields' ),
+				'label' => __( 'Custom display format', 'field-engine' ),
 				'type'  => 'text',
 				/* translators: %s: the PHP date format letters this field accepts */
-				'help'  => sprintf( __( 'Used when Display format is Custom. PHP date letters: %s, with space - / . , : between them. A date needs a day, month and year; a time needs an hour and minutes, and A with g.', 'visual-custom-fields' ), $allowed[ $type ] ),
+				'help'  => sprintf( __( 'Used when Display format is Custom. PHP date letters: %s, with space - / . , : between them. A date needs a day, month and year; a time needs an hour and minutes, and A with g.', 'field-engine' ), $allowed[ $type ] ),
 			),
 			array(
 				'key'   => 'output_format',
-				'label' => __( 'Print format', 'visual-custom-fields' ),
+				'label' => __( 'Print format', 'field-engine' ),
 				'type'  => 'text',
-				'help'  => __( 'How the_sfield() and the shortcode print the value, as a PHP date format such as F j, Y. Leave empty to print it as stored. get_sfield() always returns the stored value.', 'visual-custom-fields' ),
+				'help'  => __( 'How tfeng_the_field() and the shortcode print the value, as a PHP date format such as F j, Y. Leave empty to print it as stored. tfeng_get_field() always returns the stored value.', 'field-engine' ),
 			),
 		);
 	}
@@ -1125,10 +1125,10 @@ class CFB_Field_Types {
 	public static function shortcuts() {
 		$icon  = self::all()['text']['icon'];
 		$items = array(
-			'email'    => array( __( 'Email', 'visual-custom-fields' ), __( 'A text field that must be a valid email address.', 'visual-custom-fields' ) ),
-			'url'      => array( __( 'URL', 'visual-custom-fields' ), __( 'A text field that must be a valid web address.', 'visual-custom-fields' ) ),
-			'number'   => array( __( 'Number', 'visual-custom-fields' ), __( 'A number, with optional minimum, maximum and step.', 'visual-custom-fields' ) ),
-			'password' => array( __( 'Password', 'visual-custom-fields' ), __( 'A text field that hides what is typed.', 'visual-custom-fields' ) ),
+			'email'    => array( __( 'Email', 'field-engine' ), __( 'A text field that must be a valid email address.', 'field-engine' ) ),
+			'url'      => array( __( 'URL', 'field-engine' ), __( 'A text field that must be a valid web address.', 'field-engine' ) ),
+			'number'   => array( __( 'Number', 'field-engine' ), __( 'A number, with optional minimum, maximum and step.', 'field-engine' ) ),
+			'password' => array( __( 'Password', 'field-engine' ), __( 'A text field that hides what is typed.', 'field-engine' ) ),
 		);
 		$out = array();
 		foreach ( $items as $key => $item ) {
@@ -1154,7 +1154,7 @@ class CFB_Field_Types {
 		$types = get_post_types( array( 'show_ui' => true ), 'objects' );
 		foreach ( $types as $type ) {
 			// Leave out WordPress internals (patterns, navigation menus) and this plugin's own field group type.
-			if ( CFB_POST_TYPE === $type->name || ( $type->_builtin && ! $type->public ) ) {
+			if ( TFENG_POST_TYPE === $type->name || ( $type->_builtin && ! $type->public ) ) {
 				continue;
 			}
 			$out[ $type->name ] = $type->labels->singular_name ? $type->labels->singular_name : $type->label;

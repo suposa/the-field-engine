@@ -1,4 +1,4 @@
-=== Visual Custom Fields ===
+=== The Field Engine – Visual Custom Fields ===
 Contributors: abhijitgoswami
 Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
@@ -12,13 +12,13 @@ Build custom fields, options pages, post types and taxonomies visually from the 
 
 == Description ==
 
-Visual Custom Fields lets you create field groups with a drag-and-drop builder, without writing PHP. Every group is
+The Field Engine lets you create field groups with a drag-and-drop builder, without writing PHP. Every group is
 registered as a real Carbon Fields container, so editors get a fast, familiar editing screen and developers can read
 values with simple template functions.
 
 **Powered by Carbon Fields.** The editing interface, storage and validation on posts, terms, users, comments, menu
 items, options pages and blocks come from the open source [Carbon Fields](https://carbonfields.net/) library by
-htmlburger, which is bundled with the plugin. Visual Custom Fields is an independent project and is not affiliated with
+htmlburger, which is bundled with the plugin. The Field Engine is an independent project and is not affiliated with
 or endorsed by htmlburger or the Carbon Fields project.
 
 = Features =
@@ -33,35 +33,35 @@ or endorsed by htmlburger or the Carbon Fields project.
 * Register custom post types and taxonomies without code.
 * Hide items on the post edit screen and set the order of field groups.
 * Local JSON sync, JSON import / export and PHP export.
-* Template API: `get_sfield()`, `the_sfield()` and the `[sfield]` shortcode.
+* Template API: `tfeng_get_field()`, `tfeng_the_field()` and the `[tfeng_field]` shortcode.
 
 = Reading values =
 
-    <?php echo esc_html( get_sfield( 'subtitle' ) ); ?>
-    <?php the_sfield( 'footer_text', 'option' ); ?>
+    <?php echo esc_html( tfeng_get_field( 'subtitle' ) ); ?>
+    <?php tfeng_the_field( 'footer_text', 'option' ); ?>
 
 = What each field returns =
 
-`get_sfield()` gives you the stored value, shaped by the field type. `the_sfield()` and `format_sfield()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
+`tfeng_get_field()` gives you the stored value, shaped by the field type. `tfeng_the_field()` and `tfeng_format_field()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
 
 * **True / False:** `true` or `false`.
-* **Date, Time and Date & Time:** a string, saved as `2026-10-25`, `15:45:00` and `2026-10-25 15:45:00`. A Date field's "Stored as" setting can save `20261025` instead. `the_sfield()` prints the value as stored, or in the field's **Print format** (a PHP date format such as `F j, Y`) if you set one. The **Display format** is how the field looks in the editor: pick a preset, or choose Custom and type a format of your own.
+* **Date, Time and Date & Time:** a string, saved as `2026-10-25`, `15:45:00` and `2026-10-25 15:45:00`. A Date field's "Stored as" setting can save `20261025` instead. `tfeng_the_field()` prints the value as stored, or in the field's **Print format** (a PHP date format such as `F j, Y`) if you set one. The **Display format** is how the field looks in the editor: pick a preset, or choose Custom and type a format of your own.
 * **Message:** shows a note to editors and stores nothing, so there is no value to read.
-* **oEmbed:** the URL you pasted, not the embed code. `the_sfield()` prints the embed HTML at the field's **Embed width** and **Embed height** if you set them, or use `wp_oembed_get( get_sfield( 'video' ) )`.
-* **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `the_sfield()` prints nothing for this field.
-* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng` (a string). `lat` and `lng` are numbers with decimals and `zoom` is a whole number. `the_sfield()` prints nothing for this field.
-* **Image and File:** the attachment ID, or the URL when the field is set to store a URL. Set **Return format** to Array to get `id`, `url`, `filename`, `title`, `alt`, `caption`, `description`, `mime_type`, `width`, `height` and `sizes` (the URL of every image size, such as `sizes['medium']`). With no file chosen it returns `null`. `the_sfield()` prints the image, or a link for a file, either way.
-* **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `the_sfield()` and the `[sfield]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `get_sfield()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
+* **oEmbed:** the URL you pasted, not the embed code. `tfeng_the_field()` prints the embed HTML at the field's **Embed width** and **Embed height** if you set them, or use `wp_oembed_get( tfeng_get_field( 'video' ) )`.
+* **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `tfeng_the_field()` prints nothing for this field.
+* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng` (a string). `lat` and `lng` are numbers with decimals and `zoom` is a whole number. `tfeng_the_field()` prints nothing for this field.
+* **Image and File:** the attachment ID, or the URL when the field is set to store a URL. Set **Return format** to Array to get `id`, `url`, `filename`, `title`, `alt`, `caption`, `description`, `mime_type`, `width`, `height` and `sizes` (the URL of every image size, such as `sizes['medium']`). With no file chosen it returns `null`. `tfeng_the_field()` prints the image, or a link for a file, either way.
+* **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `tfeng_the_field()` and the `[tfeng_field]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `tfeng_get_field()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
 * **Link:** an array with `url`, `title` and `target`, or only the URL when the field is set to return the URL.
 * **Post object, page link, user, taxonomy:** the ID (or an object, depending on the field's return setting). Page link returns the URL. With "multiple" on, you get a list.
 * **Repeater, flexible content, group:** a list of rows (a group is a single row). Flexible content rows carry a `_type` key.
 
     <?php
-    foreach ( (array) get_sfield( 'related' ) as $item ) {
+    foreach ( (array) tfeng_get_field( 'related' ) as $item ) {
         echo esc_html( get_the_title( (int) $item['id'] ) );
     }
 
-    $map = get_sfield( 'office' );
+    $map = tfeng_get_field( 'office' );
     $lat = $map ? $map['lat'] : 0;
 
 == External services ==
@@ -75,8 +75,8 @@ This plugin does not contact any external service by itself. The one exception i
 
 == Installation ==
 
-1. Upload the `visual-custom-fields` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
-2. Activate **Visual Custom Fields** on the Plugins screen.
+1. Upload the `field-engine` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
+2. Activate **The Field Engine** on the Plugins screen.
 3. Open **Visual Fields → Add New Field Group** to build your first group.
 
 == Frequently Asked Questions ==
@@ -97,7 +97,7 @@ values.
 
 == Credits and licences ==
 
-Visual Custom Fields is free software released under the GNU General Public License version 2 or (at your option) any
+The Field Engine is free software released under the GNU General Public License version 2 or (at your option) any
 later version. The full licence text is in `license.txt`.
 
 It bundles the following third-party libraries. Their licence notices are kept in the bundled files.
@@ -108,7 +108,7 @@ It bundles the following third-party libraries. Their licence notices are kept i
   can always be used under GPL version 2.
 * **Vue** 3.5.13. Copyright (c) 2018-present, Yuxi (Evan) You and Vue contributors. https://vuejs.org. Licence: MIT
   (`assets/js/vendor/vue.LICENSE.txt`).
-* **SortableJS** 1.15.6. Copyright (c) 2019 All contributors to Sortable. https://github.com/SortableJS/Sortable.
+* **SortableJS** 1.15.7. Copyright (c) 2019 All contributors to Sortable. https://github.com/SortableJS/Sortable.
   Licence: MIT (`assets/js/vendor/Sortable.LICENSE.txt`).
 * **Font Awesome Free** 6.7.2 by Fonticons, Inc. https://fontawesome.com. Used for the Icon Picker. Licences: icons CC BY
   4.0, fonts SIL OFL 1.1, code MIT (`assets/vendor/fontawesome/LICENSE.txt`). Font Awesome states that its Free licence is

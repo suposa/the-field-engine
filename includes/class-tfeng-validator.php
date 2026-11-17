@@ -8,9 +8,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class CFB_Validator {
+class TFENG_Validator {
 
-	const NOTICE_KEY = 'cfb_validation_';
+	const NOTICE_KEY = 'tfeng_validation_';
 
 	/** Field types that store no value of their own. */
 	const NO_VALUE = array( 'tab', 'message', 'html', 'separator', 'accordion' );
@@ -18,7 +18,7 @@ class CFB_Validator {
 	public static function init() {
 		add_filter( 'carbon_fields_container_is_valid_save', array( __CLASS__, 'check_container' ), 20, 2 );
 		add_action( 'admin_notices', array( __CLASS__, 'show_notice' ) );
-		add_action( 'wp_ajax_cfb_validation_notice', array( __CLASS__, 'ajax_notice' ) );
+		add_action( 'wp_ajax_tfeng_validation_notice', array( __CLASS__, 'ajax_notice' ) );
 	}
 
 	/**
@@ -62,7 +62,7 @@ class CFB_Validator {
 				$value = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
 				if ( $rule['required'] && ! $rule['conditional'] && ! $present ) {
 					/* translators: %s: field label */
-					$errors[] = sprintf( __( '%s is required.', 'visual-custom-fields' ), $rule['label'] );
+					$errors[] = sprintf( __( '%s is required.', 'field-engine' ), $rule['label'] );
 					continue;
 				}
 				if ( '' === $value ) {
@@ -141,32 +141,32 @@ class CFB_Validator {
 
 		if ( 'email' === $rule['input_type'] && ! is_email( $value ) ) {
 			/* translators: %s: field label */
-			return sprintf( __( '%s must be a valid email address.', 'visual-custom-fields' ), $label );
+			return sprintf( __( '%s must be a valid email address.', 'field-engine' ), $label );
 		}
 		if ( 'url' === $rule['input_type'] ) {
 			$parts = wp_parse_url( $value );
 			if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
 				/* translators: %s: field label */
-				return sprintf( __( '%s must be a valid URL.', 'visual-custom-fields' ), $label );
+				return sprintf( __( '%s must be a valid URL.', 'field-engine' ), $label );
 			}
 		}
 		if ( 'number' === $rule['input_type'] || 'range' === $rule['type'] ) {
 			if ( ! is_numeric( $value ) ) {
 				/* translators: %s: field label */
-				return sprintf( __( '%s must be a number.', 'visual-custom-fields' ), $label );
+				return sprintf( __( '%s must be a number.', 'field-engine' ), $label );
 			}
 			if ( is_numeric( $rule['min'] ) && $value + 0 < $rule['min'] ) {
 				/* translators: 1: field label, 2: minimum value */
-				return sprintf( __( '%1$s must be at least %2$s.', 'visual-custom-fields' ), $label, $rule['min'] );
+				return sprintf( __( '%1$s must be at least %2$s.', 'field-engine' ), $label, $rule['min'] );
 			}
 			if ( is_numeric( $rule['max'] ) && $value + 0 > $rule['max'] ) {
 				/* translators: 1: field label, 2: maximum value */
-				return sprintf( __( '%1$s must be at most %2$s.', 'visual-custom-fields' ), $label, $rule['max'] );
+				return sprintf( __( '%1$s must be at most %2$s.', 'field-engine' ), $label, $rule['max'] );
 			}
 		}
 		if ( $rule['maxlength'] > 0 && mb_strlen( $value ) > $rule['maxlength'] ) {
 			/* translators: 1: field label, 2: maximum number of characters */
-			return sprintf( __( '%1$s must be at most %2$d characters.', 'visual-custom-fields' ), $label, $rule['maxlength'] );
+			return sprintf( __( '%1$s must be at most %2$d characters.', 'field-engine' ), $label, $rule['maxlength'] );
 		}
 		return '';
 	}
@@ -182,7 +182,7 @@ class CFB_Validator {
 			return $cache;
 		}
 		$cache = array();
-		foreach ( CFB_Registry::get_groups() as $group ) {
+		foreach ( TFENG_Registry::get_groups() as $group ) {
 			if ( ! empty( $group['active'] ) && ! empty( $group['fields'] ) ) {
 				self::collect( $group['fields'], '', '', $cache );
 			}
@@ -191,7 +191,7 @@ class CFB_Validator {
 	}
 
 	private static function collect( array $defs, $parent, $group_name, array &$out ) {
-		foreach ( CFB_Registry::expand_clones( $defs ) as $def ) {
+		foreach ( TFENG_Registry::expand_clones( $defs ) as $def ) {
 			if ( in_array( $def['type'], self::NO_VALUE, true ) || '' === $def['name'] ) {
 				continue;
 			}
@@ -254,7 +254,7 @@ class CFB_Validator {
 		wp_send_json_success(
 			array(
 				'errors' => self::take(),
-				'title'  => __( 'The field values were not saved:', 'visual-custom-fields' ),
+				'title'  => __( 'The field values were not saved:', 'field-engine' ),
 			)
 		);
 	}
@@ -269,7 +269,7 @@ class CFB_Validator {
 		if ( ! $errors ) {
 			return;
 		}
-		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'The field values were not saved:', 'visual-custom-fields' ) . '</strong></p><ul style="list-style:disc;margin-left:20px">';
+		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'The field values were not saved:', 'field-engine' ) . '</strong></p><ul style="list-style:disc;margin-left:20px">';
 		foreach ( $errors as $error ) {
 			echo '<li>' . esc_html( $error ) . '</li>';
 		}

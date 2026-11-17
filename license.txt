@@ -1,4 +1,4 @@
-Visual Custom Fields
+The Field Engine
 Copyright (C) 2026 Abhijit Goswami
 
 This program is free software; you can redistribute it and/or modify
