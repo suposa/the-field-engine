@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       The Field Engine – Visual Custom Fields
+ * Plugin Name:       TFE – The Field Engine
  * Description:       Build custom fields, options pages, post types and taxonomies from the WordPress admin with a drag-and-drop interface. Powered by Carbon Fields.
  * Version:           1.0.0
  * Author:            Abhijit Goswami
@@ -79,8 +79,8 @@ add_filter(
 			'<a href="%s" class="thickbox open-plugin-details-modal" aria-label="%s" data-title="%s">%s</a>',
 			esc_url( $url ),
 			/* translators: %s: plugin name. */
-			esc_attr( sprintf( __( 'More information about %s', 'field-engine' ), 'The Field Engine' ) ),
-			esc_attr( 'The Field Engine' ),
+			esc_attr( sprintf( __( 'More information about %s', 'field-engine' ), 'TFE – The Field Engine' ) ),
+			esc_attr( 'TFE – The Field Engine' ),
 			esc_html__( 'View details', 'field-engine' )
 		);
 		return $links;
@@ -145,7 +145,7 @@ add_filter(
 			$sections['description'] = '<p>' . esc_html__( 'Build custom fields, options pages, post types and taxonomies from the WordPress admin.', 'field-engine' ) . '</p>';
 		}
 		return (object) array(
-			'name'            => 'The Field Engine',
+			'name'            => 'TFE – The Field Engine',
 			'slug'            => $args->slug,
 			'version'         => TFENG_VERSION,
 			'author'          => '<a href="https://profiles.wordpress.org/abhigt/">Abhijit Goswami</a>',

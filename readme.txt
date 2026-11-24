@@ -1,5 +1,5 @@
-=== The Field Engine – Visual Custom Fields ===
-Contributors: abhijitgoswami
+=== TFE – The Field Engine ===
+Contributors: abhigt
 Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
 Tested up to: 7.1
@@ -76,8 +76,8 @@ This plugin does not contact any external service by itself. The one exception i
 == Installation ==
 
 1. Upload the `field-engine` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
-2. Activate **The Field Engine** on the Plugins screen.
-3. Open **Visual Fields → Add New Field Group** to build your first group.
+2. Activate **TFE – The Field Engine** on the Plugins screen.
+3. Open **The Field Engine → Add New Field Group** to build your first group.
 
 == Frequently Asked Questions ==
 

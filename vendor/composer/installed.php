@@ -1,6 +1,6 @@
 <?php return array(
     'root' => array(
-        'name' => 'abhijitgoswami/visual-custom-fields',
+        'name' => 'abhigt/field-engine',
         'pretty_version' => '1.0.0+no-version-set',
         'version' => '1.0.0.0',
         'reference' => null,
@@ -19,7 +19,7 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'abhijitgoswami/visual-custom-fields' => array(
+        'abhigt/field-engine' => array(
             'pretty_version' => '1.0.0+no-version-set',
             'version' => '1.0.0.0',
             'reference' => null,

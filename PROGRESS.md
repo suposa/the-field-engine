@@ -1,4 +1,4 @@
-# Visual Custom Fields — Features & Progress
+# TFE – The Field Engine — Features & Progress
 
 Author: Abhijit Goswami · Version 1.0.0 · Last updated: 2026-10-26
 
@@ -74,7 +74,7 @@ options page with tabs; kitchen-sink group with every type renders; hostile impo
 Duplicate-name warning across groups · PHP-code export · field-group ordering · more rule types · translations.
 
 ## Files
-`visual-custom-fields.php`, `includes/` (field types, location, sanitizer, registry, registrar, admin, tools, functions),
+`field-engine.php`, `includes/` (field types, location, sanitizer, registry, registrar, admin, tools, functions),
 `assets/js/app.js` (Vue 3 + SortableJS), `assets/css/admin.css`, `assets/img/logo.png`, `uninstall.php`, `README.md`, this file.
 
 ## 2026-10-27: Additions (built, lint-checked, builder UI checked; not saved end-to-end)
@@ -84,12 +84,12 @@ Duplicate-name warning across groups · PHP-code export · field-group ordering 
   Toggle and button-group looks come from `assets/css/fields.css`.
 - **Group settings:** Order No. (`menu_order`, sorts registration) and Hide on screen (post editor supports / meta boxes
   for post types named in "Post Type is equal to" rules), see `class-tfeng-screen.php`.
-- **Options pages:** Visual Fields → Options Pages creates pages under one "Theme Options" menu; groups attach with the
+- **Options pages:** The Field Engine → Options Pages creates pages under one "Theme Options" menu; groups attach with the
   rule "Options Page is equal to …"; groups sharing a page are merged into tabs (`class-tfeng-options-pages.php`).
 - **Local JSON:** a `tfeng-json` folder in the theme receives `{key}.json` on save; Tools lists newer/new files to sync
   (`class-tfeng-local-json.php`).
 - **PHP export:** Tools → Export as PHP writes `tfeng_add_local_group()` calls; the API registers groups from code.
-- **Post Types & Taxonomies:** Visual Fields → Post Types / Taxonomies register custom post types and taxonomies without
+- **Post Types & Taxonomies:** The Field Engine → Post Types / Taxonomies register custom post types and taxonomies without
   code (labels generated from singular/plural, supports, archive, REST, menu icon/position, URL slug, active switch).
   Stored in the `tfeng_post_types` / `tfeng_taxonomies` options, registered on `init` (priority 5), rewrite rules flushed once
   after a change (`class-tfeng-content-types.php`). Tested: create → registered with menu, admin column and location-rule

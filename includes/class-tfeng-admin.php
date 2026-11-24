@@ -39,7 +39,7 @@ class TFENG_Admin {
 				'labels'          => array(
 					'name'               => __( 'Field Groups', 'field-engine' ),
 					'singular_name'      => __( 'Field Group', 'field-engine' ),
-					'menu_name'          => __( 'Visual Fields', 'field-engine' ),
+					'menu_name'          => __( 'The Field Engine', 'field-engine' ),
 					'all_items'          => __( 'Field Groups', 'field-engine' ),
 					'add_new'            => __( 'Add New', 'field-engine' ),
 					'add_new_item'       => __( 'Add New Field Group', 'field-engine' ),

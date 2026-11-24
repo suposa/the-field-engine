@@ -1,4 +1,4 @@
-# The Field Engine – Visual Custom Fields
+# TFE – The Field Engine
 
 A **visual field builder** for WordPress, powered by [Carbon Fields](https://github.com/htmlburger/carbon-fields).
 Create field groups from the admin with a drag-and-drop interface — no PHP required. Behind the scenes every
@@ -13,14 +13,14 @@ group is registered as a real Carbon Fields container, so you get Carbon Fields'
 ## Install
 
 1. Copy the `field-engine` folder into `wp-content/plugins/` (it already contains `vendor/` with Carbon Fields 3.6).
-2. Activate **The Field Engine**.
-3. A new **Visual Fields** menu appears in the admin.
+2. Activate **TFE – The Field Engine**.
+3. A new **The Field Engine** menu appears in the admin.
 
 If you cloned without `vendor/`, run `composer install --no-dev` inside the plugin folder.
 
 ## Building a field group
 
-**Visual Fields → Add New Field Group**
+**The Field Engine → Add New Field Group**
 
 1. Give the group a title.
 2. **Fields** — click **+ Add field**, pick a type (searchable; press Enter to take the highlighted one). Each field has:
