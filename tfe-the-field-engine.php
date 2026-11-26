@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       TFE – The Field Engine
- * Description:       Build custom fields, options pages, post types and taxonomies from the WordPress admin with a drag-and-drop interface. Powered by Carbon Fields.
+ * Description:       Build custom fields, options pages, post types and taxonomies from the WordPress admin with a drag-and-drop interface.
  * Version:           1.0.0
  * Author:            Abhijit Goswami
  * Author URI:        https://profiles.wordpress.org/abhigt/
@@ -9,7 +9,7 @@
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       field-engine
+ * Text Domain:       tfe-the-field-engine
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -79,9 +79,9 @@ add_filter(
 			'<a href="%s" class="thickbox open-plugin-details-modal" aria-label="%s" data-title="%s">%s</a>',
 			esc_url( $url ),
 			/* translators: %s: plugin name. */
-			esc_attr( sprintf( __( 'More information about %s', 'field-engine' ), 'TFE – The Field Engine' ) ),
+			esc_attr( sprintf( __( 'More information about %s', 'tfe-the-field-engine' ), 'TFE – The Field Engine' ) ),
 			esc_attr( 'TFE – The Field Engine' ),
-			esc_html__( 'View details', 'field-engine' )
+			esc_html__( 'View details', 'tfe-the-field-engine' )
 		);
 		return $links;
 	},
@@ -142,7 +142,7 @@ add_filter(
 			}
 		}
 		if ( ! $sections ) {
-			$sections['description'] = '<p>' . esc_html__( 'Build custom fields, options pages, post types and taxonomies from the WordPress admin.', 'field-engine' ) . '</p>';
+			$sections['description'] = '<p>' . esc_html__( 'Build custom fields, options pages, post types and taxonomies from the WordPress admin.', 'tfe-the-field-engine' ) . '</p>';
 		}
 		return (object) array(
 			'name'            => 'TFE – The Field Engine',

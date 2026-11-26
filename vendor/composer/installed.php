@@ -1,6 +1,6 @@
 <?php return array(
     'root' => array(
-        'name' => 'abhigt/field-engine',
+        'name' => 'abhigt/tfe-the-field-engine',
         'pretty_version' => '1.0.0+no-version-set',
         'version' => '1.0.0.0',
         'reference' => null,
@@ -19,7 +19,7 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'abhigt/field-engine' => array(
+        'abhigt/tfe-the-field-engine' => array(
             'pretty_version' => '1.0.0+no-version-set',
             'version' => '1.0.0.0',
             'reference' => null,

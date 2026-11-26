@@ -1,5 +1,5 @@
 {
-  "name": "abhigt/field-engine",
+  "name": "abhigt/tfe-the-field-engine",
   "description": "Visual builder for Carbon Fields.",
   "type": "wordpress-plugin",
   "authors": [ { "name": "Abhijit Goswami", "email": "abhijitgoswami47@gmail.com" } ],

@@ -91,12 +91,12 @@ class TFENG_Registrar {
 			} catch ( \Throwable $e ) {
 				self::$errors[] = sprintf(
 					/* translators: 1: field group title, 2: error message */
-					__( 'Field group "%1$s" could not be registered: %2$s', 'field-engine' ),
+					__( 'Field group "%1$s" could not be registered: %2$s', 'tfe-the-field-engine' ),
 					$group['title'],
 					wp_strip_all_tags( $e->getMessage() )
 				);
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					error_log( '[field-engine] ' . end( self::$errors ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+					error_log( '[tfe-the-field-engine] ' . end( self::$errors ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 				}
 			}
 		}
@@ -184,7 +184,7 @@ class TFENG_Registrar {
 			} catch ( \Throwable $e ) {
 				self::$errors[] = sprintf(
 					/* translators: 1: options page title, 2: error message */
-					__( 'Options page "%1$s" could not be registered: %2$s', 'field-engine' ),
+					__( 'Options page "%1$s" could not be registered: %2$s', 'tfe-the-field-engine' ),
 					$page['title'],
 					wp_strip_all_tags( $e->getMessage() )
 				);
@@ -594,16 +594,16 @@ class TFENG_Registrar {
 					'link',
 					$label,
 					array(
-						Field::make( 'text', 'url', __( 'URL', 'field-engine' ) )->set_attribute( 'type', 'url' )->set_width( 50 ),
-						Field::make( 'text', 'title', __( 'Link text', 'field-engine' ) )->set_width( 30 ),
-						Field::make( 'checkbox', 'target', __( 'Open in a new tab', 'field-engine' ) )->set_option_value( '_blank' )->set_width( 20 ),
+						Field::make( 'text', 'url', __( 'URL', 'tfe-the-field-engine' ) )->set_attribute( 'type', 'url' )->set_width( 50 ),
+						Field::make( 'text', 'title', __( 'Link text', 'tfe-the-field-engine' ) )->set_width( 30 ),
+						Field::make( 'checkbox', 'target', __( 'Open in a new tab', 'tfe-the-field-engine' ) )->set_option_value( '_blank' )->set_width( 20 ),
 					)
 				);
 				$field->set_max( 1 );
 				$field->setup_labels(
 					array(
-						'singular_name' => __( 'Link', 'field-engine' ),
-						'plural_name'   => __( 'Links', 'field-engine' ),
+						'singular_name' => __( 'Link', 'tfe-the-field-engine' ),
+						'plural_name'   => __( 'Links', 'tfe-the-field-engine' ),
 					)
 				);
 				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-single tfeng-ui-link' );
@@ -979,8 +979,8 @@ class TFENG_Registrar {
 		// A table reads "Add Row" unless the field names its entries.
 		if ( self::is_table( $def ) ) {
 			$labels += array(
-				'singular_name' => __( 'Row', 'field-engine' ),
-				'plural_name'   => __( 'Rows', 'field-engine' ),
+				'singular_name' => __( 'Row', 'tfe-the-field-engine' ),
+				'plural_name'   => __( 'Rows', 'tfe-the-field-engine' ),
 			);
 		}
 		if ( $labels ) {
@@ -1052,7 +1052,7 @@ class TFENG_Registrar {
 
 	/** The "no selection" option, first in the list, for choice fields that may be left empty. */
 	private static function empty_choice( array $s ) {
-		return empty( $s['allow_empty'] ) ? array() : array( '' => __( 'None', 'field-engine' ) );
+		return empty( $s['allow_empty'] ) ? array() : array( '' => __( 'None', 'tfe-the-field-engine' ) );
 	}
 
 	private static function conditional_logic( array $conditional, array $siblings, $self ) {

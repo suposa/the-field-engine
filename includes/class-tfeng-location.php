@@ -20,53 +20,53 @@ class TFENG_Location {
 	public static function containers() {
 		return array(
 			'post_meta'     => array(
-				'label'          => __( 'Posts, Pages & Custom Post Types', 'field-engine' ),
-				'short'          => __( 'Post', 'field-engine' ),
+				'label'          => __( 'Posts, Pages & Custom Post Types', 'tfe-the-field-engine' ),
+				'short'          => __( 'Post', 'tfe-the-field-engine' ),
 				'icon'           => 'page',
-				'desc'           => __( 'Adds a box to the post edit screen.', 'field-engine' ),
+				'desc'           => __( 'Adds a box to the post edit screen.', 'tfe-the-field-engine' ),
 				'params'         => array( 'post_type', 'post_template', 'post_status', 'post_format', 'post_category', 'post_term', 'post_id', 'page_template', 'page_type', 'post_parent_id', 'post_ancestor_id', 'post_level', 'page_id', 'current_user_id', 'current_user_role' ),
 				'rules_required' => true,
 			),
 			'term_meta'     => array(
-				'label'  => __( 'Taxonomy Terms', 'field-engine' ),
-				'short'  => __( 'Term', 'field-engine' ),
+				'label'  => __( 'Taxonomy Terms', 'tfe-the-field-engine' ),
+				'short'  => __( 'Term', 'tfe-the-field-engine' ),
 				'icon'   => 'type-taxonomy',
-				'desc'   => __( 'Adds fields to category, tag and custom taxonomy term screens.', 'field-engine' ),
+				'desc'   => __( 'Adds fields to category, tag and custom taxonomy term screens.', 'tfe-the-field-engine' ),
 				'params' => array( 'term_taxonomy', 'term_level', 'current_user_id', 'current_user_role' ),
 			),
 			'user_meta'     => array(
-				'label'  => __( 'Users', 'field-engine' ),
-				'short'  => __( 'User', 'field-engine' ),
+				'label'  => __( 'Users', 'tfe-the-field-engine' ),
+				'short'  => __( 'User', 'tfe-the-field-engine' ),
 				'icon'   => 'type-user',
-				'desc'   => __( 'Adds fields to the user profile screen.', 'field-engine' ),
+				'desc'   => __( 'Adds fields to the user profile screen.', 'tfe-the-field-engine' ),
 				'params' => array( 'user_role', 'user_id', 'current_user_id', 'current_user_role' ),
 			),
 			'comment_meta'  => array(
-				'label'  => __( 'Comments', 'field-engine' ),
-				'short'  => __( 'Comment', 'field-engine' ),
+				'label'  => __( 'Comments', 'tfe-the-field-engine' ),
+				'short'  => __( 'Comment', 'tfe-the-field-engine' ),
 				'icon'   => 'comment',
-				'desc'   => __( 'Adds fields to the comment edit screen.', 'field-engine' ),
+				'desc'   => __( 'Adds fields to the comment edit screen.', 'tfe-the-field-engine' ),
 				'params' => array( 'current_user_id', 'current_user_role' ),
 			),
 			'nav_menu_item' => array(
-				'label'  => __( 'Menu Items', 'field-engine' ),
-				'short'  => __( 'Menu item', 'field-engine' ),
+				'label'  => __( 'Menu Items', 'tfe-the-field-engine' ),
+				'short'  => __( 'Menu item', 'tfe-the-field-engine' ),
 				'icon'   => 'menu',
-				'desc'   => __( 'Adds fields to every item in Appearance → Menus.', 'field-engine' ),
+				'desc'   => __( 'Adds fields to every item in Appearance → Menus.', 'tfe-the-field-engine' ),
 				'params' => array( 'current_user_id', 'current_user_role' ),
 			),
 			'theme_options' => array(
-				'label'  => __( 'Options Page', 'field-engine' ),
-				'short'  => __( 'Options page', 'field-engine' ),
+				'label'  => __( 'Options Page', 'tfe-the-field-engine' ),
+				'short'  => __( 'Options page', 'tfe-the-field-engine' ),
 				'icon'   => 'window',
-				'desc'   => __( 'Creates a new admin page for site-wide settings.', 'field-engine' ),
+				'desc'   => __( 'Creates a new admin page for site-wide settings.', 'tfe-the-field-engine' ),
 				'params' => array( 'options_page', 'current_user_id', 'current_user_role' ),
 			),
 			'block'         => array(
-				'label'  => __( 'Gutenberg Block', 'field-engine' ),
-				'short'  => __( 'Block', 'field-engine' ),
+				'label'  => __( 'Gutenberg Block', 'tfe-the-field-engine' ),
+				'short'  => __( 'Block', 'tfe-the-field-engine' ),
 				'icon'   => 'blocks',
-				'desc'   => __( 'Turns the field group into a block in the block editor.', 'field-engine' ),
+				'desc'   => __( 'Turns the field group into a block in the block editor.', 'tfe-the-field-engine' ),
 				'params' => array( 'block' ),
 			),
 		);
@@ -81,12 +81,12 @@ class TFENG_Location {
 			$roles[ $slug ] = translate_user_role( $name );
 		}
 
-		$templates = array( 'default' => __( 'Default template', 'field-engine' ) );
+		$templates = array( 'default' => __( 'Default template', 'tfe-the-field-engine' ) );
 		foreach ( wp_get_theme()->get_page_templates() as $file => $name ) {
 			$templates[ $file ] = $name;
 		}
 
-		$formats             = array( 'standard' => __( 'Standard', 'field-engine' ) );
+		$formats             = array( 'standard' => __( 'Standard', 'tfe-the-field-engine' ) );
 		$format_strings      = function_exists( 'get_post_format_strings' ) ? get_post_format_strings() : array();
 		foreach ( $format_strings as $slug => $name ) {
 			if ( 'standard' !== $slug ) {
@@ -99,10 +99,10 @@ class TFENG_Location {
 			$object = get_post_status_object( $status );
 			$statuses[ $status ] = $object ? $object->label : $status;
 		}
-		$statuses['auto-draft'] = __( 'New (not saved yet)', 'field-engine' );
+		$statuses['auto-draft'] = __( 'New (not saved yet)', 'tfe-the-field-engine' );
 
 		// Blocks already registered on this site (theme, other plugins), so a group can take over one by name.
-		$blocks = array( '' => __( 'All', 'field-engine' ) );
+		$blocks = array( '' => __( 'All', 'tfe-the-field-engine' ) );
 		if ( class_exists( 'WP_Block_Type_Registry' ) ) {
 			foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type ) {
 				if ( 0 === strpos( $name, 'core/' ) || 0 === strpos( $name, 'core-embed/' ) || 0 === strpos( $name, 'carbon-fields/' ) ) {
@@ -141,125 +141,125 @@ class TFENG_Location {
 
 		return array(
 			'post_type'         => array(
-				'label'     => __( 'Post Type', 'field-engine' ),
+				'label'     => __( 'Post Type', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => TFENG_Field_Types::post_type_options(),
 			),
 			'post_status'       => array(
-				'label'     => __( 'Post Status', 'field-engine' ),
+				'label'     => __( 'Post Status', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => $statuses,
 			),
 			'post_category'     => array(
-				'label'     => __( 'Post Category', 'field-engine' ),
+				'label'     => __( 'Post Category', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => $categories,
 			),
 			'page_template'     => array(
-				'label'     => __( 'Page Template', 'field-engine' ),
+				'label'     => __( 'Page Template', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => $templates,
 			),
 			'page_type'         => array(
-				'label'     => __( 'Page Type', 'field-engine' ),
+				'label'     => __( 'Page Type', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => array(
-					'front_page' => __( 'Front Page', 'field-engine' ),
-					'posts_page' => __( 'Posts Page', 'field-engine' ),
-					'top_level'  => __( 'Top Level Page (no parent)', 'field-engine' ),
-					'child'      => __( 'Child Page (has parent)', 'field-engine' ),
+					'front_page' => __( 'Front Page', 'tfe-the-field-engine' ),
+					'posts_page' => __( 'Posts Page', 'tfe-the-field-engine' ),
+					'top_level'  => __( 'Top Level Page (no parent)', 'tfe-the-field-engine' ),
+					'child'      => __( 'Child Page (has parent)', 'tfe-the-field-engine' ),
 				),
 			),
 			'page_id'           => array(
-				'label'     => __( 'Page', 'field-engine' ),
+				'label'     => __( 'Page', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'number',
 			),
 			'block'             => array(
-				'label'     => __( 'Block', 'field-engine' ),
+				'label'     => __( 'Block', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => $blocks,
 			),
 			'options_page'      => array(
-				'label'     => __( 'Options Page', 'field-engine' ),
+				'label'     => __( 'Options Page', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
-				'options'   => TFENG_Options_Pages::choices() ? TFENG_Options_Pages::choices() : array( '' => __( 'No options pages yet', 'field-engine' ) ),
+				'options'   => TFENG_Options_Pages::choices() ? TFENG_Options_Pages::choices() : array( '' => __( 'No options pages yet', 'tfe-the-field-engine' ) ),
 			),
 			'current_user_id'   => array(
-				'label'     => __( 'Current User', 'field-engine' ),
+				'label'     => __( 'Current User', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'number',
 			),
 			'post_template'     => array(
-				'label'     => __( 'Post Template', 'field-engine' ),
+				'label'     => __( 'Post Template', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => $templates,
 			),
 			'post_format'       => array(
-				'label'     => __( 'Post Format', 'field-engine' ),
+				'label'     => __( 'Post Format', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => $formats,
 			),
 			'post_term'         => array(
-				'label'     => __( 'Post Taxonomy', 'field-engine' ),
+				'label'     => __( 'Post Taxonomy', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'text',
-				'hint'      => __( 'taxonomy:term-slug, e.g. category:news', 'field-engine' ),
+				'hint'      => __( 'taxonomy:term-slug, e.g. category:news', 'tfe-the-field-engine' ),
 				'suggest'   => $term_suggestions,
 			),
 			'post_id'           => array(
-				'label'     => __( 'Post', 'field-engine' ),
+				'label'     => __( 'Post', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'number',
 			),
 			'post_parent_id'    => array(
-				'label'     => __( 'Page Parent', 'field-engine' ),
+				'label'     => __( 'Page Parent', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'number',
 			),
 			'post_ancestor_id'  => array(
-				'label'     => __( 'Page Ancestor', 'field-engine' ),
+				'label'     => __( 'Page Ancestor', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'number',
 			),
 			'post_level'        => array(
-				'label'     => __( 'Page Depth (1 = top level)', 'field-engine' ),
+				'label'     => __( 'Page Depth (1 = top level)', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_NUM,
 				'kind'      => 'number',
 			),
 			'term_taxonomy'     => array(
-				'label'     => __( 'Taxonomy', 'field-engine' ),
+				'label'     => __( 'Taxonomy', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => TFENG_Field_Types::taxonomy_options(),
 			),
 			'term_level'        => array(
-				'label'     => __( 'Term Depth (1 = top level)', 'field-engine' ),
+				'label'     => __( 'Term Depth (1 = top level)', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_NUM,
 				'kind'      => 'number',
 			),
 			'user_role'         => array(
-				'label'     => __( 'User Role', 'field-engine' ),
+				'label'     => __( 'User Role', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => $roles,
 			),
 			'user_id'           => array(
-				'label'     => __( 'User', 'field-engine' ),
+				'label'     => __( 'User', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'number',
 			),
 			'current_user_role' => array(
-				'label'     => __( 'Current User Role', 'field-engine' ),
+				'label'     => __( 'Current User Role', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
 				'options'   => $roles,
@@ -272,16 +272,16 @@ class TFENG_Location {
 	 */
 	public static function parent_menus() {
 		return array(
-			''                         => __( 'None — top-level menu item', 'field-engine' ),
-			'index.php'                => __( 'Dashboard', 'field-engine' ),
-			'edit.php'                 => __( 'Posts', 'field-engine' ),
-			'upload.php'               => __( 'Media', 'field-engine' ),
-			'edit.php?post_type=page'  => __( 'Pages', 'field-engine' ),
-			'themes.php'               => __( 'Appearance', 'field-engine' ),
-			'plugins.php'              => __( 'Plugins', 'field-engine' ),
-			'users.php'                => __( 'Users', 'field-engine' ),
-			'tools.php'                => __( 'Tools', 'field-engine' ),
-			'options-general.php'      => __( 'Settings', 'field-engine' ),
+			''                         => __( 'None — top-level menu item', 'tfe-the-field-engine' ),
+			'index.php'                => __( 'Dashboard', 'tfe-the-field-engine' ),
+			'edit.php'                 => __( 'Posts', 'tfe-the-field-engine' ),
+			'upload.php'               => __( 'Media', 'tfe-the-field-engine' ),
+			'edit.php?post_type=page'  => __( 'Pages', 'tfe-the-field-engine' ),
+			'themes.php'               => __( 'Appearance', 'tfe-the-field-engine' ),
+			'plugins.php'              => __( 'Plugins', 'tfe-the-field-engine' ),
+			'users.php'                => __( 'Users', 'tfe-the-field-engine' ),
+			'tools.php'                => __( 'Tools', 'tfe-the-field-engine' ),
+			'options-general.php'      => __( 'Settings', 'tfe-the-field-engine' ),
 		);
 	}
 
@@ -321,7 +321,7 @@ class TFENG_Location {
 		}
 
 		if ( 'block' === $type && ! $location ) {
-			return __( 'Gutenberg block', 'field-engine' );
+			return __( 'Gutenberg block', 'tfe-the-field-engine' );
 		}
 
 		if ( 'theme_options' === $type && ! $location ) {
@@ -330,8 +330,8 @@ class TFENG_Location {
 			$parent  = isset( $opts['parent'] ) && isset( $parents[ $opts['parent'] ] ) ? $parents[ $opts['parent'] ] : '';
 			return $parent && ! empty( $opts['parent'] )
 				/* translators: %s: parent admin menu name */
-				? sprintf( __( 'Options page under %s', 'field-engine' ), $parent )
-				: __( 'Options page (top-level menu)', 'field-engine' );
+				? sprintf( __( 'Options page under %s', 'tfe-the-field-engine' ), $parent )
+				: __( 'Options page (top-level menu)', 'tfe-the-field-engine' );
 		}
 
 		$params = self::params();
@@ -356,9 +356,9 @@ class TFENG_Location {
 
 		if ( ! $sets ) {
 			return ! empty( $containers[ $type ]['rules_required'] )
-				? __( 'Not shown anywhere (add a location rule)', 'field-engine' )
+				? __( 'Not shown anywhere (add a location rule)', 'tfe-the-field-engine' )
 				/* translators: %s: container type, e.g. "Users" */
-				: sprintf( __( 'All %s', 'field-engine' ), strtolower( $containers[ $type ]['label'] ) );
+				: sprintf( __( 'All %s', 'tfe-the-field-engine' ), strtolower( $containers[ $type ]['label'] ) );
 		}
 
 		return implode( ' — or — ', $sets );

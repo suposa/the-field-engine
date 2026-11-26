@@ -66,17 +66,17 @@ class TFENG_Screen {
 				'hasMapKey'   => (bool) apply_filters( 'carbon_fields_map_field_api_key', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the bundled Carbon Fields library's own filter; it also reads the key a theme or plugin supplies.
 				'toolsUrl'    => current_user_can( 'manage_options' ) ? admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . TFENG_Tools::PAGE_SLUG ) : '',
 				'text'        => array(
-					'choose'    => __( 'Choose an icon', 'field-engine' ),
-					'search'    => __( 'Search icons', 'field-engine' ),
-					'clear'     => __( 'Clear icon', 'field-engine' ),
-					'clearDate' => __( 'Clear date', 'field-engine' ),
-					'none'      => __( 'No icons found', 'field-engine' ),
-					'all'       => __( 'All', 'field-engine' ),
-					'dash'      => __( 'Dashicons', 'field-engine' ),
-					'fa'        => __( 'Font Awesome', 'field-engine' ),
-					'more'      => __( 'Show more', 'field-engine' ),
-					'mapNoKey'  => __( 'Google Maps needs an API key before it can show the map.', 'field-engine' ),
-					'mapAddKey' => __( 'Add your key under Tools & Settings.', 'field-engine' ),
+					'choose'    => __( 'Choose an icon', 'tfe-the-field-engine' ),
+					'search'    => __( 'Search icons', 'tfe-the-field-engine' ),
+					'clear'     => __( 'Clear icon', 'tfe-the-field-engine' ),
+					'clearDate' => __( 'Clear date', 'tfe-the-field-engine' ),
+					'none'      => __( 'No icons found', 'tfe-the-field-engine' ),
+					'all'       => __( 'All', 'tfe-the-field-engine' ),
+					'dash'      => __( 'Dashicons', 'tfe-the-field-engine' ),
+					'fa'        => __( 'Font Awesome', 'tfe-the-field-engine' ),
+					'more'      => __( 'Show more', 'tfe-the-field-engine' ),
+					'mapNoKey'  => __( 'Google Maps needs an API key before it can show the map.', 'tfe-the-field-engine' ),
+					'mapAddKey' => __( 'Add your key under Tools & Settings.', 'tfe-the-field-engine' ),
 				),
 			)
 		);
@@ -89,19 +89,19 @@ class TFENG_Screen {
 	 */
 	public static function hide_options() {
 		return array(
-			'editor'          => array( __( 'Content editor', 'field-engine' ), 'support', 'editor' ),
-			'excerpt'         => array( __( 'Excerpt', 'field-engine' ), 'support', 'excerpt' ),
-			'discussion'      => array( __( 'Discussion', 'field-engine' ), 'support', 'trackbacks' ),
-			'comments'        => array( __( 'Comments', 'field-engine' ), 'support', 'comments' ),
-			'revisions'       => array( __( 'Revisions', 'field-engine' ), 'support', 'revisions' ),
-			'slug'            => array( __( 'Slug', 'field-engine' ), 'box', 'slugdiv' ),
-			'author'          => array( __( 'Author', 'field-engine' ), 'support', 'author' ),
-			'format'          => array( __( 'Format', 'field-engine' ), 'support', 'post-formats' ),
-			'page_attributes' => array( __( 'Page attributes', 'field-engine' ), 'support', 'page-attributes' ),
-			'featured_image'  => array( __( 'Featured image', 'field-engine' ), 'support', 'thumbnail' ),
-			'categories'      => array( __( 'Categories', 'field-engine' ), 'box', 'categorydiv' ),
-			'tags'            => array( __( 'Tags', 'field-engine' ), 'box', 'tagsdiv-post_tag' ),
-			'custom_fields'   => array( __( 'Custom fields', 'field-engine' ), 'support', 'custom-fields' ),
+			'editor'          => array( __( 'Content editor', 'tfe-the-field-engine' ), 'support', 'editor' ),
+			'excerpt'         => array( __( 'Excerpt', 'tfe-the-field-engine' ), 'support', 'excerpt' ),
+			'discussion'      => array( __( 'Discussion', 'tfe-the-field-engine' ), 'support', 'trackbacks' ),
+			'comments'        => array( __( 'Comments', 'tfe-the-field-engine' ), 'support', 'comments' ),
+			'revisions'       => array( __( 'Revisions', 'tfe-the-field-engine' ), 'support', 'revisions' ),
+			'slug'            => array( __( 'Slug', 'tfe-the-field-engine' ), 'box', 'slugdiv' ),
+			'author'          => array( __( 'Author', 'tfe-the-field-engine' ), 'support', 'author' ),
+			'format'          => array( __( 'Format', 'tfe-the-field-engine' ), 'support', 'post-formats' ),
+			'page_attributes' => array( __( 'Page attributes', 'tfe-the-field-engine' ), 'support', 'page-attributes' ),
+			'featured_image'  => array( __( 'Featured image', 'tfe-the-field-engine' ), 'support', 'thumbnail' ),
+			'categories'      => array( __( 'Categories', 'tfe-the-field-engine' ), 'box', 'categorydiv' ),
+			'tags'            => array( __( 'Tags', 'tfe-the-field-engine' ), 'box', 'tagsdiv-post_tag' ),
+			'custom_fields'   => array( __( 'Custom fields', 'tfe-the-field-engine' ), 'support', 'custom-fields' ),
 		);
 	}
 

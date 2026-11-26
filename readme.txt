@@ -75,7 +75,7 @@ This plugin does not contact any external service by itself. The one exception i
 
 == Installation ==
 
-1. Upload the `field-engine` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
+1. Upload the `tfe-the-field-engine` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
 2. Activate **TFE – The Field Engine** on the Plugins screen.
 3. Open **The Field Engine → Add New Field Group** to build your first group.
 

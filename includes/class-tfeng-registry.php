@@ -25,7 +25,7 @@ class TFENG_Registry {
 	 * in the admin with the same key wins, so a synced copy never shows twice.
 	 */
 	public static function add_local( array $config ) {
-		$title           = isset( $config['title'] ) ? sanitize_text_field( $config['title'] ) : __( 'Field Group', 'field-engine' );
+		$title           = isset( $config['title'] ) ? sanitize_text_field( $config['title'] ) : __( 'Field Group', 'tfe-the-field-engine' );
 		$config          = TFENG_Sanitizer::group( $config );
 		$config['id']    = 0;
 		$config['title'] = $title;
@@ -99,7 +99,7 @@ class TFENG_Registry {
 		foreach ( $posts as $post ) {
 			$config          = self::get_config( $post->ID );
 			$config['id']    = (int) $post->ID;
-			$config['title'] = '' !== trim( $post->post_title ) ? $post->post_title : __( 'Field Group', 'field-engine' );
+			$config['title'] = '' !== trim( $post->post_title ) ? $post->post_title : __( 'Field Group', 'tfe-the-field-engine' );
 			$groups[]        = $config;
 		}
 		// "Order No." decides which box comes first on a screen; ties keep creation order.

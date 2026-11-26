@@ -356,7 +356,7 @@
 		if (siblings.some(function (s) { return s !== f && s.type !== 'tab' && s.name === f.name; })) {
 			return 'Another field on this level already uses this name.';
 		}
-		if (depth > 0 && D.reserved.indexOf(f.name) !== -1) return '"' + f.name + '" is reserved by Carbon Fields inside repeaters.';
+		if (depth > 0 && D.reserved.indexOf(f.name) !== -1) return '"' + f.name + '" is reserved inside repeaters.';
 		if (depth === 0 && WP_RESERVED.indexOf(f.name) !== -1) return '"' + f.name + '" collides with a WordPress internal meta key.';
 		return '';
 	}
@@ -751,7 +751,7 @@
 					{ key: 'the', label: 'Print the value', code: "tfeng_the_field( '" + n + "' )" },
 					{ key: 'short', label: 'Shortcode', code: '[tfeng_field name="' + n + '"]' }
 				];
-				if (this.usageLong) out.push({ key: 'native', label: 'Carbon Fields function', code: this.usageLong });
+				if (this.usageLong) out.push({ key: 'native', label: 'Native function', code: this.usageLong });
 				return out;
 			},
 			usageLong: function () {

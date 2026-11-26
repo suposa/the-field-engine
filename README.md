@@ -12,7 +12,7 @@ group is registered as a real Carbon Fields container, so you get Carbon Fields'
 
 ## Install
 
-1. Copy the `field-engine` folder into `wp-content/plugins/` (it already contains `vendor/` with Carbon Fields 3.6).
+1. Copy the `tfe-the-field-engine` folder into `wp-content/plugins/` (it already contains `vendor/` with Carbon Fields 3.6).
 2. Activate **TFE – The Field Engine**.
 3. A new **The Field Engine** menu appears in the admin.
 
@@ -131,7 +131,7 @@ Each field panel shows the exact snippet to copy.
 ## Structure
 
 ```
-field-engine.php               bootstrap
+tfe-the-field-engine.php             bootstrap
 includes/
   class-tfeng-field-types.php      single schema driving the UI, sanitizer and mapping
   class-tfeng-location.php         container types & location rules

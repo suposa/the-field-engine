@@ -62,7 +62,7 @@ class TFENG_Validator {
 				$value = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
 				if ( $rule['required'] && ! $rule['conditional'] && ! $present ) {
 					/* translators: %s: field label */
-					$errors[] = sprintf( __( '%s is required.', 'field-engine' ), $rule['label'] );
+					$errors[] = sprintf( __( '%s is required.', 'tfe-the-field-engine' ), $rule['label'] );
 					continue;
 				}
 				if ( '' === $value ) {
@@ -141,32 +141,32 @@ class TFENG_Validator {
 
 		if ( 'email' === $rule['input_type'] && ! is_email( $value ) ) {
 			/* translators: %s: field label */
-			return sprintf( __( '%s must be a valid email address.', 'field-engine' ), $label );
+			return sprintf( __( '%s must be a valid email address.', 'tfe-the-field-engine' ), $label );
 		}
 		if ( 'url' === $rule['input_type'] ) {
 			$parts = wp_parse_url( $value );
 			if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
 				/* translators: %s: field label */
-				return sprintf( __( '%s must be a valid URL.', 'field-engine' ), $label );
+				return sprintf( __( '%s must be a valid URL.', 'tfe-the-field-engine' ), $label );
 			}
 		}
 		if ( 'number' === $rule['input_type'] || 'range' === $rule['type'] ) {
 			if ( ! is_numeric( $value ) ) {
 				/* translators: %s: field label */
-				return sprintf( __( '%s must be a number.', 'field-engine' ), $label );
+				return sprintf( __( '%s must be a number.', 'tfe-the-field-engine' ), $label );
 			}
 			if ( is_numeric( $rule['min'] ) && $value + 0 < $rule['min'] ) {
 				/* translators: 1: field label, 2: minimum value */
-				return sprintf( __( '%1$s must be at least %2$s.', 'field-engine' ), $label, $rule['min'] );
+				return sprintf( __( '%1$s must be at least %2$s.', 'tfe-the-field-engine' ), $label, $rule['min'] );
 			}
 			if ( is_numeric( $rule['max'] ) && $value + 0 > $rule['max'] ) {
 				/* translators: 1: field label, 2: maximum value */
-				return sprintf( __( '%1$s must be at most %2$s.', 'field-engine' ), $label, $rule['max'] );
+				return sprintf( __( '%1$s must be at most %2$s.', 'tfe-the-field-engine' ), $label, $rule['max'] );
 			}
 		}
 		if ( $rule['maxlength'] > 0 && mb_strlen( $value ) > $rule['maxlength'] ) {
 			/* translators: 1: field label, 2: maximum number of characters */
-			return sprintf( __( '%1$s must be at most %2$d characters.', 'field-engine' ), $label, $rule['maxlength'] );
+			return sprintf( __( '%1$s must be at most %2$d characters.', 'tfe-the-field-engine' ), $label, $rule['maxlength'] );
 		}
 		return '';
 	}
@@ -254,7 +254,7 @@ class TFENG_Validator {
 		wp_send_json_success(
 			array(
 				'errors' => self::take(),
-				'title'  => __( 'The field values were not saved:', 'field-engine' ),
+				'title'  => __( 'The field values were not saved:', 'tfe-the-field-engine' ),
 			)
 		);
 	}
@@ -269,7 +269,7 @@ class TFENG_Validator {
 		if ( ! $errors ) {
 			return;
 		}
-		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'The field values were not saved:', 'field-engine' ) . '</strong></p><ul style="list-style:disc;margin-left:20px">';
+		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'The field values were not saved:', 'tfe-the-field-engine' ) . '</strong></p><ul style="list-style:disc;margin-left:20px">';
 		foreach ( $errors as $error ) {
 			echo '<li>' . esc_html( $error ) . '</li>';
 		}

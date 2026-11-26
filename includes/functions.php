@@ -333,7 +333,7 @@ function tfeng_format_field( $name, $source = null ) {
 	}
 
 	if ( 'true_false' === $type ) {
-		return $value ? esc_html__( 'Yes', 'field-engine' ) : esc_html__( 'No', 'field-engine' );
+		return $value ? esc_html__( 'Yes', 'tfe-the-field-engine' ) : esc_html__( 'No', 'tfe-the-field-engine' );
 	}
 	if ( 'link' === $type && is_array( $value ) ) {
 		$text = '' !== $value['title'] ? $value['title'] : $value['url'];

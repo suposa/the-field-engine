@@ -30,16 +30,16 @@ class TFENG_Content_Types {
 			'post_type' => array(
 				'option'   => 'tfeng_post_types',
 				'page'     => 'tfeng-post-types',
-				'title'    => __( 'Post Types', 'field-engine' ),
-				'singular' => __( 'Post Type', 'field-engine' ),
+				'title'    => __( 'Post Types', 'tfe-the-field-engine' ),
+				'singular' => __( 'Post Type', 'tfe-the-field-engine' ),
 				'max_key'  => 20,
 				'example'  => array( 'Movies', 'Movie', 'movie' ),
 			),
 			'taxonomy'  => array(
 				'option'   => 'tfeng_taxonomies',
 				'page'     => 'tfeng-taxonomies',
-				'title'    => __( 'Taxonomies', 'field-engine' ),
-				'singular' => __( 'Taxonomy', 'field-engine' ),
+				'title'    => __( 'Taxonomies', 'tfe-the-field-engine' ),
+				'singular' => __( 'Taxonomy', 'tfe-the-field-engine' ),
 				'max_key'  => 32,
 				'example'  => array( 'Genres', 'Genre', 'genre' ),
 			),
@@ -53,27 +53,27 @@ class TFENG_Content_Types {
 	public static function settings( $kind ) {
 		if ( 'taxonomy' === $kind ) {
 			return array(
-				'post_types'        => array( __( 'Post types', 'field-engine' ), 'checks', array( 'post' ), __( 'Content this taxonomy groups.', 'field-engine' ), 'post_types' ),
-				'hierarchical'      => array( __( 'Hierarchical', 'field-engine' ), 'checkbox', true, __( 'Terms can have parents, like categories. Off works like tags.', 'field-engine' ) ),
-				'public'            => array( __( 'Public', 'field-engine' ), 'checkbox', true, __( 'Visible on the front end and in the admin.', 'field-engine' ) ),
-				'show_in_rest'      => array( __( 'Show in REST API', 'field-engine' ), 'checkbox', true, __( 'Needed for the block editor panel.', 'field-engine' ) ),
-				'show_admin_column' => array( __( 'Show admin column', 'field-engine' ), 'checkbox', true, __( 'Adds a column with the terms to the post list.', 'field-engine' ) ),
-				'rewrite_slug'      => array( __( 'URL slug', 'field-engine' ), 'text', '', __( 'Defaults to the key.', 'field-engine' ) ),
-				'description'       => array( __( 'Description', 'field-engine' ), 'textarea', '', '' ),
+				'post_types'        => array( __( 'Post types', 'tfe-the-field-engine' ), 'checks', array( 'post' ), __( 'Content this taxonomy groups.', 'tfe-the-field-engine' ), 'post_types' ),
+				'hierarchical'      => array( __( 'Hierarchical', 'tfe-the-field-engine' ), 'checkbox', true, __( 'Terms can have parents, like categories. Off works like tags.', 'tfe-the-field-engine' ) ),
+				'public'            => array( __( 'Public', 'tfe-the-field-engine' ), 'checkbox', true, __( 'Visible on the front end and in the admin.', 'tfe-the-field-engine' ) ),
+				'show_in_rest'      => array( __( 'Show in REST API', 'tfe-the-field-engine' ), 'checkbox', true, __( 'Needed for the block editor panel.', 'tfe-the-field-engine' ) ),
+				'show_admin_column' => array( __( 'Show admin column', 'tfe-the-field-engine' ), 'checkbox', true, __( 'Adds a column with the terms to the post list.', 'tfe-the-field-engine' ) ),
+				'rewrite_slug'      => array( __( 'URL slug', 'tfe-the-field-engine' ), 'text', '', __( 'Defaults to the key.', 'tfe-the-field-engine' ) ),
+				'description'       => array( __( 'Description', 'tfe-the-field-engine' ), 'textarea', '', '' ),
 			);
 		}
 		return array(
-			'supports'            => array( __( 'Supports', 'field-engine' ), 'checks', array( 'title', 'editor', 'thumbnail' ), __( 'Editor features this post type has.', 'field-engine' ), 'supports' ),
-			'taxonomies'          => array( __( 'Taxonomies', 'field-engine' ), 'checks', array(), __( 'Existing taxonomies to attach.', 'field-engine' ), 'taxonomies' ),
-			'public'              => array( __( 'Public', 'field-engine' ), 'checkbox', true, __( 'Visible on the front end and in the admin.', 'field-engine' ) ),
-			'hierarchical'        => array( __( 'Hierarchical', 'field-engine' ), 'checkbox', false, __( 'Entries can have parents, like pages.', 'field-engine' ) ),
-			'has_archive'         => array( __( 'Archive page', 'field-engine' ), 'checkbox', true, __( 'A list of all entries at /slug/.', 'field-engine' ) ),
-			'show_in_rest'        => array( __( 'Show in REST API', 'field-engine' ), 'checkbox', true, __( 'Needed for the block editor.', 'field-engine' ) ),
-			'exclude_from_search' => array( __( 'Exclude from search', 'field-engine' ), 'checkbox', false, '' ),
-			'menu_icon'           => array( __( 'Menu icon', 'field-engine' ), 'text', 'dashicons-admin-post', __( 'A Dashicons class, e.g. dashicons-video-alt2.', 'field-engine' ) ),
-			'menu_position'       => array( __( 'Menu position', 'field-engine' ), 'number', '', __( 'e.g. 5 = below Posts, 20 = below Pages.', 'field-engine' ) ),
-			'rewrite_slug'        => array( __( 'URL slug', 'field-engine' ), 'text', '', __( 'Defaults to the key.', 'field-engine' ) ),
-			'description'         => array( __( 'Description', 'field-engine' ), 'textarea', '', '' ),
+			'supports'            => array( __( 'Supports', 'tfe-the-field-engine' ), 'checks', array( 'title', 'editor', 'thumbnail' ), __( 'Editor features this post type has.', 'tfe-the-field-engine' ), 'supports' ),
+			'taxonomies'          => array( __( 'Taxonomies', 'tfe-the-field-engine' ), 'checks', array(), __( 'Existing taxonomies to attach.', 'tfe-the-field-engine' ), 'taxonomies' ),
+			'public'              => array( __( 'Public', 'tfe-the-field-engine' ), 'checkbox', true, __( 'Visible on the front end and in the admin.', 'tfe-the-field-engine' ) ),
+			'hierarchical'        => array( __( 'Hierarchical', 'tfe-the-field-engine' ), 'checkbox', false, __( 'Entries can have parents, like pages.', 'tfe-the-field-engine' ) ),
+			'has_archive'         => array( __( 'Archive page', 'tfe-the-field-engine' ), 'checkbox', true, __( 'A list of all entries at /slug/.', 'tfe-the-field-engine' ) ),
+			'show_in_rest'        => array( __( 'Show in REST API', 'tfe-the-field-engine' ), 'checkbox', true, __( 'Needed for the block editor.', 'tfe-the-field-engine' ) ),
+			'exclude_from_search' => array( __( 'Exclude from search', 'tfe-the-field-engine' ), 'checkbox', false, '' ),
+			'menu_icon'           => array( __( 'Menu icon', 'tfe-the-field-engine' ), 'text', 'dashicons-admin-post', __( 'A Dashicons class, e.g. dashicons-video-alt2.', 'tfe-the-field-engine' ) ),
+			'menu_position'       => array( __( 'Menu position', 'tfe-the-field-engine' ), 'number', '', __( 'e.g. 5 = below Posts, 20 = below Pages.', 'tfe-the-field-engine' ) ),
+			'rewrite_slug'        => array( __( 'URL slug', 'tfe-the-field-engine' ), 'text', '', __( 'Defaults to the key.', 'tfe-the-field-engine' ) ),
+			'description'         => array( __( 'Description', 'tfe-the-field-engine' ), 'textarea', '', '' ),
 		);
 	}
 
@@ -81,17 +81,17 @@ class TFENG_Content_Types {
 		switch ( $source ) {
 			case 'supports':
 				return array(
-					'title'           => __( 'Title', 'field-engine' ),
-					'editor'          => __( 'Editor', 'field-engine' ),
-					'thumbnail'       => __( 'Featured image', 'field-engine' ),
-					'excerpt'         => __( 'Excerpt', 'field-engine' ),
-					'author'          => __( 'Author', 'field-engine' ),
-					'comments'        => __( 'Comments', 'field-engine' ),
-					'revisions'       => __( 'Revisions', 'field-engine' ),
-					'page-attributes' => __( 'Page attributes', 'field-engine' ),
-					'custom-fields'   => __( 'Custom fields', 'field-engine' ),
-					'post-formats'    => __( 'Post formats', 'field-engine' ),
-					'trackbacks'      => __( 'Trackbacks', 'field-engine' ),
+					'title'           => __( 'Title', 'tfe-the-field-engine' ),
+					'editor'          => __( 'Editor', 'tfe-the-field-engine' ),
+					'thumbnail'       => __( 'Featured image', 'tfe-the-field-engine' ),
+					'excerpt'         => __( 'Excerpt', 'tfe-the-field-engine' ),
+					'author'          => __( 'Author', 'tfe-the-field-engine' ),
+					'comments'        => __( 'Comments', 'tfe-the-field-engine' ),
+					'revisions'       => __( 'Revisions', 'tfe-the-field-engine' ),
+					'page-attributes' => __( 'Page attributes', 'tfe-the-field-engine' ),
+					'custom-fields'   => __( 'Custom fields', 'tfe-the-field-engine' ),
+					'post-formats'    => __( 'Post formats', 'tfe-the-field-engine' ),
+					'trackbacks'      => __( 'Trackbacks', 'tfe-the-field-engine' ),
 				);
 			case 'taxonomies':
 				$out = array();
@@ -213,33 +213,33 @@ class TFENG_Content_Types {
 			'singular_name' => $one,
 			'menu_name'     => $many,
 			/* translators: %s: singular or plural name */
-			'all_items'     => $l( __( 'All %s', 'field-engine' ), $many ),
+			'all_items'     => $l( __( 'All %s', 'tfe-the-field-engine' ), $many ),
 			/* translators: %s: singular or plural name */
-			'edit_item'     => $l( __( 'Edit %s', 'field-engine' ), $one ),
+			'edit_item'     => $l( __( 'Edit %s', 'tfe-the-field-engine' ), $one ),
 			/* translators: %s: singular or plural name */
-			'view_item'     => $l( __( 'View %s', 'field-engine' ), $one ),
+			'view_item'     => $l( __( 'View %s', 'tfe-the-field-engine' ), $one ),
 			/* translators: %s: singular or plural name */
-			'add_new_item'  => $l( __( 'Add New %s', 'field-engine' ), $one ),
+			'add_new_item'  => $l( __( 'Add New %s', 'tfe-the-field-engine' ), $one ),
 			/* translators: %s: singular or plural name */
-			'new_item'      => $l( __( 'New %s', 'field-engine' ), $one ),
+			'new_item'      => $l( __( 'New %s', 'tfe-the-field-engine' ), $one ),
 			/* translators: %s: singular or plural name */
-			'search_items'  => $l( __( 'Search %s', 'field-engine' ), $many ),
+			'search_items'  => $l( __( 'Search %s', 'tfe-the-field-engine' ), $many ),
 			/* translators: %s: singular or plural name */
-			'not_found'     => $l( __( 'No %s found', 'field-engine' ), strtolower( $many ) ),
+			'not_found'     => $l( __( 'No %s found', 'tfe-the-field-engine' ), strtolower( $many ) ),
 		);
 		if ( 'taxonomy' === $kind ) {
 			/* translators: %s: singular or plural name */
-			$labels['update_item']   = $l( __( 'Update %s', 'field-engine' ), $one );
+			$labels['update_item']   = $l( __( 'Update %s', 'tfe-the-field-engine' ), $one );
 			/* translators: %s: singular or plural name */
-			$labels['new_item_name'] = $l( __( 'New %s Name', 'field-engine' ), $one );
+			$labels['new_item_name'] = $l( __( 'New %s Name', 'tfe-the-field-engine' ), $one );
 			/* translators: %s: singular or plural name */
-			$labels['parent_item']   = $l( __( 'Parent %s', 'field-engine' ), $one );
+			$labels['parent_item']   = $l( __( 'Parent %s', 'tfe-the-field-engine' ), $one );
 		} else {
-			$labels['add_new']            = __( 'Add New', 'field-engine' );
+			$labels['add_new']            = __( 'Add New', 'tfe-the-field-engine' );
 			/* translators: %s: singular or plural name */
-			$labels['not_found_in_trash'] = $l( __( 'No %s found in Trash', 'field-engine' ), strtolower( $many ) );
+			$labels['not_found_in_trash'] = $l( __( 'No %s found in Trash', 'tfe-the-field-engine' ), strtolower( $many ) );
 			/* translators: %s: singular or plural name */
-			$labels['archives']           = $l( __( '%s Archives', 'field-engine' ), $one );
+			$labels['archives']           = $l( __( '%s Archives', 'tfe-the-field-engine' ), $one );
 		}
 		return $labels;
 	}
@@ -286,14 +286,14 @@ class TFENG_Content_Types {
 	private static function kind_from_request() {
 		$kind = isset( $_REQUEST['kind'] ) ? sanitize_key( wp_unslash( $_REQUEST['kind'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( ! isset( self::kinds()[ $kind ] ) ) {
-			wp_die( esc_html__( 'Unknown content type.', 'field-engine' ) );
+			wp_die( esc_html__( 'Unknown content type.', 'tfe-the-field-engine' ) );
 		}
 		return $kind;
 	}
 
 	public static function save() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do that.', 'field-engine' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to do that.', 'tfe-the-field-engine' ), '', array( 'response' => 403 ) );
 		}
 		$kind = self::kind_from_request();
 		check_admin_referer( 'tfeng_save_' . $kind );
@@ -308,12 +308,12 @@ class TFENG_Content_Types {
 
 		$error = '';
 		if ( '' === $key || empty( $_POST['plural'] ) || empty( $_POST['singular'] ) ) {
-			$error = __( 'Please fill in the plural label, singular label and key.', 'field-engine' );
+			$error = __( 'Please fill in the plural label, singular label and key.', 'tfe-the-field-engine' );
 		} elseif ( strlen( $key ) > $k['max_key'] ) {
 			/* translators: %d: maximum number of characters */
-			$error = sprintf( __( 'The key can be at most %d characters long.', 'field-engine' ), $k['max_key'] );
+			$error = sprintf( __( 'The key can be at most %d characters long.', 'tfe-the-field-engine' ), $k['max_key'] );
 		} elseif ( '' === $orig && ( in_array( $key, self::RESERVED, true ) || isset( $items[ $key ] ) || ( 'post_type' === $kind ? post_type_exists( $key ) : taxonomy_exists( $key ) ) ) ) {
-			$error = __( 'That key is already used by WordPress or another plugin. Pick another one.', 'field-engine' );
+			$error = __( 'That key is already used by WordPress or another plugin. Pick another one.', 'tfe-the-field-engine' );
 		}
 		if ( $error ) {
 			wp_safe_redirect( self::url( $kind, array( 'tfeng_error' => rawurlencode( $error ) ) ) );
@@ -329,7 +329,7 @@ class TFENG_Content_Types {
 
 	public static function delete() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do that.', 'field-engine' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to do that.', 'tfe-the-field-engine' ), '', array( 'response' => 403 ) );
 		}
 		$kind = self::kind_from_request();
 		$key  = isset( $_GET['key'] ) ? sanitize_key( wp_unslash( $_GET['key'] ) ) : '';
@@ -354,19 +354,19 @@ class TFENG_Content_Types {
 			return array(
 				'basic' => array( 'public', 'hierarchical', 'post_types' ),
 				'tabs'  => array(
-					'general' => array( __( 'General', 'field-engine' ), array( 'description', 'show_admin_column' ) ),
-					'urls'    => array( __( 'URLs', 'field-engine' ), array( 'rewrite_slug' ) ),
-					'rest'    => array( __( 'REST API', 'field-engine' ), array( 'show_in_rest' ) ),
+					'general' => array( __( 'General', 'tfe-the-field-engine' ), array( 'description', 'show_admin_column' ) ),
+					'urls'    => array( __( 'URLs', 'tfe-the-field-engine' ), array( 'rewrite_slug' ) ),
+					'rest'    => array( __( 'REST API', 'tfe-the-field-engine' ), array( 'show_in_rest' ) ),
 				),
 			);
 		}
 		return array(
 			'basic' => array( 'public', 'hierarchical', 'taxonomies' ),
 			'tabs'  => array(
-				'general'    => array( __( 'General', 'field-engine' ), array( 'supports', 'description' ) ),
-				'visibility' => array( __( 'Visibility', 'field-engine' ), array( 'menu_icon', 'menu_position', 'exclude_from_search' ) ),
-				'urls'       => array( __( 'URLs', 'field-engine' ), array( 'has_archive', 'rewrite_slug' ) ),
-				'rest'       => array( __( 'REST API', 'field-engine' ), array( 'show_in_rest' ) ),
+				'general'    => array( __( 'General', 'tfe-the-field-engine' ), array( 'supports', 'description' ) ),
+				'visibility' => array( __( 'Visibility', 'tfe-the-field-engine' ), array( 'menu_icon', 'menu_position', 'exclude_from_search' ) ),
+				'urls'       => array( __( 'URLs', 'tfe-the-field-engine' ), array( 'has_archive', 'rewrite_slug' ) ),
+				'rest'       => array( __( 'REST API', 'tfe-the-field-engine' ), array( 'show_in_rest' ) ),
 			),
 		);
 	}
@@ -417,9 +417,9 @@ class TFENG_Content_Types {
 		echo '<div class="wrap tfeng-ct">';
 		if ( 'saved' === $notice ) {
 			/* translators: %s: Post Type / Taxonomy */
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( __( '%s saved.', 'field-engine' ), $k['singular'] ) ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( __( '%s saved.', 'tfe-the-field-engine' ), $k['singular'] ) ) . '</p></div>';
 		} elseif ( 'deleted' === $notice ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Deleted. Content that was already created is kept in the database and comes back if you add the same key again.', 'field-engine' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Deleted. Content that was already created is kept in the database and comes back if you add the same key again.', 'tfe-the-field-engine' ) . '</p></div>';
 		}
 		if ( $error ) {
 			echo '<div class="notice notice-error"><p>' . esc_html( $error ) . '</p></div>';
@@ -439,22 +439,22 @@ class TFENG_Content_Types {
 		?>
 		<div class="tfeng-ct-head">
 			<h1><?php echo esc_html( $k['title'] ); ?></h1>
-			<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add %s', 'field-engine' ), $k['singular'] ) ); ?></a>
+			<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></a>
 		</div>
 		<hr class="wp-header-end" />
 
 		<?php if ( ! $items ) : ?>
 			<div class="tfeng-ct-empty">
 				<span class="tfeng-ct-empty__icon"><span class="tfeng-i tfeng-i--lg <?php echo 'taxonomy' === $kind ? 'tfeng-i--type-taxonomy' : 'tfeng-i--page'; ?>" aria-hidden="true"></span></span>
-				<h2><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add Your First %s', 'field-engine' ), $k['singular'] ) ); ?></h2>
+				<h2><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add Your First %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></h2>
 				<p>
 					<?php
 					echo 'taxonomy' === $kind
-						? esc_html__( 'Taxonomies group content, like categories and tags do. Create one, attach it to post types, and it gets its own admin screen.', 'field-engine' )
-						: esc_html__( 'Post types are content you manage separately from posts and pages, such as movies, events or products. Create one and it gets its own admin menu.', 'field-engine' );
+						? esc_html__( 'Taxonomies group content, like categories and tags do. Create one, attach it to post types, and it gets its own admin screen.', 'tfe-the-field-engine' )
+						: esc_html__( 'Post types are content you manage separately from posts and pages, such as movies, events or products. Create one and it gets its own admin menu.', 'tfe-the-field-engine' );
 					?>
 				</p>
-				<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add %s', 'field-engine' ), $k['singular'] ) ); ?></a>
+				<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></a>
 			</div>
 			<?php
 			return;
@@ -464,11 +464,11 @@ class TFENG_Content_Types {
 			<table class="tfeng-ct-table">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( 'Label', 'field-engine' ); ?></th>
-						<th><?php esc_html_e( 'Key', 'field-engine' ); ?></th>
-						<th><?php echo 'taxonomy' === $kind ? esc_html__( 'Post Types', 'field-engine' ) : esc_html__( 'Taxonomies', 'field-engine' ); ?></th>
-						<th class="num"><?php echo 'taxonomy' === $kind ? esc_html__( 'Terms', 'field-engine' ) : esc_html__( 'Entries', 'field-engine' ); ?></th>
-						<th><?php esc_html_e( 'Status', 'field-engine' ); ?></th>
+						<th><?php esc_html_e( 'Label', 'tfe-the-field-engine' ); ?></th>
+						<th><?php esc_html_e( 'Key', 'tfe-the-field-engine' ); ?></th>
+						<th><?php echo 'taxonomy' === $kind ? esc_html__( 'Post Types', 'tfe-the-field-engine' ) : esc_html__( 'Taxonomies', 'tfe-the-field-engine' ); ?></th>
+						<th class="num"><?php echo 'taxonomy' === $kind ? esc_html__( 'Terms', 'tfe-the-field-engine' ) : esc_html__( 'Entries', 'tfe-the-field-engine' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'tfe-the-field-engine' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -495,9 +495,9 @@ class TFENG_Content_Types {
 								<div>
 									<a class="tfeng-ct-name__title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $row['plural'] ); ?></a>
 									<div class="tfeng-ct-actions">
-										<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit', 'field-engine' ); ?></a>
-										<a href="<?php echo esc_url( $list ); ?>"><?php esc_html_e( 'View items', 'field-engine' ); ?></a>
-										<a class="is-danger" href="<?php echo esc_url( $del_url ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Delete this? Existing content stays in the database.', 'field-engine' ) ); ?>');"><?php esc_html_e( 'Delete', 'field-engine' ); ?></a>
+										<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit', 'tfe-the-field-engine' ); ?></a>
+										<a href="<?php echo esc_url( $list ); ?>"><?php esc_html_e( 'View items', 'tfe-the-field-engine' ); ?></a>
+										<a class="is-danger" href="<?php echo esc_url( $del_url ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Delete this? Existing content stays in the database.', 'tfe-the-field-engine' ) ); ?>');"><?php esc_html_e( 'Delete', 'tfe-the-field-engine' ); ?></a>
 									</div>
 								</div>
 							</div>
@@ -511,7 +511,7 @@ class TFENG_Content_Types {
 							<?php endif; ?>
 						</td>
 						<td class="num"><a href="<?php echo esc_url( $list ); ?>"><?php echo (int) $count; ?></a></td>
-						<td><span class="tfeng-status<?php echo $row['active'] ? ' tfeng-status--on' : ''; ?>"><?php echo $row['active'] ? esc_html__( 'Active', 'field-engine' ) : esc_html__( 'Inactive', 'field-engine' ); ?></span></td>
+						<td><span class="tfeng-status<?php echo $row['active'] ? ' tfeng-status--on' : ''; ?>"><?php echo $row['active'] ? esc_html__( 'Active', 'tfe-the-field-engine' ) : esc_html__( 'Inactive', 'tfe-the-field-engine' ); ?></span></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>
@@ -530,7 +530,7 @@ class TFENG_Content_Types {
 		}
 		$sections = self::sections( $kind );
 		/* translators: %s: Post Type / Taxonomy */
-		$heading = sprintf( $edit ? __( 'Edit %s', 'field-engine' ) : __( 'Add New %s', 'field-engine' ), $k['singular'] );
+		$heading = sprintf( $edit ? __( 'Edit %s', 'tfe-the-field-engine' ) : __( 'Add New %s', 'tfe-the-field-engine' ), $k['singular'] );
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tfeng-ct-form">
 			<input type="hidden" name="action" value="tfeng_save_content_type" />
@@ -541,32 +541,32 @@ class TFENG_Content_Types {
 			<div class="tfeng-ct-head">
 				<a class="tfeng-ct-back" href="<?php echo esc_url( self::url( $kind ) ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--chevron-left" aria-hidden="true"></span><?php echo esc_html( $k['title'] ); ?></a>
 				<h1><?php echo esc_html( $heading ); ?></h1>
-				<button type="submit" class="tfeng-ct-btn tfeng-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'field-engine' ) : esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Save %s', 'field-engine' ), $k['singular'] ) ); ?></button>
+				<button type="submit" class="tfeng-ct-btn tfeng-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'tfe-the-field-engine' ) : esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Save %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></button>
 			</div>
 			<hr class="wp-header-end" />
 
 			<div class="tfeng-ct-card">
-				<div class="tfeng-ct-card__head"><span class="tfeng-i tfeng-i--settings" aria-hidden="true"></span><h2><?php esc_html_e( 'Basic Settings', 'field-engine' ); ?></h2></div>
+				<div class="tfeng-ct-card__head"><span class="tfeng-i tfeng-i--settings" aria-hidden="true"></span><h2><?php esc_html_e( 'Basic Settings', 'tfe-the-field-engine' ); ?></h2></div>
 				<div class="tfeng-ct-card__body">
 					<div class="tfeng-ct-names">
 						<div class="tfeng-ct-field">
-							<label class="tfeng-ct-field__label" for="tfeng-ct-plural"><?php esc_html_e( 'Plural Label', 'field-engine' ); ?> <span class="req">*</span></label>
+							<label class="tfeng-ct-field__label" for="tfeng-ct-plural"><?php esc_html_e( 'Plural Label', 'tfe-the-field-engine' ); ?> <span class="req">*</span></label>
 							<input type="text" id="tfeng-ct-plural" name="plural" value="<?php echo esc_attr( $item['plural'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][0] ); ?>" required />
 						</div>
 						<div class="tfeng-ct-field">
-							<label class="tfeng-ct-field__label" for="tfeng-ct-singular"><?php esc_html_e( 'Singular Label', 'field-engine' ); ?> <span class="req">*</span></label>
+							<label class="tfeng-ct-field__label" for="tfeng-ct-singular"><?php esc_html_e( 'Singular Label', 'tfe-the-field-engine' ); ?> <span class="req">*</span></label>
 							<input type="text" id="tfeng-ct-singular" name="singular" value="<?php echo esc_attr( $item['singular'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][1] ); ?>" required />
 						</div>
 						<div class="tfeng-ct-field">
-							<label class="tfeng-ct-field__label" for="tfeng-ct-key"><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( '%s Key', 'field-engine' ), $k['singular'] ) ); ?> <span class="req">*</span></label>
+							<label class="tfeng-ct-field__label" for="tfeng-ct-key"><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( '%s Key', 'tfe-the-field-engine' ), $k['singular'] ) ); ?> <span class="req">*</span></label>
 							<input type="text" id="tfeng-ct-key" class="code" name="key" value="<?php echo esc_attr( $item['key'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][2] ); ?>" maxlength="<?php echo (int) $k['max_key']; ?>" <?php disabled( (bool) $edit ); ?> />
 							<p class="tfeng-ct-field__help">
 								<?php
 								echo esc_html(
 									$edit
-										? __( 'The key cannot be changed once created.', 'field-engine' )
+										? __( 'The key cannot be changed once created.', 'tfe-the-field-engine' )
 										/* translators: %d: maximum characters */
-										: sprintf( __( 'Lowercase letters, numbers and underscores, max %d characters.', 'field-engine' ), $k['max_key'] )
+										: sprintf( __( 'Lowercase letters, numbers and underscores, max %d characters.', 'tfe-the-field-engine' ), $k['max_key'] )
 								);
 								?>
 							</p>
@@ -581,8 +581,8 @@ class TFENG_Content_Types {
 						}
 						?>
 						<div class="tfeng-ct-field tfeng-ct-field--checkbox">
-							<label class="tfeng-switch"><input type="checkbox" name="active" value="1" <?php checked( ! empty( $item['active'] ) ); ?> /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text"><?php esc_html_e( 'Active', 'field-engine' ); ?></span></label>
-							<p class="tfeng-ct-field__help"><?php esc_html_e( 'Off keeps the settings but does not register it.', 'field-engine' ); ?></p>
+							<label class="tfeng-switch"><input type="checkbox" name="active" value="1" <?php checked( ! empty( $item['active'] ) ); ?> /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text"><?php esc_html_e( 'Active', 'tfe-the-field-engine' ); ?></span></label>
+							<p class="tfeng-ct-field__help"><?php esc_html_e( 'Off keeps the settings but does not register it.', 'tfe-the-field-engine' ); ?></p>
 						</div>
 					</div>
 					<?php
@@ -596,7 +596,7 @@ class TFENG_Content_Types {
 			</div>
 
 			<div class="tfeng-ct-card">
-				<div class="tfeng-ct-card__head"><span class="tfeng-i tfeng-i--sliders" aria-hidden="true"></span><h2><?php esc_html_e( 'Advanced Settings', 'field-engine' ); ?></h2></div>
+				<div class="tfeng-ct-card__head"><span class="tfeng-i tfeng-i--sliders" aria-hidden="true"></span><h2><?php esc_html_e( 'Advanced Settings', 'tfe-the-field-engine' ); ?></h2></div>
 				<div class="tfeng-ct-tabs" role="tablist">
 					<?php $first = true; ?>
 					<?php foreach ( $sections['tabs'] as $tab => $t ) : ?>
@@ -618,7 +618,7 @@ class TFENG_Content_Types {
 			</div>
 
 			<div class="tfeng-ct-foot">
-				<button type="submit" class="tfeng-ct-btn tfeng-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'field-engine' ) : esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Save %s', 'field-engine' ), $k['singular'] ) ); ?></button>
+				<button type="submit" class="tfeng-ct-btn tfeng-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'tfe-the-field-engine' ) : esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Save %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></button>
 			</div>
 		</form>
 		<?php

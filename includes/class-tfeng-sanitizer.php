@@ -270,7 +270,7 @@ class TFENG_Sanitizer {
 
 		if ( 'tab' === $type ) {
 			if ( '' === $label ) {
-				$label = __( 'Tab', 'field-engine' );
+				$label = __( 'Tab', 'tfe-the-field-engine' );
 			}
 			$name = 'tab';
 		} elseif ( '' === $name || ( $depth > 0 && in_array( $name, TFENG_Field_Types::RESERVED_CHILD_NAMES, true ) ) ) {

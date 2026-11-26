@@ -74,7 +74,7 @@ options page with tabs; kitchen-sink group with every type renders; hostile impo
 Duplicate-name warning across groups · PHP-code export · field-group ordering · more rule types · translations.
 
 ## Files
-`field-engine.php`, `includes/` (field types, location, sanitizer, registry, registrar, admin, tools, functions),
+`tfe-the-field-engine.php`, `includes/` (field types, location, sanitizer, registry, registrar, admin, tools, functions),
 `assets/js/app.js` (Vue 3 + SortableJS), `assets/css/admin.css`, `assets/img/logo.png`, `uninstall.php`, `README.md`, this file.
 
 ## 2026-10-27: Additions (built, lint-checked, builder UI checked; not saved end-to-end)

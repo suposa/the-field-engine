@@ -72,8 +72,8 @@ class TFENG_Options_Pages {
 			return;
 		}
 		add_menu_page(
-			__( 'Theme Options', 'field-engine' ),
-			__( 'Theme Options', 'field-engine' ),
+			__( 'Theme Options', 'tfe-the-field-engine' ),
+			__( 'Theme Options', 'tfe-the-field-engine' ),
 			'read',
 			self::TOP_SLUG,
 			array( __CLASS__, 'render_top' ),
@@ -91,14 +91,14 @@ class TFENG_Options_Pages {
 	}
 
 	public static function render_top() {
-		echo '<div class="wrap"><h1>' . esc_html__( 'Theme Options', 'field-engine' ) . '</h1><p>' . esc_html__( 'No field groups are attached to an options page yet. Add a field group whose location is Options Page.', 'field-engine' ) . '</p></div>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Theme Options', 'tfe-the-field-engine' ) . '</h1><p>' . esc_html__( 'No field groups are attached to an options page yet. Add a field group whose location is Options Page.', 'tfe-the-field-engine' ) . '</p></div>';
 	}
 
 	public static function menu() {
 		add_submenu_page(
 			'edit.php?post_type=' . TFENG_POST_TYPE,
-			__( 'Options Pages', 'field-engine' ),
-			__( 'Options Pages', 'field-engine' ),
+			__( 'Options Pages', 'tfe-the-field-engine' ),
+			__( 'Options Pages', 'tfe-the-field-engine' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( __CLASS__, 'render' )
@@ -120,7 +120,7 @@ class TFENG_Options_Pages {
 
 	public static function save() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do that.', 'field-engine' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to do that.', 'tfe-the-field-engine' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( 'tfeng_save_options_page' );
 
@@ -155,7 +155,7 @@ class TFENG_Options_Pages {
 
 	public static function delete() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do that.', 'field-engine' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to do that.', 'tfe-the-field-engine' ), '', array( 'response' => 403 ) );
 		}
 		$slug = isset( $_GET['slug'] ) ? sanitize_title( wp_unslash( $_GET['slug'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		check_admin_referer( 'tfeng_delete_options_page_' . $slug );
@@ -205,10 +205,10 @@ class TFENG_Options_Pages {
 		$notice = isset( $_GET['tfeng_notice'] ) ? sanitize_key( wp_unslash( $_GET['tfeng_notice'] ) ) : '';
 		// phpcs:enable
 		$notices = array(
-			'saved'   => array( 'success', __( 'Options page saved.', 'field-engine' ) ),
-			'deleted' => array( 'success', __( 'Options page deleted. Field groups that pointed at it are no longer shown.', 'field-engine' ) ),
-			'exists'  => array( 'error', __( 'An options page with that slug already exists.', 'field-engine' ) ),
-			'invalid' => array( 'error', __( 'Please enter a page title.', 'field-engine' ) ),
+			'saved'   => array( 'success', __( 'Options page saved.', 'tfe-the-field-engine' ) ),
+			'deleted' => array( 'success', __( 'Options page deleted. Field groups that pointed at it are no longer shown.', 'tfe-the-field-engine' ) ),
+			'exists'  => array( 'error', __( 'An options page with that slug already exists.', 'tfe-the-field-engine' ) ),
+			'invalid' => array( 'error', __( 'Please enter a page title.', 'tfe-the-field-engine' ) ),
 		);
 		$base = admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . self::PAGE_SLUG );
 		$add  = add_query_arg( 'new', 1, $base );
@@ -225,59 +225,59 @@ class TFENG_Options_Pages {
 					<input type="hidden" name="original" value="<?php echo esc_attr( $edit ? $edit['slug'] : '' ); ?>" />
 					<?php wp_nonce_field( 'tfeng_save_options_page' ); ?>
 					<div class="tfeng-ct-head">
-						<a class="tfeng-ct-back" href="<?php echo esc_url( $base ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--chevron-left" aria-hidden="true"></span><?php esc_html_e( 'Options Pages', 'field-engine' ); ?></a>
-						<h1><?php echo $edit ? esc_html__( 'Edit Options Page', 'field-engine' ) : esc_html__( 'Add New Options Page', 'field-engine' ); ?></h1>
-						<button type="submit" class="tfeng-ct-btn tfeng-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'field-engine' ) : esc_html__( 'Save Options Page', 'field-engine' ); ?></button>
+						<a class="tfeng-ct-back" href="<?php echo esc_url( $base ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--chevron-left" aria-hidden="true"></span><?php esc_html_e( 'Options Pages', 'tfe-the-field-engine' ); ?></a>
+						<h1><?php echo $edit ? esc_html__( 'Edit Options Page', 'tfe-the-field-engine' ) : esc_html__( 'Add New Options Page', 'tfe-the-field-engine' ); ?></h1>
+						<button type="submit" class="tfeng-ct-btn tfeng-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'tfe-the-field-engine' ) : esc_html__( 'Save Options Page', 'tfe-the-field-engine' ); ?></button>
 					</div>
 					<hr class="wp-header-end" />
 					<div class="tfeng-ct-card">
-						<div class="tfeng-ct-card__head"><span class="tfeng-i tfeng-i--window" aria-hidden="true"></span><h2><?php esc_html_e( 'Page Settings', 'field-engine' ); ?></h2></div>
+						<div class="tfeng-ct-card__head"><span class="tfeng-i tfeng-i--window" aria-hidden="true"></span><h2><?php esc_html_e( 'Page Settings', 'tfe-the-field-engine' ); ?></h2></div>
 						<div class="tfeng-ct-card__body">
 							<div class="tfeng-ct-names">
 								<div class="tfeng-ct-field">
-									<label class="tfeng-ct-field__label" for="tfeng-op-title"><?php esc_html_e( 'Page Title', 'field-engine' ); ?> <span class="req">*</span></label>
+									<label class="tfeng-ct-field__label" for="tfeng-op-title"><?php esc_html_e( 'Page Title', 'tfe-the-field-engine' ); ?> <span class="req">*</span></label>
 									<input type="text" id="tfeng-op-title" name="title" value="<?php echo esc_attr( $edit ? $edit['title'] : '' ); ?>" placeholder="Header" required />
-									<p class="tfeng-ct-field__help"><?php esc_html_e( 'Shown as the page heading and in the Theme Options menu.', 'field-engine' ); ?></p>
+									<p class="tfeng-ct-field__help"><?php esc_html_e( 'Shown as the page heading and in the Theme Options menu.', 'tfe-the-field-engine' ); ?></p>
 								</div>
 								<div class="tfeng-ct-field">
-									<label class="tfeng-ct-field__label" for="tfeng-op-slug"><?php esc_html_e( 'Menu Slug', 'field-engine' ); ?></label>
+									<label class="tfeng-ct-field__label" for="tfeng-op-slug"><?php esc_html_e( 'Menu Slug', 'tfe-the-field-engine' ); ?></label>
 									<input type="text" id="tfeng-op-slug" class="code" name="slug" value="<?php echo esc_attr( $edit ? $edit['slug'] : '' ); ?>" placeholder="header" <?php disabled( (bool) $edit ); ?> />
-									<p class="tfeng-ct-field__help"><?php echo $edit ? esc_html__( 'The slug cannot be changed once created.', 'field-engine' ) : esc_html__( 'Leave blank to use the title.', 'field-engine' ); ?></p>
+									<p class="tfeng-ct-field__help"><?php echo $edit ? esc_html__( 'The slug cannot be changed once created.', 'tfe-the-field-engine' ) : esc_html__( 'Leave blank to use the title.', 'tfe-the-field-engine' ); ?></p>
 								</div>
 								<div class="tfeng-ct-field">
-									<label class="tfeng-ct-field__label" for="tfeng-op-cap"><?php esc_html_e( 'Required Capability', 'field-engine' ); ?></label>
+									<label class="tfeng-ct-field__label" for="tfeng-op-cap"><?php esc_html_e( 'Required Capability', 'tfe-the-field-engine' ); ?></label>
 									<input type="text" id="tfeng-op-cap" class="code" name="capability" value="<?php echo esc_attr( $edit ? $edit['capability'] : 'manage_options' ); ?>" />
-									<p class="tfeng-ct-field__help"><?php esc_html_e( 'Who can open and save the page.', 'field-engine' ); ?></p>
+									<p class="tfeng-ct-field__help"><?php esc_html_e( 'Who can open and save the page.', 'tfe-the-field-engine' ); ?></p>
 								</div>
 							</div>
 							<div class="tfeng-ct-field">
-								<p class="tfeng-ct-field__help tfeng-ct-field__help--lead"><?php esc_html_e( 'Attach fields to this page from a field group: Location Rules → Options Page is equal to …. Every page appears under Theme Options in the admin menu.', 'field-engine' ); ?></p>
+								<p class="tfeng-ct-field__help tfeng-ct-field__help--lead"><?php esc_html_e( 'Attach fields to this page from a field group: Location Rules → Options Page is equal to …. Every page appears under Theme Options in the admin menu.', 'tfe-the-field-engine' ); ?></p>
 							</div>
 						</div>
 					</div>
 				</form>
 			<?php else : ?>
 				<div class="tfeng-ct-head">
-					<h1><?php esc_html_e( 'Options Pages', 'field-engine' ); ?></h1>
-					<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php esc_html_e( 'Add Options Page', 'field-engine' ); ?></a>
+					<h1><?php esc_html_e( 'Options Pages', 'tfe-the-field-engine' ); ?></h1>
+					<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php esc_html_e( 'Add Options Page', 'tfe-the-field-engine' ); ?></a>
 				</div>
 				<hr class="wp-header-end" />
 				<?php if ( ! $pages ) : ?>
 					<div class="tfeng-ct-empty">
 						<span class="tfeng-ct-empty__icon"><span class="tfeng-i tfeng-i--lg tfeng-i--window" aria-hidden="true"></span></span>
-						<h2><?php esc_html_e( 'Add Your First Options Page', 'field-engine' ); ?></h2>
-						<p><?php esc_html_e( 'Options pages hold site-wide settings such as the header, footer or social links. Each one appears under Theme Options in the admin menu.', 'field-engine' ); ?></p>
-						<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php esc_html_e( 'Add Options Page', 'field-engine' ); ?></a>
+						<h2><?php esc_html_e( 'Add Your First Options Page', 'tfe-the-field-engine' ); ?></h2>
+						<p><?php esc_html_e( 'Options pages hold site-wide settings such as the header, footer or social links. Each one appears under Theme Options in the admin menu.', 'tfe-the-field-engine' ); ?></p>
+						<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php esc_html_e( 'Add Options Page', 'tfe-the-field-engine' ); ?></a>
 					</div>
 				<?php else : ?>
 					<div class="tfeng-ct-table-card">
 						<table class="tfeng-ct-table">
 							<thead>
 								<tr>
-									<th><?php esc_html_e( 'Page', 'field-engine' ); ?></th>
-									<th><?php esc_html_e( 'Slug', 'field-engine' ); ?></th>
-									<th><?php esc_html_e( 'Capability', 'field-engine' ); ?></th>
-									<th class="num"><?php esc_html_e( 'Field Groups', 'field-engine' ); ?></th>
+									<th><?php esc_html_e( 'Page', 'tfe-the-field-engine' ); ?></th>
+									<th><?php esc_html_e( 'Slug', 'tfe-the-field-engine' ); ?></th>
+									<th><?php esc_html_e( 'Capability', 'tfe-the-field-engine' ); ?></th>
+									<th class="num"><?php esc_html_e( 'Field Groups', 'tfe-the-field-engine' ); ?></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -294,11 +294,11 @@ class TFENG_Options_Pages {
 											<div>
 												<a class="tfeng-ct-name__title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $page['title'] ); ?></a>
 												<div class="tfeng-ct-actions">
-													<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit', 'field-engine' ); ?></a>
+													<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit', 'tfe-the-field-engine' ); ?></a>
 													<?php if ( $count ) : ?>
-														<a href="<?php echo esc_url( self::page_url( $page['slug'] ) ); ?>"><?php esc_html_e( 'Open page', 'field-engine' ); ?></a>
+														<a href="<?php echo esc_url( self::page_url( $page['slug'] ) ); ?>"><?php esc_html_e( 'Open page', 'tfe-the-field-engine' ); ?></a>
 													<?php endif; ?>
-													<a class="is-danger" href="<?php echo esc_url( $del_url ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Delete this options page? Saved values are kept.', 'field-engine' ) ); ?>');"><?php esc_html_e( 'Delete', 'field-engine' ); ?></a>
+													<a class="is-danger" href="<?php echo esc_url( $del_url ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Delete this options page? Saved values are kept.', 'tfe-the-field-engine' ) ); ?>');"><?php esc_html_e( 'Delete', 'tfe-the-field-engine' ); ?></a>
 												</div>
 											</div>
 										</div>

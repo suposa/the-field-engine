@@ -37,18 +37,18 @@ class TFENG_Admin {
 			TFENG_POST_TYPE,
 			array(
 				'labels'          => array(
-					'name'               => __( 'Field Groups', 'field-engine' ),
-					'singular_name'      => __( 'Field Group', 'field-engine' ),
-					'menu_name'          => __( 'The Field Engine', 'field-engine' ),
-					'all_items'          => __( 'Field Groups', 'field-engine' ),
-					'add_new'            => __( 'Add New', 'field-engine' ),
-					'add_new_item'       => __( 'Add New Field Group', 'field-engine' ),
-					'edit_item'          => __( 'Edit Field Group', 'field-engine' ),
-					'new_item'           => __( 'New Field Group', 'field-engine' ),
-					'view_item'          => __( 'View Field Group', 'field-engine' ),
-					'search_items'       => __( 'Search Field Groups', 'field-engine' ),
-					'not_found'          => __( 'No field groups found. Create your first one!', 'field-engine' ),
-					'not_found_in_trash' => __( 'No field groups found in Trash.', 'field-engine' ),
+					'name'               => __( 'Field Groups', 'tfe-the-field-engine' ),
+					'singular_name'      => __( 'Field Group', 'tfe-the-field-engine' ),
+					'menu_name'          => __( 'The Field Engine', 'tfe-the-field-engine' ),
+					'all_items'          => __( 'Field Groups', 'tfe-the-field-engine' ),
+					'add_new'            => __( 'Add New', 'tfe-the-field-engine' ),
+					'add_new_item'       => __( 'Add New Field Group', 'tfe-the-field-engine' ),
+					'edit_item'          => __( 'Edit Field Group', 'tfe-the-field-engine' ),
+					'new_item'           => __( 'New Field Group', 'tfe-the-field-engine' ),
+					'view_item'          => __( 'View Field Group', 'tfe-the-field-engine' ),
+					'search_items'       => __( 'Search Field Groups', 'tfe-the-field-engine' ),
+					'not_found'          => __( 'No field groups found. Create your first one!', 'tfe-the-field-engine' ),
+					'not_found_in_trash' => __( 'No field groups found in Trash.', 'tfe-the-field-engine' ),
 				),
 				'public'          => false,
 				'show_ui'         => true,
@@ -115,11 +115,11 @@ class TFENG_Admin {
 		}
 		$screen = get_current_screen();
 		$items  = array(
-			array( __( 'Field Groups', 'field-engine' ), 'list', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE ), 'edit' === $screen->base || 'post' === $screen->base ),
-			array( __( 'Post Types', 'field-engine' ), 'page', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=tfeng-post-types' ), false !== strpos( $screen->id, 'tfeng-post-types' ) ),
-			array( __( 'Taxonomies', 'field-engine' ), 'type-taxonomy', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=tfeng-taxonomies' ), false !== strpos( $screen->id, 'tfeng-taxonomies' ) ),
-			array( __( 'Options Pages', 'field-engine' ), 'window', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . TFENG_Options_Pages::PAGE_SLUG ), false !== strpos( $screen->id, TFENG_Options_Pages::PAGE_SLUG ) ),
-			array( __( 'Tools & Settings', 'field-engine' ), 'tools', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . TFENG_Tools::PAGE_SLUG ), false !== strpos( $screen->id, TFENG_Tools::PAGE_SLUG ) ),
+			array( __( 'Field Groups', 'tfe-the-field-engine' ), 'list', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE ), 'edit' === $screen->base || 'post' === $screen->base ),
+			array( __( 'Post Types', 'tfe-the-field-engine' ), 'page', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=tfeng-post-types' ), false !== strpos( $screen->id, 'tfeng-post-types' ) ),
+			array( __( 'Taxonomies', 'tfe-the-field-engine' ), 'type-taxonomy', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=tfeng-taxonomies' ), false !== strpos( $screen->id, 'tfeng-taxonomies' ) ),
+			array( __( 'Options Pages', 'tfe-the-field-engine' ), 'window', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . TFENG_Options_Pages::PAGE_SLUG ), false !== strpos( $screen->id, TFENG_Options_Pages::PAGE_SLUG ) ),
+			array( __( 'Tools & Settings', 'tfe-the-field-engine' ), 'tools', admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . TFENG_Tools::PAGE_SLUG ), false !== strpos( $screen->id, TFENG_Tools::PAGE_SLUG ) ),
 		);
 		echo '<div class="tfeng-topbar"><span class="tfeng-brand"><img class="tfeng-logo" src="' . esc_url( TFENG_URL . 'assets/img/logo.png' ) . '" alt="" /><span class="tfeng-brand__name">The Field Engine</span></span><nav>';
 		foreach ( $items as $item ) {
@@ -142,9 +142,9 @@ class TFENG_Admin {
 			foreach ( $icons as $icon ) {
 				echo '<span class="tfeng-i tfeng-i--lg tfeng-i--' . esc_attr( $icon ) . '" aria-hidden="true"></span>';
 			}
-			echo '</div><h2>' . esc_html__( 'Add Your First Field Group', 'field-engine' ) . '</h2><p>';
-			echo esc_html__( 'Field groups collect custom fields together, and then attach those fields to edit screens.', 'field-engine' );
-			echo '</p><a class="tfeng-btn" href="' . esc_url( admin_url( 'post-new.php?post_type=' . TFENG_POST_TYPE ) ) . '">+ ' . esc_html__( 'Add Field Group', 'field-engine' ) . '</a></div>';
+			echo '</div><h2>' . esc_html__( 'Add Your First Field Group', 'tfe-the-field-engine' ) . '</h2><p>';
+			echo esc_html__( 'Field groups collect custom fields together, and then attach those fields to edit screens.', 'tfe-the-field-engine' );
+			echo '</p><a class="tfeng-btn" href="' . esc_url( admin_url( 'post-new.php?post_type=' . TFENG_POST_TYPE ) ) . '">+ ' . esc_html__( 'Add Field Group', 'tfe-the-field-engine' ) . '</a></div>';
 		}
 		return $views;
 	}
@@ -210,13 +210,13 @@ class TFENG_Admin {
 			return;
 		}
 		$is_new = 'auto-draft' === $post->post_status;
-		echo '<div class="tfeng-editbar"><h1>' . esc_html( $is_new ? __( 'Add New Field Group', 'field-engine' ) : __( 'Edit Field Group', 'field-engine' ) ) . '</h1>';
+		echo '<div class="tfeng-editbar"><h1>' . esc_html( $is_new ? __( 'Add New Field Group', 'tfe-the-field-engine' ) : __( 'Edit Field Group', 'tfe-the-field-engine' ) ) . '</h1>';
 		echo '<div class="tfeng-editbar__title"></div><div class="tfeng-editbar__actions">';
 		if ( ! $is_new && current_user_can( 'delete_post', $post->ID ) ) {
-			echo '<a class="tfeng-editbar__trash" href="' . esc_url( get_delete_post_link( $post->ID ) ) . '">' . esc_html__( 'Move to Trash', 'field-engine' ) . '</a>';
+			echo '<a class="tfeng-editbar__trash" href="' . esc_url( get_delete_post_link( $post->ID ) ) . '">' . esc_html__( 'Move to Trash', 'tfe-the-field-engine' ) . '</a>';
 		}
-		echo '<button type="button" class="tfeng-btn-outline" data-tfeng="add-field"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span>' . esc_html__( 'Add Field', 'field-engine' ) . '</button>';
-		echo '<button type="button" class="tfeng-btn-solid" data-tfeng="save">' . esc_html__( 'Save Changes', 'field-engine' ) . '</button>';
+		echo '<button type="button" class="tfeng-btn-outline" data-tfeng="add-field"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span>' . esc_html__( 'Add Field', 'tfe-the-field-engine' ) . '</button>';
+		echo '<button type="button" class="tfeng-btn-solid" data-tfeng="save">' . esc_html__( 'Save Changes', 'tfe-the-field-engine' ) . '</button>';
 		echo '</div></div>';
 	}
 
@@ -227,26 +227,21 @@ class TFENG_Admin {
 		wp_nonce_field( 'tfeng_save_group', 'tfeng_nonce' );
 		echo '<input type="hidden" name="tfeng_config" id="tfeng-config" value="" />';
 		echo '<div id="tfeng-app" class="tfeng-app" v-cloak>';
-		echo '<p class="tfeng-loading">' . esc_html__( 'Loading the field builder…', 'field-engine' ) . '</p>';
-		echo '<noscript><p>' . esc_html__( 'The field builder needs JavaScript.', 'field-engine' ) . '</p></noscript>';
+		echo '<p class="tfeng-loading">' . esc_html__( 'Loading the field builder…', 'tfe-the-field-engine' ) . '</p>';
+		echo '<noscript><p>' . esc_html__( 'The field builder needs JavaScript.', 'tfe-the-field-engine' ) . '</p></noscript>';
 		echo '</div>';
 	}
 
 	public static function title_placeholder( $title, $post ) {
-		return TFENG_POST_TYPE === $post->post_type ? __( 'Field group title', 'field-engine' ) : $title;
+		return TFENG_POST_TYPE === $post->post_type ? __( 'Field group title', 'tfe-the-field-engine' ) : $title;
 	}
 
-	/** "The Field Engine 1.0.0 · Powered by Carbon Fields" in the admin footer of the plugin's screens. */
+	/** "The Field Engine 1.0.0" in the admin footer of the plugin's screens. */
 	public static function footer_text( $text ) {
 		if ( ! self::is_plugin_screen() ) {
 			return $text;
 		}
-		return sprintf(
-			/* translators: 1: plugin name and version, 2: link to Carbon Fields */
-			esc_html__( '%1$s · Powered by %2$s', 'field-engine' ),
-			esc_html( 'The Field Engine ' . TFENG_VERSION ),
-			'<a href="https://carbonfields.net/" target="_blank" rel="noopener noreferrer">Carbon Fields</a>'
-		);
+		return esc_html( 'The Field Engine ' . TFENG_VERSION );
 	}
 
 	public static function hide_screen_options( $show, $screen ) {
@@ -256,16 +251,16 @@ class TFENG_Admin {
 	public static function messages( $messages ) {
 		$messages[ TFENG_POST_TYPE ] = array(
 			0  => '',
-			1  => __( 'Field group updated.', 'field-engine' ),
-			2  => __( 'Field group updated.', 'field-engine' ),
-			3  => __( 'Field group updated.', 'field-engine' ),
-			4  => __( 'Field group updated.', 'field-engine' ),
-			5  => __( 'Field group restored.', 'field-engine' ),
-			6  => __( 'Field group published. Its fields are live.', 'field-engine' ),
-			7  => __( 'Field group saved.', 'field-engine' ),
-			8  => __( 'Field group submitted.', 'field-engine' ),
-			9  => __( 'Field group scheduled.', 'field-engine' ),
-			10 => __( 'Field group draft updated. Publish it to make its fields live.', 'field-engine' ),
+			1  => __( 'Field group updated.', 'tfe-the-field-engine' ),
+			2  => __( 'Field group updated.', 'tfe-the-field-engine' ),
+			3  => __( 'Field group updated.', 'tfe-the-field-engine' ),
+			4  => __( 'Field group updated.', 'tfe-the-field-engine' ),
+			5  => __( 'Field group restored.', 'tfe-the-field-engine' ),
+			6  => __( 'Field group published. Its fields are live.', 'tfe-the-field-engine' ),
+			7  => __( 'Field group saved.', 'tfe-the-field-engine' ),
+			8  => __( 'Field group submitted.', 'tfe-the-field-engine' ),
+			9  => __( 'Field group scheduled.', 'tfe-the-field-engine' ),
+			10 => __( 'Field group draft updated. Publish it to make its fields live.', 'tfe-the-field-engine' ),
 		);
 		return $messages;
 	}
@@ -326,11 +321,11 @@ class TFENG_Admin {
 	public static function columns( $columns ) {
 		return array(
 			'cb'              => $columns['cb'],
-			'title'           => __( 'Title', 'field-engine' ),
-			'tfeng_description' => __( 'Description', 'field-engine' ),
-			'tfeng_key'         => __( 'Key', 'field-engine' ),
-			'tfeng_location'    => __( 'Location', 'field-engine' ),
-			'tfeng_fields'      => __( 'Fields', 'field-engine' ),
+			'title'           => __( 'Title', 'tfe-the-field-engine' ),
+			'tfeng_description' => __( 'Description', 'tfe-the-field-engine' ),
+			'tfeng_key'         => __( 'Key', 'tfe-the-field-engine' ),
+			'tfeng_location'    => __( 'Location', 'tfe-the-field-engine' ),
+			'tfeng_fields'      => __( 'Fields', 'tfe-the-field-engine' ),
 		);
 	}
 
@@ -358,7 +353,7 @@ class TFENG_Admin {
 					$type = $containers[ $target['container'] ];
 					// Each location type on its own line, with its rules underneath; OR-sets split by a quiet "or".
 					$detail = implode(
-						' <span class="tfeng-or">' . esc_html__( 'or', 'field-engine' ) . '</span> ',
+						' <span class="tfeng-or">' . esc_html__( 'or', 'tfe-the-field-engine' ) . '</span> ',
 						array_map( 'esc_html', explode( ' — or — ', TFENG_Location::summary_one( $target['container'], $target['location'], $config ) ) )
 					);
 					printf(
@@ -389,8 +384,8 @@ class TFENG_Admin {
 	/** Published groups are live, drafts are not: say so the way the Active/Inactive views do. */
 	public static function views( $views ) {
 		$labels = array(
-			'publish' => __( 'Active', 'field-engine' ),
-			'draft'   => __( 'Inactive', 'field-engine' ),
+			'publish' => __( 'Active', 'tfe-the-field-engine' ),
+			'draft'   => __( 'Inactive', 'tfe-the-field-engine' ),
 		);
 		foreach ( $labels as $status => $label ) {
 			if ( isset( $views[ $status ] ) ) {
@@ -403,7 +398,7 @@ class TFENG_Admin {
 	/** A published group switched off in its settings shows "Inactive" next to the title (drafts already say "Draft"). */
 	public static function post_states( $states, $post ) {
 		if ( TFENG_POST_TYPE === $post->post_type && 'publish' === $post->post_status && ! TFENG_Registry::get_config( $post->ID )['active'] ) {
-			$states['tfeng_inactive'] = __( 'Inactive', 'field-engine' );
+			$states['tfeng_inactive'] = __( 'Inactive', 'tfe-the-field-engine' );
 		}
 		return $states;
 	}
@@ -419,7 +414,7 @@ class TFENG_Admin {
 				admin_url( 'admin-post.php?action=tfeng_duplicate&post=' . (int) $post->ID ),
 				'tfeng_duplicate_' . $post->ID
 			);
-			$actions['tfeng_duplicate'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Duplicate', 'field-engine' ) . '</a>';
+			$actions['tfeng_duplicate'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Duplicate', 'tfe-the-field-engine' ) . '</a>';
 		}
 		return $actions;
 	}
@@ -430,7 +425,7 @@ class TFENG_Admin {
 
 		$source = get_post( $id );
 		if ( ! $source || TFENG_POST_TYPE !== $source->post_type || ! current_user_can( 'edit_post', $id ) ) {
-			wp_die( esc_html__( 'You are not allowed to duplicate this field group.', 'field-engine' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to duplicate this field group.', 'tfe-the-field-engine' ), '', array( 'response' => 403 ) );
 		}
 
 		$new_id = wp_insert_post(
@@ -438,7 +433,7 @@ class TFENG_Admin {
 				'post_type'   => TFENG_POST_TYPE,
 				'post_status' => 'draft',
 				/* translators: %s: original field group title */
-				'post_title'  => sprintf( __( '%s (copy)', 'field-engine' ), $source->post_title ),
+				'post_title'  => sprintf( __( '%s (copy)', 'tfe-the-field-engine' ), $source->post_title ),
 			),
 			true
 		);

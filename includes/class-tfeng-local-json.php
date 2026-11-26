@@ -1,6 +1,6 @@
 <?php
 /**
- * Local JSON: every saved field group is also written to `uploads/field-engine/json/{key}.json`.
+ * Local JSON: every saved field group is also written to `uploads/tfe-the-field-engine/json/{key}.json`.
  * Copy those files to another site's folder and the Tools screen offers to sync groups that are
  * new or newer in the files than in the database.
  */
@@ -23,7 +23,7 @@ class TFENG_Local_JSON {
 	 */
 	public static function path( $create = false ) {
 		$uploads = wp_upload_dir( null, false );
-		$path    = apply_filters( 'tfeng_json_path', $uploads['basedir'] . '/field-engine/json' );
+		$path    = apply_filters( 'tfeng_json_path', $uploads['basedir'] . '/tfe-the-field-engine/json' );
 		if ( ! is_string( $path ) || '' === $path ) {
 			return '';
 		}
@@ -137,7 +137,7 @@ class TFENG_Local_JSON {
 	public static function sync() {
 		check_admin_referer( 'tfeng_json_sync' );
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to sync field groups.', 'field-engine' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to sync field groups.', 'tfe-the-field-engine' ), '', array( 'response' => 403 ) );
 		}
 		$only  = isset( $_POST['key'] ) ? TFENG_Sanitizer::slug( wp_unslash( $_POST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$count = 0;
