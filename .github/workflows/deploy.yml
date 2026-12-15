@@ -1,0 +1,52 @@
+name: Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - "*"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the plugin version
+        id: version
+        run: |
+          header="$(grep -m1 -E '^\s*\*\s*Version:' tfe-the-field-engine.php | sed -E 's/.*Version:\s*//' | tr -d '[:space:]')"
+          stable="$(grep -m1 -E '^Stable tag:' readme.txt | sed -E 's/Stable tag:\s*//' | tr -d '[:space:]')"
+          echo "header=$header stable=$stable"
+          echo "header=$header" >> "$GITHUB_OUTPUT"
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
+
+      - name: Check the tag matches the plugin version
+        if: github.ref_type == 'tag'
+        run: |
+          if [ "${GITHUB_REF_NAME}" != "${{ steps.version.outputs.header }}" ] || [ "${GITHUB_REF_NAME}" != "${{ steps.version.outputs.stable }}" ]; then
+            echo "::error::Tag, plugin header Version and readme Stable tag must all match."
+            exit 1
+          fi
+
+      - name: Check the header version matches the readme Stable tag
+        if: github.ref_type != 'tag'
+        run: |
+          if [ "${{ steps.version.outputs.header }}" != "${{ steps.version.outputs.stable }}" ]; then
+            echo "::error::Plugin header Version and readme Stable tag differ."
+            exit 1
+          fi
+
+      - name: Check the bundled libraries are present
+        run: test -f vendor/autoload.php
+
+      - name: WordPress.org plugin deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: tfe-the-field-engine
+          VERSION: ${{ steps.version.outputs.header }}
+          # Manual runs never commit; only a pushed tag does.
+          DRY_RUN: ${{ github.ref_type == 'tag' && 'false' || 'true' }}

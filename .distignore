@@ -21,3 +21,4 @@ vendor/htmlburger/carbon-fields/assets
 vendor/htmlburger/carbon-fields/patches
 vendor/htmlburger/carbon-fields/languages/*.po
 vendor/htmlburger/carbon-fields/languages/*.pot
+.github
