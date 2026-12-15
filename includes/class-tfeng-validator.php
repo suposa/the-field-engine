@@ -190,12 +190,12 @@ class TFENG_Validator {
 		return $cache;
 	}
 
-	private static function collect( array $defs, $parent, $group_name, array &$out ) {
+	private static function collect( array $defs, $parent_path, $group_name, array &$out ) {
 		foreach ( TFENG_Registry::expand_clones( $defs ) as $def ) {
 			if ( in_array( $def['type'], self::NO_VALUE, true ) || '' === $def['name'] ) {
 				continue;
 			}
-			$path = '' === $parent ? '_' . $def['name'] : $parent . '|||*|' . $def['name'];
+			$path = '' === $parent_path ? '_' . $def['name'] : $parent_path . '|||*|' . $def['name'];
 			$s    = isset( $def['settings'] ) ? $def['settings'] : array();
 
 			$rule = array(

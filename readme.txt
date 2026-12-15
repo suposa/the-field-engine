@@ -2,9 +2,9 @@
 Contributors: abhigt
 Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,7 +90,22 @@ No. Carbon Fields 3.6 is bundled. If another plugin or your theme already loads 
 Values stay in the database as normal post, term, user and option meta. Deleting a field group never deletes stored
 values.
 
+== Screenshots ==
+
+1. The field group builder: drag fields into order, with tabs, required fields and repeaters at a glance.
+2. Every field opens in place, with General, Validation, Options, Presentation and Conditional Logic settings.
+3. Pick from more than 30 field types, grouped and searchable.
+4. Fields on the post edit screen, arranged in tabs and side-by-side columns.
+5. An options page for site-wide settings, built from a field group.
+6. All field groups with their location rules and field counts.
+7. Register custom post types and taxonomies without code.
+8. Export field groups as JSON or PHP, import them on another site, and keep them in sync with Local JSON.
+
 == Changelog ==
+
+= 1.0.1 =
+* Removed the plugin details override and development files to meet WordPress.org guidelines.
+* Tested up to WordPress 7.2.
 
 = 1.0.0 =
 * First release.

@@ -84,7 +84,7 @@ class TFENG_Icons {
 		if ( ! isset( self::$lookup[ $set ] ) ) {
 			self::$lookup[ $set ] = array();
 			$file                 = TFENG_DIR . 'assets/data/icons-' . $set . '.json';
-			$rows                 = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP_FileSystem.FileGetContentsLocal -- a file shipped inside this plugin.
+			$rows                 = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a file shipped inside this plugin.
 			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 				self::$lookup[ $set ][ (string) $row[0] ] = 'fontawesome' === $set ? $row[2] : '';
 			}

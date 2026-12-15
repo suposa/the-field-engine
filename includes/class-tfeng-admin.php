@@ -236,7 +236,7 @@ class TFENG_Admin {
 		return TFENG_POST_TYPE === $post->post_type ? __( 'Field group title', 'tfe-the-field-engine' ) : $title;
 	}
 
-	/** "The Field Engine 1.0.0" in the admin footer of the plugin's screens. */
+	/** "The Field Engine 1.0.1" in the admin footer of the plugin's screens. */
 	public static function footer_text( $text ) {
 		if ( ! self::is_plugin_screen() ) {
 			return $text;

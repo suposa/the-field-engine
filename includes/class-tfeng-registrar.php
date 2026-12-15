@@ -1055,14 +1055,14 @@ class TFENG_Registrar {
 		return empty( $s['allow_empty'] ) ? array() : array( '' => __( 'None', 'tfe-the-field-engine' ) );
 	}
 
-	private static function conditional_logic( array $conditional, array $siblings, $self ) {
+	private static function conditional_logic( array $conditional, array $siblings, $self_name ) {
 		if ( empty( $conditional['enabled'] ) || empty( $conditional['rules'] ) ) {
 			return null;
 		}
 
 		$logic = array( 'relation' => $conditional['relation'] );
 		foreach ( $conditional['rules'] as $rule ) {
-			if ( $rule['field'] === $self || ! in_array( $rule['field'], $siblings, true ) ) {
+			if ( $rule['field'] === $self_name || ! in_array( $rule['field'], $siblings, true ) ) {
 				continue;
 			}
 			$value = $rule['value'];
