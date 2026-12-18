@@ -4,7 +4,7 @@ Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,10 +37,8 @@ or endorsed by htmlburger or the Carbon Fields project.
 
 = Reading values =
 
-```php
-<?php echo esc_html( fieldengine_get( 'subtitle' ) ); ?>
-<?php fieldengine_the_field( 'footer_text', 'option' ); ?>
-```
+    <?php echo esc_html( fieldengine_get( 'subtitle' ) ); ?>
+    <?php fieldengine_the_field( 'footer_text', 'option' ); ?>
 
 = What each field returns =
 
@@ -58,15 +56,15 @@ or endorsed by htmlburger or the Carbon Fields project.
 * **Post object, page link, user, taxonomy:** the ID (or an object, depending on the field's return setting). Page link returns the URL. With "multiple" on, you get a list.
 * **Repeater, flexible content, group:** a list of rows (a group is a single row). Flexible content rows carry a `_type` key.
 
-```php
-<?php
-foreach ( (array) fieldengine_get( 'related' ) as $item ) {
-    echo esc_html( get_the_title( (int) $item['id'] ) );
-}
+Example with a relationship field and a map field:
 
-$map = fieldengine_get( 'office' );
-$lat = $map ? $map['lat'] : 0;
-```
+    <?php
+    foreach ( (array) fieldengine_get( 'related' ) as $item ) {
+        echo esc_html( get_the_title( (int) $item['id'] ) );
+    }
+
+    $map = fieldengine_get( 'office' );
+    $lat = $map ? $map['lat'] : 0;
 
 Documentation and custom development: [suposatech.com/plugins/tfe-the-field-engine](https://www.suposatech.com/plugins/tfe-the-field-engine)
 
@@ -109,6 +107,9 @@ values.
 
 == Upgrade Notice ==
 
+= 2.0.2 =
+Readme formatting fix only.
+
 = 2.0.1 =
 Readme formatting fix only.
 
@@ -116,6 +117,9 @@ Readme formatting fix only.
 Breaking change: old tfeng function, hook, shortcode and CSS names are gone. Update your theme first and back up the database.
 
 == Changelog ==
+
+= 2.0.2 =
+* Readme: fixed the code examples so they display correctly.
 
 = 2.0.1 =
 * Readme: code examples now display as formatted code, and the documentation link is clickable.
