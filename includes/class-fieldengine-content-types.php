@@ -6,20 +6,20 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Content_Types {
+class FIELDENGINE_Content_Types {
 
-	const FLUSH_OPTION = 'tfeng_flush_rewrites';
+	const FLUSH_OPTION = 'fieldengine_flush_rewrites';
 
 	/** Keys WordPress (or the query vars it reserves) already owns. */
-	const RESERVED = array( 'post', 'page', 'attachment', 'revision', 'nav_menu_item', 'custom_css', 'customize_changeset', 'oembed_cache', 'user_request', 'wp_block', 'wp_template', 'wp_template_part', 'wp_global_styles', 'wp_navigation', 'wp_font_family', 'wp_font_face', 'category', 'post_tag', 'nav_menu', 'link_category', 'post_format', 'wp_theme', 'wp_template_part_area', 'action', 'author', 'order', 'orderby', 'name', 'type', 'theme', 'year', 'month', 'day', 'term', 'taxonomy', 'search', 'feed', 'page_id', 'p', 's', 'm', 'w', 'cat', 'tag', 'paged', 'fields', 'status', 'calendar', TFENG_POST_TYPE );
+	const RESERVED = array( 'post', 'page', 'attachment', 'revision', 'nav_menu_item', 'custom_css', 'customize_changeset', 'oembed_cache', 'user_request', 'wp_block', 'wp_template', 'wp_template_part', 'wp_global_styles', 'wp_navigation', 'wp_font_family', 'wp_font_face', 'category', 'post_tag', 'nav_menu', 'link_category', 'post_format', 'wp_theme', 'wp_template_part_area', 'action', 'author', 'order', 'orderby', 'name', 'type', 'theme', 'year', 'month', 'day', 'term', 'taxonomy', 'search', 'feed', 'page_id', 'p', 's', 'm', 'w', 'cat', 'tag', 'paged', 'fields', 'status', 'calendar', FIELDENGINE_POST_TYPE );
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ), 5 );
 		add_action( 'init', array( __CLASS__, 'maybe_flush' ), 99 );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
-		add_action( 'admin_post_tfeng_save_content_type', array( __CLASS__, 'save' ) );
-		add_action( 'admin_post_tfeng_delete_content_type', array( __CLASS__, 'delete' ) );
+		add_action( 'admin_post_fieldengine_save_content_type', array( __CLASS__, 'save' ) );
+		add_action( 'admin_post_fieldengine_delete_content_type', array( __CLASS__, 'delete' ) );
 	}
 
 	/* ------------------------------------------------------------------ definitions */
@@ -28,16 +28,16 @@ class TFENG_Content_Types {
 	public static function kinds() {
 		return array(
 			'post_type' => array(
-				'option'   => 'tfeng_post_types',
-				'page'     => 'tfeng-post-types',
+				'option'   => 'fieldengine_post_types',
+				'page'     => 'fieldengine-post-types',
 				'title'    => __( 'Post Types', 'tfe-the-field-engine' ),
 				'singular' => __( 'Post Type', 'tfe-the-field-engine' ),
 				'max_key'  => 20,
 				'example'  => array( 'Movies', 'Movie', 'movie' ),
 			),
 			'taxonomy'  => array(
-				'option'   => 'tfeng_taxonomies',
-				'page'     => 'tfeng-taxonomies',
+				'option'   => 'fieldengine_taxonomies',
+				'page'     => 'fieldengine-taxonomies',
 				'title'    => __( 'Taxonomies', 'tfe-the-field-engine' ),
 				'singular' => __( 'Taxonomy', 'tfe-the-field-engine' ),
 				'max_key'  => 32,
@@ -103,7 +103,7 @@ class TFENG_Content_Types {
 				$out = array();
 				// Public types only: blocks, navigation menus and other plugins' internal types are left out.
 				foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type ) {
-					if ( TFENG_POST_TYPE !== $type->name ) {
+					if ( FIELDENGINE_POST_TYPE !== $type->name ) {
 						$out[ $type->name ] = $type->labels->name;
 					}
 				}
@@ -257,7 +257,7 @@ class TFENG_Content_Types {
 	public static function menu() {
 		foreach ( self::kinds() as $kind => $k ) {
 			add_submenu_page(
-				'edit.php?post_type=' . TFENG_POST_TYPE,
+				'edit.php?post_type=' . FIELDENGINE_POST_TYPE,
 				$k['title'],
 				$k['title'],
 				'manage_options',
@@ -272,15 +272,15 @@ class TFENG_Content_Types {
 	public static function enqueue( $hook ) {
 		foreach ( self::kinds() as $k ) {
 			if ( false !== strpos( (string) $hook, $k['page'] ) ) {
-				wp_enqueue_style( 'tfeng-admin', TFENG_URL . 'assets/css/admin.css', array( 'tfeng-icons' ), TFENG_VERSION . '.' . filemtime( TFENG_DIR . 'assets/css/admin.css' ) );
-				wp_enqueue_script( 'tfeng-content-types', TFENG_URL . 'assets/js/content-types.js', array(), TFENG_VERSION . '.' . filemtime( TFENG_DIR . 'assets/js/content-types.js' ), true );
+				wp_enqueue_style( 'fieldengine-admin', FIELDENGINE_URL . 'assets/css/admin.css', array( 'fieldengine-icons' ), FIELDENGINE_VERSION . '.' . filemtime( FIELDENGINE_DIR . 'assets/css/admin.css' ) );
+				wp_enqueue_script( 'fieldengine-content-types', FIELDENGINE_URL . 'assets/js/content-types.js', array(), FIELDENGINE_VERSION . '.' . filemtime( FIELDENGINE_DIR . 'assets/js/content-types.js' ), true );
 			}
 		}
 	}
 
 	private static function url( $kind, array $args = array() ) {
 		$kinds = self::kinds();
-		return add_query_arg( $args, admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . $kinds[ $kind ]['page'] ) );
+		return add_query_arg( $args, admin_url( 'edit.php?post_type=' . FIELDENGINE_POST_TYPE . '&page=' . $kinds[ $kind ]['page'] ) );
 	}
 
 	private static function kind_from_request() {
@@ -296,7 +296,7 @@ class TFENG_Content_Types {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'tfe-the-field-engine' ), '', array( 'response' => 403 ) );
 		}
 		$kind = self::kind_from_request();
-		check_admin_referer( 'tfeng_save_' . $kind );
+		check_admin_referer( 'fieldengine_save_' . $kind );
 		$k = self::kinds()[ $kind ];
 
 		$orig = isset( $_POST['original'] ) ? sanitize_key( wp_unslash( $_POST['original'] ) ) : '';
@@ -316,14 +316,14 @@ class TFENG_Content_Types {
 			$error = __( 'That key is already used by WordPress or another plugin. Pick another one.', 'tfe-the-field-engine' );
 		}
 		if ( $error ) {
-			wp_safe_redirect( self::url( $kind, array( 'tfeng_error' => rawurlencode( $error ) ) ) );
+			wp_safe_redirect( self::url( $kind, array( 'fieldengine_error' => rawurlencode( $error ) ) ) );
 			exit;
 		}
 
 		$items[ $key ] = self::clean( $kind, $_POST, $key ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is cleaned in clean().
 		update_option( $k['option'], $items, true );
 		update_option( self::FLUSH_OPTION, 1 );
-		wp_safe_redirect( self::url( $kind, array( 'tfeng_notice' => 'saved' ) ) );
+		wp_safe_redirect( self::url( $kind, array( 'fieldengine_notice' => 'saved' ) ) );
 		exit;
 	}
 
@@ -333,12 +333,12 @@ class TFENG_Content_Types {
 		}
 		$kind = self::kind_from_request();
 		$key  = isset( $_GET['key'] ) ? sanitize_key( wp_unslash( $_GET['key'] ) ) : '';
-		check_admin_referer( 'tfeng_delete_' . $kind . '_' . $key );
+		check_admin_referer( 'fieldengine_delete_' . $kind . '_' . $key );
 		$items = self::all( $kind );
 		unset( $items[ $key ] );
 		update_option( self::kinds()[ $kind ]['option'], $items, true );
 		update_option( self::FLUSH_OPTION, 1 );
-		wp_safe_redirect( self::url( $kind, array( 'tfeng_notice' => 'deleted' ) ) );
+		wp_safe_redirect( self::url( $kind, array( 'fieldengine_notice' => 'deleted' ) ) );
 		exit;
 	}
 
@@ -374,28 +374,28 @@ class TFENG_Content_Types {
 	/** One setting row: label, control, help. */
 	private static function control( $kind, $name, array $item ) {
 		$def = self::settings( $kind )[ $name ];
-		$id  = 'tfeng-ct-' . $name;
-		echo '<div class="tfeng-ct-field tfeng-ct-field--' . esc_attr( $def[1] ) . '">';
+		$id  = 'fieldengine-ct-' . $name;
+		echo '<div class="fieldengine-ct-field fieldengine-ct-field--' . esc_attr( $def[1] ) . '">';
 		if ( 'checkbox' === $def[1] ) {
-			echo '<label class="tfeng-switch"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1" ' . checked( ! empty( $item[ $name ] ), true, false ) . ' /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text">' . esc_html( $def[0] ) . '</span></label>';
+			echo '<label class="fieldengine-switch"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1" ' . checked( ! empty( $item[ $name ] ), true, false ) . ' /><span class="fieldengine-switch__track"></span><span class="fieldengine-switch__text">' . esc_html( $def[0] ) . '</span></label>';
 		} else {
-			echo '<label class="tfeng-ct-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $def[0] ) . '</label>';
+			echo '<label class="fieldengine-ct-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $def[0] ) . '</label>';
 			if ( 'checks' === $def[1] ) {
-				echo '<div class="tfeng-ct-checks" id="' . esc_attr( $id ) . '">';
+				echo '<div class="fieldengine-ct-checks" id="' . esc_attr( $id ) . '">';
 				foreach ( self::choices( $def[4] ) as $val => $label ) {
-					echo '<label class="tfeng-ct-chip"><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $val ) . '" ' . checked( in_array( $val, (array) $item[ $name ], true ), true, false ) . ' /><span>' . esc_html( $label ) . '</span></label>';
+					echo '<label class="fieldengine-ct-chip"><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $val ) . '" ' . checked( in_array( $val, (array) $item[ $name ], true ), true, false ) . ' /><span>' . esc_html( $label ) . '</span></label>';
 				}
 				echo '</div>';
 			} elseif ( 'textarea' === $def[1] ) {
 				echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="3">' . esc_textarea( $item[ $name ] ) . '</textarea>';
 			} elseif ( 'menu_icon' === $name ) {
-				echo '<div class="tfeng-ct-icon"><span class="dashicons ' . esc_attr( '' !== $item[ $name ] ? $item[ $name ] : 'dashicons-admin-post' ) . '"></span><input type="text" class="code" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $item[ $name ] ) . '" /></div>';
+				echo '<div class="fieldengine-ct-icon"><span class="dashicons ' . esc_attr( '' !== $item[ $name ] ? $item[ $name ] : 'dashicons-admin-post' ) . '"></span><input type="text" class="code" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $item[ $name ] ) . '" /></div>';
 			} else {
 				echo '<input type="' . ( 'number' === $def[1] ? 'number' : 'text' ) . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $item[ $name ] ) . '"' . ( 'rewrite_slug' === $name ? ' class="code" placeholder="' . esc_attr( '' !== $item['key'] ? $item['key'] : 'movie' ) . '"' : '' ) . ' />';
 			}
 		}
 		if ( '' !== $def[3] ) {
-			echo '<p class="tfeng-ct-field__help">' . esc_html( $def[3] ) . '</p>';
+			echo '<p class="fieldengine-ct-field__help">' . esc_html( $def[3] ) . '</p>';
 		}
 		echo '</div>';
 	}
@@ -409,12 +409,12 @@ class TFENG_Content_Types {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only screen state.
 		$edit_key = isset( $_GET['edit'] ) ? sanitize_key( wp_unslash( $_GET['edit'] ) ) : '';
 		$is_new   = isset( $_GET['new'] );
-		$notice   = isset( $_GET['tfeng_notice'] ) ? sanitize_key( wp_unslash( $_GET['tfeng_notice'] ) ) : '';
-		$error    = isset( $_GET['tfeng_error'] ) ? sanitize_text_field( wp_unslash( $_GET['tfeng_error'] ) ) : '';
+		$notice   = isset( $_GET['fieldengine_notice'] ) ? sanitize_key( wp_unslash( $_GET['fieldengine_notice'] ) ) : '';
+		$error    = isset( $_GET['fieldengine_error'] ) ? sanitize_text_field( wp_unslash( $_GET['fieldengine_error'] ) ) : '';
 		// phpcs:enable
 		$edit = isset( $items[ $edit_key ] ) ? $items[ $edit_key ] : null;
 
-		echo '<div class="wrap tfeng-ct">';
+		echo '<div class="wrap fieldengine-ct">';
 		if ( 'saved' === $notice ) {
 			/* translators: %s: Post Type / Taxonomy */
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( __( '%s saved.', 'tfe-the-field-engine' ), $k['singular'] ) ) . '</p></div>';
@@ -437,15 +437,15 @@ class TFENG_Content_Types {
 		$k   = self::kinds()[ $kind ];
 		$add = self::url( $kind, array( 'new' => 1 ) );
 		?>
-		<div class="tfeng-ct-head">
+		<div class="fieldengine-ct-head">
 			<h1><?php echo esc_html( $k['title'] ); ?></h1>
-			<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></a>
+			<a class="fieldengine-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="fieldengine-i fieldengine-i--sm fieldengine-i--plus" aria-hidden="true"></span><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></a>
 		</div>
 		<hr class="wp-header-end" />
 
 		<?php if ( ! $items ) : ?>
-			<div class="tfeng-ct-empty">
-				<span class="tfeng-ct-empty__icon"><span class="tfeng-i tfeng-i--lg <?php echo 'taxonomy' === $kind ? 'tfeng-i--type-taxonomy' : 'tfeng-i--page'; ?>" aria-hidden="true"></span></span>
+			<div class="fieldengine-ct-empty">
+				<span class="fieldengine-ct-empty__icon"><span class="fieldengine-i fieldengine-i--lg <?php echo 'taxonomy' === $kind ? 'fieldengine-i--type-taxonomy' : 'fieldengine-i--page'; ?>" aria-hidden="true"></span></span>
 				<h2><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add Your First %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></h2>
 				<p>
 					<?php
@@ -454,14 +454,14 @@ class TFENG_Content_Types {
 						: esc_html__( 'Post types are content you manage separately from posts and pages, such as movies, events or products. Create one and it gets its own admin menu.', 'tfe-the-field-engine' );
 					?>
 				</p>
-				<a class="tfeng-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--plus" aria-hidden="true"></span><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></a>
+				<a class="fieldengine-ct-btn" href="<?php echo esc_url( $add ); ?>"><span class="fieldengine-i fieldengine-i--sm fieldengine-i--plus" aria-hidden="true"></span><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Add %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></a>
 			</div>
 			<?php
 			return;
 		endif;
 		?>
-		<div class="tfeng-ct-table-card">
-			<table class="tfeng-ct-table">
+		<div class="fieldengine-ct-table-card">
+			<table class="fieldengine-ct-table">
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Label', 'tfe-the-field-engine' ); ?></th>
@@ -478,7 +478,7 @@ class TFENG_Content_Types {
 					if ( 'taxonomy' === $kind ) {
 						$count = taxonomy_exists( $key ) ? (int) wp_count_terms( array( 'taxonomy' => $key, 'hide_empty' => false ) ) : 0;
 						$list  = admin_url( 'edit-tags.php?taxonomy=' . $key );
-						$icon  = 'tfeng-i tfeng-i--type-taxonomy';
+						$icon  = 'fieldengine-i fieldengine-i--type-taxonomy';
 					} else {
 						$counts = post_type_exists( $key ) ? wp_count_posts( $key ) : null;
 						$count  = $counts ? array_sum( array_map( 'intval', (array) $counts ) ) : 0;
@@ -486,15 +486,15 @@ class TFENG_Content_Types {
 						$icon   = 'dashicons ' . ( '' !== $row['menu_icon'] ? $row['menu_icon'] : 'dashicons-admin-post' );
 					}
 					$edit_url = self::url( $kind, array( 'edit' => $key ) );
-					$del_url  = wp_nonce_url( admin_url( 'admin-post.php?action=tfeng_delete_content_type&kind=' . $kind . '&key=' . rawurlencode( $key ) ), 'tfeng_delete_' . $kind . '_' . $key );
+					$del_url  = wp_nonce_url( admin_url( 'admin-post.php?action=fieldengine_delete_content_type&kind=' . $kind . '&key=' . rawurlencode( $key ) ), 'fieldengine_delete_' . $kind . '_' . $key );
 					?>
 					<tr>
 						<td>
-							<div class="tfeng-ct-name">
-								<span class="tfeng-ct-name__icon"><span class="<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></span></span>
+							<div class="fieldengine-ct-name">
+								<span class="fieldengine-ct-name__icon"><span class="<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></span></span>
 								<div>
-									<a class="tfeng-ct-name__title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $row['plural'] ); ?></a>
-									<div class="tfeng-ct-actions">
+									<a class="fieldengine-ct-name__title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $row['plural'] ); ?></a>
+									<div class="fieldengine-ct-actions">
 										<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit', 'tfe-the-field-engine' ); ?></a>
 										<a href="<?php echo esc_url( $list ); ?>"><?php esc_html_e( 'View items', 'tfe-the-field-engine' ); ?></a>
 										<a class="is-danger" href="<?php echo esc_url( $del_url ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Delete this? Existing content stays in the database.', 'tfe-the-field-engine' ) ); ?>');"><?php esc_html_e( 'Delete', 'tfe-the-field-engine' ); ?></a>
@@ -505,13 +505,13 @@ class TFENG_Content_Types {
 						<td><code><?php echo esc_html( $key ); ?></code></td>
 						<td>
 							<?php if ( $linked ) : ?>
-								<?php foreach ( $linked as $l ) : ?><span class="tfeng-ct-tag"><?php echo esc_html( $l ); ?></span><?php endforeach; ?>
+								<?php foreach ( $linked as $l ) : ?><span class="fieldengine-ct-tag"><?php echo esc_html( $l ); ?></span><?php endforeach; ?>
 							<?php else : ?>
-								<span class="tfeng-ct-muted">—</span>
+								<span class="fieldengine-ct-muted">—</span>
 							<?php endif; ?>
 						</td>
 						<td class="num"><a href="<?php echo esc_url( $list ); ?>"><?php echo (int) $count; ?></a></td>
-						<td><span class="tfeng-status<?php echo $row['active'] ? ' tfeng-status--on' : ''; ?>"><?php echo $row['active'] ? esc_html__( 'Active', 'tfe-the-field-engine' ) : esc_html__( 'Inactive', 'tfe-the-field-engine' ); ?></span></td>
+						<td><span class="fieldengine-status<?php echo $row['active'] ? ' fieldengine-status--on' : ''; ?>"><?php echo $row['active'] ? esc_html__( 'Active', 'tfe-the-field-engine' ) : esc_html__( 'Inactive', 'tfe-the-field-engine' ); ?></span></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>
@@ -532,35 +532,35 @@ class TFENG_Content_Types {
 		/* translators: %s: Post Type / Taxonomy */
 		$heading = sprintf( $edit ? __( 'Edit %s', 'tfe-the-field-engine' ) : __( 'Add New %s', 'tfe-the-field-engine' ), $k['singular'] );
 		?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tfeng-ct-form">
-			<input type="hidden" name="action" value="tfeng_save_content_type" />
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="fieldengine-ct-form">
+			<input type="hidden" name="action" value="fieldengine_save_content_type" />
 			<input type="hidden" name="kind" value="<?php echo esc_attr( $kind ); ?>" />
 			<input type="hidden" name="original" value="<?php echo esc_attr( $edit ? $edit['key'] : '' ); ?>" />
-			<?php wp_nonce_field( 'tfeng_save_' . $kind ); ?>
+			<?php wp_nonce_field( 'fieldengine_save_' . $kind ); ?>
 
-			<div class="tfeng-ct-head">
-				<a class="tfeng-ct-back" href="<?php echo esc_url( self::url( $kind ) ); ?>"><span class="tfeng-i tfeng-i--sm tfeng-i--chevron-left" aria-hidden="true"></span><?php echo esc_html( $k['title'] ); ?></a>
+			<div class="fieldengine-ct-head">
+				<a class="fieldengine-ct-back" href="<?php echo esc_url( self::url( $kind ) ); ?>"><span class="fieldengine-i fieldengine-i--sm fieldengine-i--chevron-left" aria-hidden="true"></span><?php echo esc_html( $k['title'] ); ?></a>
 				<h1><?php echo esc_html( $heading ); ?></h1>
-				<button type="submit" class="tfeng-ct-btn tfeng-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'tfe-the-field-engine' ) : esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Save %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></button>
+				<button type="submit" class="fieldengine-ct-btn fieldengine-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'tfe-the-field-engine' ) : esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Save %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></button>
 			</div>
 			<hr class="wp-header-end" />
 
-			<div class="tfeng-ct-card">
-				<div class="tfeng-ct-card__head"><span class="tfeng-i tfeng-i--settings" aria-hidden="true"></span><h2><?php esc_html_e( 'Basic Settings', 'tfe-the-field-engine' ); ?></h2></div>
-				<div class="tfeng-ct-card__body">
-					<div class="tfeng-ct-names">
-						<div class="tfeng-ct-field">
-							<label class="tfeng-ct-field__label" for="tfeng-ct-plural"><?php esc_html_e( 'Plural Label', 'tfe-the-field-engine' ); ?> <span class="req">*</span></label>
-							<input type="text" id="tfeng-ct-plural" name="plural" value="<?php echo esc_attr( $item['plural'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][0] ); ?>" required />
+			<div class="fieldengine-ct-card">
+				<div class="fieldengine-ct-card__head"><span class="fieldengine-i fieldengine-i--settings" aria-hidden="true"></span><h2><?php esc_html_e( 'Basic Settings', 'tfe-the-field-engine' ); ?></h2></div>
+				<div class="fieldengine-ct-card__body">
+					<div class="fieldengine-ct-names">
+						<div class="fieldengine-ct-field">
+							<label class="fieldengine-ct-field__label" for="fieldengine-ct-plural"><?php esc_html_e( 'Plural Label', 'tfe-the-field-engine' ); ?> <span class="req">*</span></label>
+							<input type="text" id="fieldengine-ct-plural" name="plural" value="<?php echo esc_attr( $item['plural'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][0] ); ?>" required />
 						</div>
-						<div class="tfeng-ct-field">
-							<label class="tfeng-ct-field__label" for="tfeng-ct-singular"><?php esc_html_e( 'Singular Label', 'tfe-the-field-engine' ); ?> <span class="req">*</span></label>
-							<input type="text" id="tfeng-ct-singular" name="singular" value="<?php echo esc_attr( $item['singular'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][1] ); ?>" required />
+						<div class="fieldengine-ct-field">
+							<label class="fieldengine-ct-field__label" for="fieldengine-ct-singular"><?php esc_html_e( 'Singular Label', 'tfe-the-field-engine' ); ?> <span class="req">*</span></label>
+							<input type="text" id="fieldengine-ct-singular" name="singular" value="<?php echo esc_attr( $item['singular'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][1] ); ?>" required />
 						</div>
-						<div class="tfeng-ct-field">
-							<label class="tfeng-ct-field__label" for="tfeng-ct-key"><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( '%s Key', 'tfe-the-field-engine' ), $k['singular'] ) ); ?> <span class="req">*</span></label>
-							<input type="text" id="tfeng-ct-key" class="code" name="key" value="<?php echo esc_attr( $item['key'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][2] ); ?>" maxlength="<?php echo (int) $k['max_key']; ?>" <?php disabled( (bool) $edit ); ?> />
-							<p class="tfeng-ct-field__help">
+						<div class="fieldengine-ct-field">
+							<label class="fieldengine-ct-field__label" for="fieldengine-ct-key"><?php echo esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( '%s Key', 'tfe-the-field-engine' ), $k['singular'] ) ); ?> <span class="req">*</span></label>
+							<input type="text" id="fieldengine-ct-key" class="code" name="key" value="<?php echo esc_attr( $item['key'] ); ?>" placeholder="<?php echo esc_attr( $k['example'][2] ); ?>" maxlength="<?php echo (int) $k['max_key']; ?>" <?php disabled( (bool) $edit ); ?> />
+							<p class="fieldengine-ct-field__help">
 								<?php
 								echo esc_html(
 									$edit
@@ -572,7 +572,7 @@ class TFENG_Content_Types {
 							</p>
 						</div>
 					</div>
-					<div class="tfeng-ct-switches">
+					<div class="fieldengine-ct-switches">
 						<?php
 						foreach ( $sections['basic'] as $name ) {
 							if ( 'checkbox' === self::settings( $kind )[ $name ][1] ) {
@@ -580,9 +580,9 @@ class TFENG_Content_Types {
 							}
 						}
 						?>
-						<div class="tfeng-ct-field tfeng-ct-field--checkbox">
-							<label class="tfeng-switch"><input type="checkbox" name="active" value="1" <?php checked( ! empty( $item['active'] ) ); ?> /><span class="tfeng-switch__track"></span><span class="tfeng-switch__text"><?php esc_html_e( 'Active', 'tfe-the-field-engine' ); ?></span></label>
-							<p class="tfeng-ct-field__help"><?php esc_html_e( 'Off keeps the settings but does not register it.', 'tfe-the-field-engine' ); ?></p>
+						<div class="fieldengine-ct-field fieldengine-ct-field--checkbox">
+							<label class="fieldengine-switch"><input type="checkbox" name="active" value="1" <?php checked( ! empty( $item['active'] ) ); ?> /><span class="fieldengine-switch__track"></span><span class="fieldengine-switch__text"><?php esc_html_e( 'Active', 'tfe-the-field-engine' ); ?></span></label>
+							<p class="fieldengine-ct-field__help"><?php esc_html_e( 'Off keeps the settings but does not register it.', 'tfe-the-field-engine' ); ?></p>
 						</div>
 					</div>
 					<?php
@@ -595,9 +595,9 @@ class TFENG_Content_Types {
 				</div>
 			</div>
 
-			<div class="tfeng-ct-card">
-				<div class="tfeng-ct-card__head"><span class="tfeng-i tfeng-i--sliders" aria-hidden="true"></span><h2><?php esc_html_e( 'Advanced Settings', 'tfe-the-field-engine' ); ?></h2></div>
-				<div class="tfeng-ct-tabs" role="tablist">
+			<div class="fieldengine-ct-card">
+				<div class="fieldengine-ct-card__head"><span class="fieldengine-i fieldengine-i--sliders" aria-hidden="true"></span><h2><?php esc_html_e( 'Advanced Settings', 'tfe-the-field-engine' ); ?></h2></div>
+				<div class="fieldengine-ct-tabs" role="tablist">
 					<?php $first = true; ?>
 					<?php foreach ( $sections['tabs'] as $tab => $t ) : ?>
 						<button type="button" role="tab" class="<?php echo $first ? 'is-active' : ''; ?>" data-tab="<?php echo esc_attr( $tab ); ?>"><?php echo esc_html( $t[0] ); ?></button>
@@ -606,7 +606,7 @@ class TFENG_Content_Types {
 				</div>
 				<?php $first = true; ?>
 				<?php foreach ( $sections['tabs'] as $tab => $t ) : ?>
-					<div class="tfeng-ct-card__body tfeng-ct-pane" data-pane="<?php echo esc_attr( $tab ); ?>"<?php echo $first ? '' : ' hidden'; ?>>
+					<div class="fieldengine-ct-card__body fieldengine-ct-pane" data-pane="<?php echo esc_attr( $tab ); ?>"<?php echo $first ? '' : ' hidden'; ?>>
 						<?php
 						foreach ( $t[1] as $name ) {
 							self::control( $kind, $name, $item );
@@ -617,8 +617,8 @@ class TFENG_Content_Types {
 				<?php endforeach; ?>
 			</div>
 
-			<div class="tfeng-ct-foot">
-				<button type="submit" class="tfeng-ct-btn tfeng-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'tfe-the-field-engine' ) : esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Save %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></button>
+			<div class="fieldengine-ct-foot">
+				<button type="submit" class="fieldengine-ct-btn fieldengine-ct-btn--primary"><?php echo $edit ? esc_html__( 'Save Changes', 'tfe-the-field-engine' ) : esc_html( sprintf( /* translators: %s: Post Type / Taxonomy */ __( 'Save %s', 'tfe-the-field-engine' ), $k['singular'] ) ); ?></button>
 			</div>
 		</form>
 		<?php

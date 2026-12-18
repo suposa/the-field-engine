@@ -64,29 +64,29 @@ ancestor, depth, logged-in role) · taxonomy terms · users · comments · menu 
 
 ```php
 // Current post / term / user — or an options page, auto-detected from where the field lives
-$subtitle = tfeng_get_field( 'subtitle' );
+$subtitle = fieldengine_get( 'subtitle' );
 
-tfeng_get_field( 'subtitle', 42 );        // post 42
-tfeng_get_field( 'footer_text', 'option' ); // options page
-tfeng_get_field( 'color', 'term_7' );     // term 7   (also user_3, comment_9, menu_item_5)
+fieldengine_get( 'subtitle', 42 );        // post 42
+fieldengine_get( 'footer_text', 'option' ); // options page
+fieldengine_get( 'color', 'term_7' );     // term 7   (also user_3, comment_9, menu_item_5)
 
-tfeng_the_field( 'subtitle' );            // echo, escaped according to the field type
+fieldengine_the_field( 'subtitle' );            // echo, escaped according to the field type
 
 // Repeaters come back as arrays:
-foreach ( (array) tfeng_get_field( 'speakers' ) as $row ) {
+foreach ( (array) fieldengine_get( 'speakers' ) as $row ) {
 	echo esc_html( $row['speaker_name'] );
 }
 ```
 
-Shortcode: `[tfeng_field name="subtitle" source="option"]`
+Shortcode: `[fieldengine_field name="subtitle" source="option"]`
 
 ### What each field returns
 
-`tfeng_get_field()` returns the stored value, shaped by the field type; `tfeng_the_field()` / `tfeng_format_field()` return a string
+`fieldengine_get()` returns the stored value, shaped by the field type; `fieldengine_the_field()` / `fieldengine_format_field()` return a string
 that is safe to print. Text, textarea, select, radio, color and range fields return a plain string. Fields whose
 value is not a plain string include:
 
-| Field | `tfeng_get_field()` returns | `tfeng_the_field()` prints |
+| Field | `fieldengine_get()` returns | `fieldengine_the_field()` prints |
 |---|---|---|
 | True / False | `true` / `false` | Yes / No |
 | Date / Time / Date & Time | string as stored — `2026-10-25`, or `20261025` when a Date's **Stored as** is Ymd; `15:45:00`; `2026-10-25 15:45:00` | the stored value, or the field's **Print format** (PHP date format, e.g. `F j, Y`) in the site timezone |
@@ -101,11 +101,11 @@ value is not a plain string include:
 | Repeater / Flexible content / Group | list of rows (a group is one row); flexible rows carry `_type` | nothing |
 
 ```php
-foreach ( (array) tfeng_get_field( 'related' ) as $item ) {
+foreach ( (array) fieldengine_get( 'related' ) as $item ) {
 	echo esc_html( get_the_title( (int) $item['id'] ) );   // cast: ids come back as strings
 }
 
-$map = tfeng_get_field( 'office' );
+$map = fieldengine_get( 'office' );
 $lat = $map ? $map['lat'] : 0;
 ```
 
@@ -133,22 +133,22 @@ Each field panel shows the exact snippet to copy.
 ```
 tfe-the-field-engine.php             bootstrap
 includes/
-  class-tfeng-field-types.php      single schema driving the UI, sanitizer and mapping
-  class-tfeng-location.php         container types & location rules
-  class-tfeng-sanitizer.php        validates every config (builder + import)
-  class-tfeng-registry.php         storage (post meta JSON) + compiled option cache
-  class-tfeng-registrar.php        config -> Carbon Fields containers/fields
-  class-tfeng-admin.php            post type, edit screen, list table, duplicate
-  class-tfeng-tools.php            settings, export, import
-  functions.php                  tfeng_get_field() & friends, shortcode
+  class-fieldengine-field-types.php      single schema driving the UI, sanitizer and mapping
+  class-fieldengine-location.php         container types & location rules
+  class-fieldengine-sanitizer.php        validates every config (builder + import)
+  class-fieldengine-registry.php         storage (post meta JSON) + compiled option cache
+  class-fieldengine-registrar.php        config -> Carbon Fields containers/fields
+  class-fieldengine-admin.php            post type, edit screen, list table, duplicate
+  class-fieldengine-tools.php            settings, export, import
+  functions.php                  fieldengine_get() & friends, shortcode
 assets/js/app.js                 the builder (Vue 3 + SortableJS, bundled — no CDN)
 assets/css/admin.css
 ```
 
 ### Adding a field type
 
-Add an entry to `TFENG_Field_Types::all()` (label, category, settings schema — the UI form is generated from it) and a
-`case` in `TFENG_Registrar::build_field()` mapping it to Carbon Fields calls.
+Add an entry to `FIELDENGINE_Field_Types::all()` (label, category, settings schema — the UI form is generated from it) and a
+`case` in `FIELDENGINE_Registrar::build_field()` mapping it to Carbon Fields calls.
 
 ## Licences
 

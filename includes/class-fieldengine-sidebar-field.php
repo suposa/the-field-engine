@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Sidebar_Field extends \Carbon_Fields\Field\Sidebar_Field {
+class FIELDENGINE_Sidebar_Field extends \Carbon_Fields\Field\Sidebar_Field {
 
 	/**
 	 * Carbon names a field's editor component after its PHP class; this one is the stock Sidebar field to the editor.

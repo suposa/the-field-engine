@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Location {
+class FIELDENGINE_Location {
 
 	const OPERATORS_EQ  = array( '=', '!=' );
 	const OPERATORS_NUM = array( '=', '!=', '>', '>=', '<', '<=' );
@@ -144,7 +144,7 @@ class TFENG_Location {
 				'label'     => __( 'Post Type', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
-				'options'   => TFENG_Field_Types::post_type_options(),
+				'options'   => FIELDENGINE_Field_Types::post_type_options(),
 			),
 			'post_status'       => array(
 				'label'     => __( 'Post Status', 'tfe-the-field-engine' ),
@@ -190,7 +190,7 @@ class TFENG_Location {
 				'label'     => __( 'Options Page', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
-				'options'   => TFENG_Options_Pages::choices() ? TFENG_Options_Pages::choices() : array( '' => __( 'No options pages yet', 'tfe-the-field-engine' ) ),
+				'options'   => FIELDENGINE_Options_Pages::choices() ? FIELDENGINE_Options_Pages::choices() : array( '' => __( 'No options pages yet', 'tfe-the-field-engine' ) ),
 			),
 			'current_user_id'   => array(
 				'label'     => __( 'Current User', 'tfe-the-field-engine' ),
@@ -240,7 +240,7 @@ class TFENG_Location {
 				'label'     => __( 'Taxonomy', 'tfe-the-field-engine' ),
 				'operators' => self::OPERATORS_EQ,
 				'kind'      => 'select',
-				'options'   => TFENG_Field_Types::taxonomy_options(),
+				'options'   => FIELDENGINE_Field_Types::taxonomy_options(),
 			),
 			'term_level'        => array(
 				'label'     => __( 'Term Depth (1 = top level)', 'tfe-the-field-engine' ),

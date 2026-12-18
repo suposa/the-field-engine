@@ -7,10 +7,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Icon_Field extends \Carbon_Fields\Field\Text_Field {
+class FIELDENGINE_Icon_Field extends \Carbon_Fields\Field\Text_Field {
 
 	/** @var string[] Libraries this field accepts. */
-	protected $icon_sets = TFENG_Icons::SETS;
+	protected $icon_sets = FIELDENGINE_Icons::SETS;
 
 	/**
 	 * Carbon names a field's editor component after its PHP class; this one is a plain text field to the editor.
@@ -26,7 +26,7 @@ class TFENG_Icon_Field extends \Carbon_Fields\Field\Text_Field {
 	 * @return $this
 	 */
 	public function set_icon_sets( array $sets ) {
-		$this->icon_sets = array_values( array_intersect( TFENG_Icons::SETS, $sets ) );
+		$this->icon_sets = array_values( array_intersect( FIELDENGINE_Icons::SETS, $sets ) );
 		return $this;
 	}
 
@@ -37,6 +37,6 @@ class TFENG_Icon_Field extends \Carbon_Fields\Field\Text_Field {
 		parent::set_value_from_input( $input );
 		$value = $this->get_value();
 		$value = is_string( $value ) ? trim( $value ) : '';
-		return $this->set_value( TFENG_Icons::is_valid( $value, $this->icon_sets ) ? $value : '' );
+		return $this->set_value( FIELDENGINE_Icons::is_valid( $value, $this->icon_sets ) ? $value : '' );
 	}
 }

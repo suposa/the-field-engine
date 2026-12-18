@@ -2,12 +2,12 @@
 /**
  * Public template API.
  *
- *   tfeng_get_field( 'subtitle' )              // current post / term / user, or an options page
- *   tfeng_get_field( 'subtitle', 42 )          // post 42
- *   tfeng_get_field( 'logo', 'option' )        // options page
- *   tfeng_get_field( 'color', 'term_7' )       // term 7   (also user_3, comment_9, menu_item_5)
- *   tfeng_the_field( 'subtitle' )              // echo, escaped according to the field type
- *   [tfeng_field name="subtitle" source="option"]
+ *   fieldengine_get( 'subtitle' )              // current post / term / user, or an options page
+ *   fieldengine_get( 'subtitle', 42 )          // post 42
+ *   fieldengine_get( 'logo', 'option' )        // options page
+ *   fieldengine_get( 'color', 'term_7' )       // term 7   (also user_3, comment_9, menu_item_5)
+ *   fieldengine_the_field( 'subtitle' )              // echo, escaped according to the field type
+ *   [fieldengine_field name="subtitle" source="option"]
  *
  * For anything fancier, Carbon Fields' own carbon_get_post_meta() & friends work as usual.
  */
@@ -21,8 +21,8 @@ defined( 'ABSPATH' ) || exit;
  * @param mixed  $source Post ID, WP_Post/WP_Term/WP_User/WP_Comment, "option", "term_5", … or null.
  * @return array|null
  */
-if ( ! function_exists( 'tfeng_resolve_source' ) ) :
-function tfeng_resolve_source( $name, $source = null ) {
+if ( ! function_exists( 'fieldengine_resolve_source' ) ) :
+function fieldengine_resolve_source( $name, $source = null ) {
 	if ( $source instanceof WP_Post ) {
 		return array( 'post_meta', $source->ID );
 	}
@@ -68,7 +68,7 @@ function tfeng_resolve_source( $name, $source = null ) {
 		$context['user_meta'] = $queried->ID;
 	}
 
-	$index    = TFENG_Registry::field_index();
+	$index    = FIELDENGINE_Registry::field_index();
 	$declared = isset( $index[ $name ] ) ? wp_list_pluck( $index[ $name ], 'container' ) : array();
 
 	if ( ! $declared ) {
@@ -88,9 +88,9 @@ endif;
  *
  * @return array|null { container, type, settings }
  */
-if ( ! function_exists( 'tfeng_field_def' ) ) :
-function tfeng_field_def( $name, $container ) {
-	$index = TFENG_Registry::field_index();
+if ( ! function_exists( 'fieldengine_field_def' ) ) :
+function fieldengine_field_def( $name, $container ) {
+	$index = FIELDENGINE_Registry::field_index();
 	foreach ( isset( $index[ $name ] ) ? $index[ $name ] : array() as $candidate ) {
 		if ( $candidate['container'] === $container ) {
 			return $candidate;
@@ -107,8 +107,8 @@ endif;
  * @param int|string $value Attachment ID or URL.
  * @return array|null
  */
-if ( ! function_exists( 'tfeng_attachment_array' ) ) :
-function tfeng_attachment_array( $value ) {
+if ( ! function_exists( 'fieldengine_attachment_array' ) ) :
+function fieldengine_attachment_array( $value ) {
 	if ( is_numeric( $value ) ) {
 		$id = (int) $value;
 	} elseif ( is_string( $value ) && '' !== $value ) {
@@ -151,15 +151,26 @@ endif;
  * Turn Carbon's storage shape into something handy for the field types that are built on top of
  * other Carbon fields (True / False, Link, Group, Post Object, Page Link, User, Taxonomy).
  */
-if ( ! function_exists( 'tfeng_normalize_field' ) ) :
-function tfeng_normalize_field( $value, $def ) {
+if ( ! function_exists( 'fieldengine_normalize_field' ) ) :
+function fieldengine_normalize_field( $value, $def ) {
 	if ( ! $def ) {
 		return $value;
 	}
 	$s = $def['settings'];
 	switch ( $def['type'] ) {
+		case 'hidden':
+			// Posts saved before the default was set have nothing stored; fall back to the default.
+			if ( ( null === $value || '' === $value ) && isset( $def['default_value'] ) && is_scalar( $def['default_value'] ) ) {
+				return (string) $def['default_value'];
+			}
+			return $value;
+
 		case 'true_false':
 			return ! empty( $value );
+
+		case 'html':
+			// Editors type this, so scripts are removed here: the result is safe to echo.
+			return is_string( $value ) ? wp_kses( $value, fieldengine_embed_allowed_html() ) : $value;
 
 		case 'link':
 			$row  = is_array( $value ) && $value ? reset( $value ) : array();
@@ -191,7 +202,7 @@ function tfeng_normalize_field( $value, $def ) {
 		case 'image':
 		case 'file':
 			if ( isset( $s['return'] ) && 'array' === $s['return'] ) {
-				return tfeng_attachment_array( $value );
+				return fieldengine_attachment_array( $value );
 			}
 			return $value;
 
@@ -240,13 +251,13 @@ endif;
  *
  * @return mixed|null
  */
-if ( ! function_exists( 'tfeng_get_field' ) ) :
-function tfeng_get_field( $name, $source = null ) {
+if ( ! function_exists( 'fieldengine_get' ) ) :
+function fieldengine_get( $name, $source = null ) {
 	if ( ! did_action( 'carbon_fields_fields_registered' ) ) {
 		return null;
 	}
 
-	$resolved = tfeng_resolve_source( $name, $source );
+	$resolved = fieldengine_resolve_source( $name, $source );
 	if ( ! $resolved ) {
 		return null;
 	}
@@ -275,9 +286,9 @@ function tfeng_get_field( $name, $source = null ) {
 			return null;
 	}
 
-	$value = tfeng_normalize_field( $value, tfeng_field_def( $name, $type ) );
+	$value = fieldengine_normalize_field( $value, fieldengine_field_def( $name, $type ) );
 
-	return apply_filters( 'tfeng_get_field', $value, $name, $source );
+	return apply_filters( 'fieldengine_get', $value, $name, $source );
 }
 endif;
 
@@ -290,8 +301,8 @@ endif;
  * @param array  $settings The field's settings.
  * @return string Not escaped.
  */
-if ( ! function_exists( 'tfeng_print_date' ) ) :
-function tfeng_print_date( $value, $type, array $settings ) {
+if ( ! function_exists( 'fieldengine_print_date' ) ) :
+function fieldengine_print_date( $value, $type, array $settings ) {
 	if ( 'date' === $type && preg_match( '/^(\d{4})(\d{2})(\d{2})$/', $value, $m ) ) {
 		$plain = $m[1] . '-' . $m[2] . '-' . $m[3];
 	} else {
@@ -318,13 +329,13 @@ endif;
 
 /**
  * Value converted to a string that is safe to print, according to the field type.
- * Repeaters and other array values return an empty string — loop over tfeng_get_field() instead.
+ * Repeaters and other array values return an empty string — loop over fieldengine_get() instead.
  */
-if ( ! function_exists( 'tfeng_format_field' ) ) :
-function tfeng_format_field( $name, $source = null ) {
-	$value    = tfeng_get_field( $name, $source );
-	$resolved = tfeng_resolve_source( $name, $source );
-	$def      = $resolved ? tfeng_field_def( $name, $resolved[0] ) : null;
+if ( ! function_exists( 'fieldengine_format_field' ) ) :
+function fieldengine_format_field( $name, $source = null ) {
+	$value    = fieldengine_get( $name, $source );
+	$resolved = fieldengine_resolve_source( $name, $source );
+	$def      = $resolved ? fieldengine_field_def( $name, $resolved[0] ) : null;
 	$type     = $def ? $def['type'] : '';
 
 	// An image or file set to return an array is printed from its ID.
@@ -369,6 +380,9 @@ function tfeng_format_field( $name, $source = null ) {
 		case 'textarea':
 			return nl2br( esc_html( $value ) );
 
+		case 'html':
+			return wp_kses( $value, fieldengine_embed_allowed_html() );
+
 		case 'image':
 			if ( is_numeric( $value ) ) {
 				return wp_get_attachment_image( (int) $value, 'large' );
@@ -387,16 +401,16 @@ function tfeng_format_field( $name, $source = null ) {
 				}
 			}
 			$html = wp_oembed_get( $value, $size );
-			return $html ? wp_kses( $html, tfeng_embed_allowed_html() ) : '';
+			return $html ? wp_kses( $html, fieldengine_embed_allowed_html() ) : '';
 
 		case 'date':
 		case 'time':
 		case 'date_time':
-			return esc_html( tfeng_print_date( (string) $value, $type, $def ? $def['settings'] : array() ) );
+			return esc_html( fieldengine_print_date( (string) $value, $type, $def ? $def['settings'] : array() ) );
 
 		case 'icon_picker':
-			// The icon itself, with the stylesheet that draws it queued. Use tfeng_get_field() for the class string.
-			return TFENG_Icons::html( $value );
+			// The icon itself, with the stylesheet that draws it queued. Use fieldengine_get() for the class string.
+			return FIELDENGINE_Icons::html( $value );
 
 		case 'color':
 		default:
@@ -410,7 +424,7 @@ endif;
  *
  * @return array
  */
-function tfeng_embed_allowed_html() {
+function fieldengine_embed_allowed_html() {
 	$allowed           = wp_kses_allowed_html( 'post' );
 	$allowed['iframe'] = array(
 		'src'             => true,
@@ -431,14 +445,14 @@ function tfeng_embed_allowed_html() {
 	return $allowed;
 }
 
-if ( ! function_exists( 'tfeng_the_field' ) ) :
-function tfeng_the_field( $name, $source = null ) {
-	echo tfeng_format_field( $name, $source ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped per field type.
+if ( ! function_exists( 'fieldengine_the_field' ) ) :
+function fieldengine_the_field( $name, $source = null ) {
+	echo fieldengine_format_field( $name, $source ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped per field type.
 }
 endif;
 
 add_shortcode(
-	'tfeng_field',
+	'fieldengine_field',
 	function ( $atts ) {
 		$atts = shortcode_atts(
 			array(
@@ -446,7 +460,7 @@ add_shortcode(
 				'source' => '',
 			),
 			$atts,
-			'tfeng_field'
+			'fieldengine_field'
 		);
 		if ( '' === $atts['name'] ) {
 			return '';
@@ -454,24 +468,24 @@ add_shortcode(
 		$source = '' === $atts['source'] ? null : $atts['source'];
 		if ( null !== $source ) {
 			// Content authors can type any source; only show data the visitor could already read.
-			$resolved = tfeng_resolve_source( sanitize_key( $atts['name'] ), $source );
-			if ( ! $resolved || ! tfeng_shortcode_can_read( $resolved[0], (int) $resolved[1] ) ) {
+			$resolved = fieldengine_resolve_source( sanitize_key( $atts['name'] ), $source );
+			if ( ! $resolved || ! fieldengine_shortcode_can_read( $resolved[0], (int) $resolved[1] ) ) {
 				return '';
 			}
 		}
-		return wp_kses( tfeng_format_field( sanitize_key( $atts['name'] ), $source ), tfeng_embed_allowed_html() );
+		return wp_kses( fieldengine_format_field( sanitize_key( $atts['name'] ), $source ), fieldengine_embed_allowed_html() );
 	}
 );
 
 /**
- * Whether the current visitor may see a value from this location through the [tfeng_field] shortcode.
+ * Whether the current visitor may see a value from this location through the [fieldengine_field] shortcode.
  *
- * @param string $container Container type from tfeng_resolve_source().
+ * @param string $container Container type from fieldengine_resolve_source().
  * @param int    $id        Object ID.
  * @return bool
  */
-if ( ! function_exists( 'tfeng_shortcode_can_read' ) ) :
-function tfeng_shortcode_can_read( $container, $id ) {
+if ( ! function_exists( 'fieldengine_shortcode_can_read' ) ) :
+function fieldengine_shortcode_can_read( $container, $id ) {
 	switch ( $container ) {
 		case 'post_meta':
 			$post = get_post( $id );
@@ -492,8 +506,8 @@ endif;
  *
  * @param array $config Group config, including 'key', 'title', 'location' and 'fields'.
  */
-if ( ! function_exists( 'tfeng_add_local_group' ) ) :
-function tfeng_add_local_group( array $config ) {
-	TFENG_Registry::add_local( $config );
+if ( ! function_exists( 'fieldengine_add_local_group' ) ) :
+function fieldengine_add_local_group( array $config ) {
+	FIELDENGINE_Registry::add_local( $config );
 }
 endif;

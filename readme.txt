@@ -4,7 +4,7 @@ Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ or endorsed by htmlburger or the Carbon Fields project.
 
 = Features =
 
-* 35 field types: text, textarea, rich text, range, true / false, button group, select, checkbox, radio, image, file,
+* 38 field types: text, textarea, rich text, range, true / false, button group, select, checkbox, radio, image, file,
   gallery, link, oEmbed, date, time, colour, Google Map, post object, page link, user, taxonomy, relationship,
   repeater, flexible content, group, clone, tabs and more.
 * Location rules for post types, page templates, categories, terms, users, comments, menu items, options pages and
@@ -33,36 +33,38 @@ or endorsed by htmlburger or the Carbon Fields project.
 * Register custom post types and taxonomies without code.
 * Hide items on the post edit screen and set the order of field groups.
 * Local JSON sync, JSON import / export and PHP export.
-* Template API: `tfeng_get_field()`, `tfeng_the_field()` and the `[tfeng_field]` shortcode.
+* Template API: `fieldengine_get()`, `fieldengine_the_field()` and the `[fieldengine_field]` shortcode.
 
 = Reading values =
 
-    <?php echo esc_html( tfeng_get_field( 'subtitle' ) ); ?>
-    <?php tfeng_the_field( 'footer_text', 'option' ); ?>
+    <?php echo esc_html( fieldengine_get( 'subtitle' ) ); ?>
+    <?php fieldengine_the_field( 'footer_text', 'option' ); ?>
 
 = What each field returns =
 
-`tfeng_get_field()` gives you the stored value, shaped by the field type. `tfeng_the_field()` and `tfeng_format_field()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
+`fieldengine_get()` gives you the stored value, shaped by the field type. `fieldengine_the_field()` and `fieldengine_format_field()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
 
 * **True / False:** `true` or `false`.
-* **Date, Time and Date & Time:** a string, saved as `2026-10-25`, `15:45:00` and `2026-10-25 15:45:00`. A Date field's "Stored as" setting can save `20261025` instead. `tfeng_the_field()` prints the value as stored, or in the field's **Print format** (a PHP date format such as `F j, Y`) if you set one. The **Display format** is how the field looks in the editor: pick a preset, or choose Custom and type a format of your own.
+* **Date, Time and Date & Time:** a string, saved as `2026-10-25`, `15:45:00` and `2026-10-25 15:45:00`. A Date field's "Stored as" setting can save `20261025` instead. `fieldengine_the_field()` prints the value as stored, or in the field's **Print format** (a PHP date format such as `F j, Y`) if you set one. The **Display format** is how the field looks in the editor: pick a preset, or choose Custom and type a format of your own.
 * **Message:** shows a note to editors and stores nothing, so there is no value to read.
-* **oEmbed:** the URL you pasted, not the embed code. `tfeng_the_field()` prints the embed HTML at the field's **Embed width** and **Embed height** if you set them, or use `wp_oembed_get( tfeng_get_field( 'video' ) )`.
-* **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `tfeng_the_field()` prints nothing for this field.
-* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng` (a string). `lat` and `lng` are numbers with decimals and `zoom` is a whole number. `tfeng_the_field()` prints nothing for this field.
-* **Image and File:** the attachment ID, or the URL when the field is set to store a URL. Set **Return format** to Array to get `id`, `url`, `filename`, `title`, `alt`, `caption`, `description`, `mime_type`, `width`, `height` and `sizes` (the URL of every image size, such as `sizes['medium']`). With no file chosen it returns `null`. `tfeng_the_field()` prints the image, or a link for a file, either way.
-* **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `tfeng_the_field()` and the `[tfeng_field]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `tfeng_get_field()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
+* **oEmbed:** the URL you pasted, not the embed code. `fieldengine_the_field()` prints the embed HTML at the field's **Embed width** and **Embed height** if you set them, or use `wp_oembed_get( fieldengine_get( 'video' ) )`.
+* **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `fieldengine_the_field()` prints nothing for this field.
+* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng` (a string). `lat` and `lng` are numbers with decimals and `zoom` is a whole number. `fieldengine_the_field()` prints nothing for this field.
+* **Image and File:** the attachment ID, or the URL when the field is set to store a URL. Set **Return format** to Array to get `id`, `url`, `filename`, `title`, `alt`, `caption`, `description`, `mime_type`, `width`, `height` and `sizes` (the URL of every image size, such as `sizes['medium']`). With no file chosen it returns `null`. `fieldengine_the_field()` prints the image, or a link for a file, either way.
+* **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `fieldengine_the_field()` and the `[fieldengine_field]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `fieldengine_get()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
 * **Link:** an array with `url`, `title` and `target`, or only the URL when the field is set to return the URL.
 * **Post object, page link, user, taxonomy:** the ID (or an object, depending on the field's return setting). Page link returns the URL. With "multiple" on, you get a list.
 * **Repeater, flexible content, group:** a list of rows (a group is a single row). Flexible content rows carry a `_type` key.
 
     <?php
-    foreach ( (array) tfeng_get_field( 'related' ) as $item ) {
+    foreach ( (array) fieldengine_get( 'related' ) as $item ) {
         echo esc_html( get_the_title( (int) $item['id'] ) );
     }
 
-    $map = tfeng_get_field( 'office' );
+    $map = fieldengine_get( 'office' );
     $lat = $map ? $map['lat'] : 0;
+
+Documentation and custom development: https://www.suposatech.com/plugins/tfe-the-field-engine
 
 == External services ==
 
@@ -101,7 +103,20 @@ values.
 7. Register custom post types and taxonomies without code.
 8. Export field groups as JSON or PHP, import them on another site, and keep them in sync with Local JSON.
 
+== Upgrade Notice ==
+
+= 2.0.0 =
+Breaking change: old tfeng function, hook, shortcode and CSS names are gone. Update your theme first and back up the database.
+
 == Changelog ==
+
+= 2.0.0 =
+* Major release: every name, file and CSS class now uses the fieldengine prefix.
+* HTML Block is now a box where editors type HTML, printed as HTML on your site. Blocks that already had fixed content keep showing it.
+* Template functions, hooks and the shortcode now use the fieldengine_ prefix, and the field getter is now fieldengine_get().
+* Breaking change: the old function, hook and shortcode names no longer work. Update theme code before upgrading. Saved field groups and settings are moved to the new names automatically.
+* Range fields have a number box beside the slider.
+* Hidden fields can have a default value.
 
 = 1.0.1 =
 * Removed the plugin details override and development files to meet WordPress.org guidelines.

@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Date_Field extends \Carbon_Fields\Field\Date_Field {
+class FIELDENGINE_Date_Field extends \Carbon_Fields\Field\Date_Field {
 
 	/** Storage formats a saved date may be in. */
 	const KNOWN_FORMATS = array( 'Y-m-d', 'Ymd' );

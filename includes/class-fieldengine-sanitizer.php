@@ -2,12 +2,12 @@
 /**
  * Validates and normalises field group configs coming from the builder UI or from an import.
  * Nothing stored by this plugin is ever executed — configs are only read back as data and
- * translated into Carbon Fields calls by TFENG_Registrar.
+ * translated into Carbon Fields calls by FIELDENGINE_Registrar.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Sanitizer {
+class FIELDENGINE_Sanitizer {
 
 	const MAX_DEPTH = 5;
 
@@ -66,7 +66,7 @@ class TFENG_Sanitizer {
 		$raw = is_array( $raw ) ? $raw : array();
 		$def = self::defaults();
 
-		$container = isset( $raw['container'] ) && isset( TFENG_Location::containers()[ $raw['container'] ] ) ? $raw['container'] : $def['container'];
+		$container = isset( $raw['container'] ) && isset( FIELDENGINE_Location::containers()[ $raw['container'] ] ) ? $raw['container'] : $def['container'];
 
 		$key = isset( $raw['key'] ) ? self::slug( $raw['key'] ) : '';
 		if ( '' === $key ) {
@@ -90,7 +90,7 @@ class TFENG_Sanitizer {
 			'tab_layout'   => isset( $raw['tab_layout'] ) && 'vertical' === $raw['tab_layout'] ? 'vertical' : 'horizontal',
 			'menu_order'   => isset( $raw['menu_order'] ) && is_numeric( $raw['menu_order'] ) ? (int) $raw['menu_order'] : 0,
 			'hide_on_screen' => isset( $raw['hide_on_screen'] ) && is_array( $raw['hide_on_screen'] )
-				? array_values( array_intersect( array_keys( TFENG_Screen::hide_options() ), array_map( 'strval', $raw['hide_on_screen'] ) ) )
+				? array_values( array_intersect( array_keys( FIELDENGINE_Screen::hide_options() ), array_map( 'strval', $raw['hide_on_screen'] ) ) )
 				: array(),
 			'fields'       => self::fields( isset( $raw['fields'] ) ? $raw['fields'] : array(), 0 ),
 		);
@@ -115,7 +115,7 @@ class TFENG_Sanitizer {
 		$def = self::defaults()['options_page'];
 
 		$parent = isset( $raw['parent'] ) ? (string) $raw['parent'] : '';
-		if ( 'custom' !== $parent && ! isset( TFENG_Location::parent_menus()[ $parent ] ) ) {
+		if ( 'custom' !== $parent && ! isset( FIELDENGINE_Location::parent_menus()[ $parent ] ) ) {
 			$parent = '';
 		}
 
@@ -161,7 +161,7 @@ class TFENG_Sanitizer {
 				continue;
 			}
 			$container = (string) $target['container'];
-			if ( in_array( $container, $seen, true ) || ! isset( TFENG_Location::containers()[ $container ] ) ) {
+			if ( in_array( $container, $seen, true ) || ! isset( FIELDENGINE_Location::containers()[ $container ] ) ) {
 				continue;
 			}
 			$seen[] = $container;
@@ -174,8 +174,8 @@ class TFENG_Sanitizer {
 	}
 
 	public static function location( $raw, $container ) {
-		$params     = TFENG_Location::params();
-		$containers = TFENG_Location::containers();
+		$params     = FIELDENGINE_Location::params();
+		$containers = FIELDENGINE_Location::containers();
 		$allowed    = isset( $containers[ $container ] ) ? $containers[ $container ]['params'] : array();
 		$out        = array();
 
@@ -253,12 +253,12 @@ class TFENG_Sanitizer {
 	}
 
 	private static function field( $raw, $depth ) {
-		if ( ! is_array( $raw ) || empty( $raw['type'] ) || ! TFENG_Field_Types::exists( $raw['type'] ) ) {
+		if ( ! is_array( $raw ) || empty( $raw['type'] ) || ! FIELDENGINE_Field_Types::exists( $raw['type'] ) ) {
 			return null;
 		}
 
 		$type = $raw['type'];
-		$def  = TFENG_Field_Types::all()[ $type ];
+		$def  = FIELDENGINE_Field_Types::all()[ $type ];
 
 		// Tabs only make sense directly inside the container.
 		if ( $def['rootOnly'] && $depth > 0 ) {
@@ -273,7 +273,7 @@ class TFENG_Sanitizer {
 				$label = __( 'Tab', 'tfe-the-field-engine' );
 			}
 			$name = 'tab';
-		} elseif ( '' === $name || ( $depth > 0 && in_array( $name, TFENG_Field_Types::RESERVED_CHILD_NAMES, true ) ) ) {
+		} elseif ( '' === $name || ( $depth > 0 && in_array( $name, FIELDENGINE_Field_Types::RESERVED_CHILD_NAMES, true ) ) ) {
 			return null;
 		}
 
@@ -379,7 +379,7 @@ class TFENG_Sanitizer {
 	public static function settings( $type, $raw ) {
 		$raw = is_array( $raw ) ? $raw : array();
 		$out = array();
-		$def = TFENG_Field_Types::all()[ $type ];
+		$def = FIELDENGINE_Field_Types::all()[ $type ];
 
 		foreach ( $def['settings'] as $setting ) {
 			$key = $setting['key'];
@@ -412,16 +412,16 @@ class TFENG_Sanitizer {
 				case 'checks':
 					switch ( $setting['options'] ) {
 						case 'taxonomies':
-							$allowed = TFENG_Field_Types::taxonomy_options();
+							$allowed = FIELDENGINE_Field_Types::taxonomy_options();
 							break;
 						case 'post_statuses':
-							$allowed = TFENG_Field_Types::post_status_options();
+							$allowed = FIELDENGINE_Field_Types::post_status_options();
 							break;
 						case 'user_roles':
-							$allowed = TFENG_Field_Types::user_role_options();
+							$allowed = FIELDENGINE_Field_Types::user_role_options();
 							break;
 						default:
-							$allowed = TFENG_Field_Types::post_type_options();
+							$allowed = FIELDENGINE_Field_Types::post_type_options();
 					}
 					$list    = array();
 					foreach ( (array) $val as $item ) {
