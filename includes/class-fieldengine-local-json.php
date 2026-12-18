@@ -7,14 +7,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Local_JSON {
+class FIELDENGINE_Local_JSON {
 
-	const MODIFIED_META = '_tfeng_json_modified';
+	const MODIFIED_META = '_fieldengine_json_modified';
 
 	public static function init() {
-		add_action( 'tfeng_group_saved', array( __CLASS__, 'write' ) );
+		add_action( 'fieldengine_group_saved', array( __CLASS__, 'write' ) );
 		add_action( 'before_delete_post', array( __CLASS__, 'remove' ) );
-		add_action( 'admin_post_tfeng_json_sync', array( __CLASS__, 'sync' ) );
+		add_action( 'admin_post_fieldengine_json_sync', array( __CLASS__, 'sync' ) );
 	}
 
 	/**
@@ -23,7 +23,7 @@ class TFENG_Local_JSON {
 	 */
 	public static function path( $create = false ) {
 		$uploads = wp_upload_dir( null, false );
-		$path    = apply_filters( 'tfeng_json_path', $uploads['basedir'] . '/tfe-the-field-engine/json' );
+		$path    = apply_filters( 'fieldengine_json_path', $uploads['basedir'] . '/tfe-the-field-engine/json' );
 		if ( ! is_string( $path ) || '' === $path ) {
 			return '';
 		}
@@ -63,14 +63,14 @@ class TFENG_Local_JSON {
 
 	public static function write( $post_id ) {
 		$post = get_post( $post_id );
-		if ( ! $post || TFENG_POST_TYPE !== $post->post_type ) {
+		if ( ! $post || FIELDENGINE_POST_TYPE !== $post->post_type ) {
 			return;
 		}
 		$path = self::path( true );
 		if ( '' === $path || ! wp_is_writable( $path ) ) {
 			return;
 		}
-		$config             = TFENG_Registry::get_config( $post_id );
+		$config             = FIELDENGINE_Registry::get_config( $post_id );
 		if ( empty( $config['key'] ) ) {
 			return;
 		}
@@ -89,10 +89,10 @@ class TFENG_Local_JSON {
 	public static function remove( $post_id ) {
 		$path = self::path();
 		$post = get_post( $post_id );
-		if ( '' === $path || ! $post || TFENG_POST_TYPE !== $post->post_type ) {
+		if ( '' === $path || ! $post || FIELDENGINE_POST_TYPE !== $post->post_type ) {
 			return;
 		}
-		$config = TFENG_Registry::get_config( $post_id );
+		$config = FIELDENGINE_Registry::get_config( $post_id );
 		$file   = empty( $config['key'] ) ? '' : $path . '/' . sanitize_file_name( $config['key'] ) . '.json';
 		if ( '' !== $file && is_file( $file ) ) {
 			wp_delete_file( $file );
@@ -115,9 +115,9 @@ class TFENG_Local_JSON {
 			if ( ! is_array( $raw ) || empty( $raw['key'] ) ) {
 				continue;
 			}
-			$key      = TFENG_Sanitizer::slug( $raw['key'] );
+			$key      = FIELDENGINE_Sanitizer::slug( $raw['key'] );
 			$modified = isset( $raw['modified'] ) ? (int) $raw['modified'] : (int) filemtime( $file );
-			$post_id  = TFENG_Tools::find_by_key( $key );
+			$post_id  = FIELDENGINE_Tools::find_by_key( $key );
 			if ( $post_id && $modified <= (int) get_post_meta( $post_id, self::MODIFIED_META, true ) ) {
 				continue;
 			}
@@ -135,25 +135,25 @@ class TFENG_Local_JSON {
 
 	/** Import one pending file (or all of them) into the database. */
 	public static function sync() {
-		check_admin_referer( 'tfeng_json_sync' );
+		check_admin_referer( 'fieldengine_json_sync' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to sync field groups.', 'tfe-the-field-engine' ), '', array( 'response' => 403 ) );
 		}
-		$only  = isset( $_POST['key'] ) ? TFENG_Sanitizer::slug( wp_unslash( $_POST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$only  = isset( $_POST['key'] ) ? FIELDENGINE_Sanitizer::slug( wp_unslash( $_POST['key'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$count = 0;
 		foreach ( self::pending() as $item ) {
 			if ( '' !== $only && $item['key'] !== $only ) {
 				continue;
 			}
 			$raw     = json_decode( (string) file_get_contents( $item['file'] ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-			$post_id = TFENG_Tools::upsert( $raw );
+			$post_id = FIELDENGINE_Tools::upsert( $raw );
 			if ( $post_id ) {
 				update_post_meta( $post_id, self::MODIFIED_META, $item['modified'] );
 				++$count;
 			}
 		}
-		TFENG_Registry::rebuild();
-		wp_safe_redirect( add_query_arg( 'tfeng_synced', $count, admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . TFENG_Tools::PAGE_SLUG ) ) );
+		FIELDENGINE_Registry::rebuild();
+		wp_safe_redirect( add_query_arg( 'fieldengine_synced', $count, admin_url( 'edit.php?post_type=' . FIELDENGINE_POST_TYPE . '&page=' . FIELDENGINE_Tools::PAGE_SLUG ) ) );
 		exit;
 	}
 }

@@ -8,6 +8,6 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-foreach ( array( 'tfeng_registry', 'tfeng_settings', 'tfeng_options_pages', 'tfeng_post_types', 'tfeng_taxonomies', 'tfeng_flush_rewrites' ) as $tfeng_option ) {
-	delete_option( $tfeng_option );
+foreach ( array( 'fieldengine_registry', 'fieldengine_settings', 'fieldengine_options_pages', 'fieldengine_post_types', 'fieldengine_taxonomies', 'fieldengine_flush_rewrites', 'fieldengine_db_version' ) as $fieldengine_option ) {
+	delete_option( $fieldengine_option );
 }

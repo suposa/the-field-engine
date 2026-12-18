@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Icons {
+class FIELDENGINE_Icons {
 
 	/** Library keys, as used in the field's "Icon library" setting. */
 	const SETS = array( 'dashicons', 'fontawesome' );
@@ -73,7 +73,7 @@ class TFENG_Icons {
 			wp_enqueue_style( 'dashicons' );
 			$class = 'dashicons ' . $value;
 		} else {
-			wp_enqueue_style( 'tfeng-fontawesome', TFENG_URL . 'assets/vendor/fontawesome/css/all.min.css', array(), self::FA_VERSION );
+			wp_enqueue_style( 'fieldengine-fontawesome', FIELDENGINE_URL . 'assets/vendor/fontawesome/css/all.min.css', array(), self::FA_VERSION );
 			$class = $value;
 		}
 		return '<span class="' . esc_attr( $class ) . '" aria-hidden="true"></span>';
@@ -83,7 +83,7 @@ class TFENG_Icons {
 	private static function lookup( $set ) {
 		if ( ! isset( self::$lookup[ $set ] ) ) {
 			self::$lookup[ $set ] = array();
-			$file                 = TFENG_DIR . 'assets/data/icons-' . $set . '.json';
+			$file                 = FIELDENGINE_DIR . 'assets/data/icons-' . $set . '.json';
 			$rows                 = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a file shipped inside this plugin.
 			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 				self::$lookup[ $set ][ (string) $row[0] ] = 'fontawesome' === $set ? $row[2] : '';

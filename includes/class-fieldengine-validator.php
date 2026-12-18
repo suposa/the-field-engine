@@ -8,17 +8,17 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Validator {
+class FIELDENGINE_Validator {
 
-	const NOTICE_KEY = 'tfeng_validation_';
+	const NOTICE_KEY = 'fieldengine_validation_';
 
 	/** Field types that store no value of their own. */
-	const NO_VALUE = array( 'tab', 'message', 'html', 'separator', 'accordion' );
+	const NO_VALUE = array( 'tab', 'message', 'separator', 'accordion' );
 
 	public static function init() {
 		add_filter( 'carbon_fields_container_is_valid_save', array( __CLASS__, 'check_container' ), 20, 2 );
 		add_action( 'admin_notices', array( __CLASS__, 'show_notice' ) );
-		add_action( 'wp_ajax_tfeng_validation_notice', array( __CLASS__, 'ajax_notice' ) );
+		add_action( 'wp_ajax_fieldengine_validation_notice', array( __CLASS__, 'ajax_notice' ) );
 	}
 
 	/**
@@ -182,7 +182,7 @@ class TFENG_Validator {
 			return $cache;
 		}
 		$cache = array();
-		foreach ( TFENG_Registry::get_groups() as $group ) {
+		foreach ( FIELDENGINE_Registry::get_groups() as $group ) {
 			if ( ! empty( $group['active'] ) && ! empty( $group['fields'] ) ) {
 				self::collect( $group['fields'], '', '', $cache );
 			}
@@ -191,7 +191,7 @@ class TFENG_Validator {
 	}
 
 	private static function collect( array $defs, $parent_path, $group_name, array &$out ) {
-		foreach ( TFENG_Registry::expand_clones( $defs ) as $def ) {
+		foreach ( FIELDENGINE_Registry::expand_clones( $defs ) as $def ) {
 			if ( in_array( $def['type'], self::NO_VALUE, true ) || '' === $def['name'] ) {
 				continue;
 			}

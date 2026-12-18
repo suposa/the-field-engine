@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Screen {
+class FIELDENGINE_Screen {
 
 	public static function init() {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'register_icons' ), 1 );
@@ -17,7 +17,7 @@ class TFENG_Screen {
 
 	/** The plugin's icon set; admin.css depends on it, so every plugin screen gets it. */
 	public static function register_icons() {
-		wp_register_style( 'tfeng-icons', TFENG_URL . 'assets/css/icons.css', array(), TFENG_VERSION . '.' . filemtime( TFENG_DIR . 'assets/css/icons.css' ) );
+		wp_register_style( 'fieldengine-icons', FIELDENGINE_URL . 'assets/css/icons.css', array(), FIELDENGINE_VERSION . '.' . filemtime( FIELDENGINE_DIR . 'assets/css/icons.css' ) );
 	}
 
 	/**
@@ -31,10 +31,10 @@ class TFENG_Screen {
 		}
 		$bases = array( 'post', 'term', 'edit-tags', 'user', 'user-edit', 'profile', 'comment', 'nav-menus', 'widgets' );
 		$match = in_array( $screen->base, $bases, true )
-			|| 'toplevel_page_' . TFENG_Options_Pages::TOP_SLUG === $screen->id
+			|| 'toplevel_page_' . FIELDENGINE_Options_Pages::TOP_SLUG === $screen->id
 			|| 0 === strpos(
 				$screen->id,
-				TFENG_Options_Pages::TOP_SLUG . '_page_'
+				FIELDENGINE_Options_Pages::TOP_SLUG . '_page_'
 			);
 
 		/**
@@ -43,7 +43,7 @@ class TFENG_Screen {
 		 * @param bool       $match  Whether the screen is one that can show fields.
 		 * @param WP_Screen  $screen The current screen.
 		 */
-		return (bool) apply_filters( 'tfeng_enqueue_field_assets', $match, $screen );
+		return (bool) apply_filters( 'fieldengine_enqueue_field_assets', $match, $screen );
 	}
 
 	public static function enqueue() {
@@ -51,20 +51,20 @@ class TFENG_Screen {
 			return;
 		}
 		// Versioned by file time so a style tweak never hides behind a cached copy.
-		wp_enqueue_style( 'tfeng-fields', TFENG_URL . 'assets/css/fields.css', array(), TFENG_VERSION . '.' . filemtime( TFENG_DIR . 'assets/css/fields.css' ) );
-		wp_enqueue_script( 'tfeng-fields', TFENG_URL . 'assets/js/fields.js', array(), TFENG_VERSION . '.' . filemtime( TFENG_DIR . 'assets/js/fields.js' ), true );
+		wp_enqueue_style( 'fieldengine-fields', FIELDENGINE_URL . 'assets/css/fields.css', array(), FIELDENGINE_VERSION . '.' . filemtime( FIELDENGINE_DIR . 'assets/css/fields.css' ) );
+		wp_enqueue_script( 'fieldengine-fields', FIELDENGINE_URL . 'assets/js/fields.js', array(), FIELDENGINE_VERSION . '.' . filemtime( FIELDENGINE_DIR . 'assets/js/fields.js' ), true );
 
 		// The Icon Picker loads its icon lists, and Font Awesome's stylesheet, only when a field on the page needs them.
 		wp_localize_script(
-			'tfeng-fields',
-			'tfengIcons',
+			'fieldengine-fields',
+			'fieldengineIcons',
 			array(
-				'dashicons'   => add_query_arg( 'ver', filemtime( TFENG_DIR . 'assets/data/icons-dashicons.json' ), TFENG_URL . 'assets/data/icons-dashicons.json' ),
-				'fontawesome' => add_query_arg( 'ver', filemtime( TFENG_DIR . 'assets/data/icons-fontawesome.json' ), TFENG_URL . 'assets/data/icons-fontawesome.json' ),
-				'faCss'       => add_query_arg( 'ver', TFENG_VERSION, TFENG_URL . 'assets/vendor/fontawesome/css/all.min.css' ),
+				'dashicons'   => add_query_arg( 'ver', filemtime( FIELDENGINE_DIR . 'assets/data/icons-dashicons.json' ), FIELDENGINE_URL . 'assets/data/icons-dashicons.json' ),
+				'fontawesome' => add_query_arg( 'ver', filemtime( FIELDENGINE_DIR . 'assets/data/icons-fontawesome.json' ), FIELDENGINE_URL . 'assets/data/icons-fontawesome.json' ),
+				'faCss'       => add_query_arg( 'ver', FIELDENGINE_VERSION, FIELDENGINE_URL . 'assets/vendor/fontawesome/css/all.min.css' ),
 				// Google shows an error instead of a map without a key, so the Map field says so (and where to add one).
 				'hasMapKey'   => (bool) apply_filters( 'carbon_fields_map_field_api_key', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the bundled Carbon Fields library's own filter; it also reads the key a theme or plugin supplies.
-				'toolsUrl'    => current_user_can( 'manage_options' ) ? admin_url( 'edit.php?post_type=' . TFENG_POST_TYPE . '&page=' . TFENG_Tools::PAGE_SLUG ) : '',
+				'toolsUrl'    => current_user_can( 'manage_options' ) ? admin_url( 'edit.php?post_type=' . FIELDENGINE_POST_TYPE . '&page=' . FIELDENGINE_Tools::PAGE_SLUG ) : '',
 				'text'        => array(
 					'choose'    => __( 'Choose an icon', 'tfe-the-field-engine' ),
 					'search'    => __( 'Search icons', 'tfe-the-field-engine' ),
@@ -117,12 +117,12 @@ class TFENG_Screen {
 			$post_type = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : 'post';
 		}
 		// phpcs:enable
-		if ( ! $post_type || TFENG_POST_TYPE === $post_type ) {
+		if ( ! $post_type || FIELDENGINE_POST_TYPE === $post_type ) {
 			return;
 		}
 
 		$hide = array();
-		foreach ( TFENG_Registry::get_groups() as $group ) {
+		foreach ( FIELDENGINE_Registry::get_groups() as $group ) {
 			if ( empty( $group['active'] ) || empty( $group['hide_on_screen'] ) || ! self::targets_post_type( $group, $post_type ) ) {
 				continue;
 			}
@@ -160,7 +160,7 @@ class TFENG_Screen {
 	}
 
 	private static function targets_post_type( array $group, $post_type ) {
-		foreach ( TFENG_Location::targets( $group ) as $target ) {
+		foreach ( FIELDENGINE_Location::targets( $group ) as $target ) {
 			if ( 'post_meta' !== $target['container'] ) {
 				continue;
 			}

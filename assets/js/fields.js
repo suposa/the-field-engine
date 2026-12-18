@@ -7,11 +7,33 @@
 	'use strict';
 
 	function enhance(input) {
-		if (input.dataset.tfengRange) return;
-		input.dataset.tfengRange = '1';
-		var out = document.createElement('output');
-		out.className = 'tfeng-range-value';
+		if (input.dataset.fieldengineRange) return;
+		input.dataset.fieldengineRange = '1';
+		// An editable number box that mirrors the slider: typing moves the slider, dragging updates the box.
+		var out = document.createElement('input');
+		out.type = 'number';
+		out.className = 'fieldengine-range-value';
+		out.setAttribute('aria-label', 'Value');
+		['min', 'max', 'step'].forEach(function (a) { if (input.hasAttribute(a)) out.setAttribute(a, input.getAttribute(a)); });
 		out.value = input.value;
+		out.addEventListener('input', function () {
+			if (out.value === '' || isNaN(parseFloat(out.value))) return;
+			var lo = parseFloat(input.min || 0), hi = parseFloat(input.max || 100), v = parseFloat(out.value);
+			if (v < lo || v > hi) return; // wait until it is in range (blur clamps it)
+			// Carbon's field is a React input: set the value natively so its onChange runs.
+			var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+			setter.call(input, String(v));
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+		out.addEventListener('blur', function () {
+			var lo = parseFloat(input.min || 0), hi = parseFloat(input.max || 100), v = parseFloat(out.value);
+			if (isNaN(v)) v = parseFloat(input.value);
+			v = Math.min(hi, Math.max(lo, v));
+			var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+			setter.call(input, String(v));
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			out.value = String(v);
+		});
 		input.insertAdjacentElement('afterend', out);
 	}
 
@@ -25,7 +47,7 @@
 	// The field is a Carbon text field holding an icon's class(es). It is hidden and replaced by a button that shows the
 	// chosen icon and opens a searchable grid of icons. The icon lists (Dashicons, Font Awesome Free) are fetched once,
 	// the first time a picker is opened, and Font Awesome's stylesheet is added to the page only when it is needed.
-	var iconCfg = window.tfengIcons || {};
+	var iconCfg = window.fieldengineIcons || {};
 	var iconText = iconCfg.text || {};
 	var iconLists = {};
 	var iconItems = {};
@@ -142,11 +164,11 @@
 	}
 
 	function initIconPicker(input) {
-		var box = input.closest('.tfeng-icon-picker');
-		if (!box || input.dataset.tfengIcon) return;
-		input.dataset.tfengIcon = '1';
+		var box = input.closest('.fieldengine-icon-picker');
+		if (!box || input.dataset.fieldengineIcon) return;
+		input.dataset.fieldengineIcon = '1';
 
-		var libs = ['fontawesome', 'dashicons'].filter(function (l) { return box.classList.contains('tfeng-icons-' + l); });
+		var libs = ['fontawesome', 'dashicons'].filter(function (l) { return box.classList.contains('fieldengine-icons-' + l); });
 		if (!libs.length) libs = ['fontawesome', 'dashicons'];
 		var tab = 'all';
 		var query = '';
@@ -155,39 +177,39 @@
 		var timer = null;
 		var isOpen = false;
 
-		var ui = makeEl('div', 'tfeng-ip');
-		var bar = makeEl('div', 'tfeng-ip__bar');
-		var button = makeEl('button', 'tfeng-ip__button');
+		var ui = makeEl('div', 'fieldengine-ip');
+		var bar = makeEl('div', 'fieldengine-ip__bar');
+		var button = makeEl('button', 'fieldengine-ip__button');
 		button.type = 'button';
 		button.setAttribute('aria-haspopup', 'dialog');
 		button.setAttribute('aria-expanded', 'false');
-		var preview = makeEl('span', 'tfeng-ip__preview');
+		var preview = makeEl('span', 'fieldengine-ip__preview');
 		preview.setAttribute('aria-hidden', 'true');
-		var name = makeEl('span', 'tfeng-ip__name');
-		var caret = makeEl('span', 'tfeng-ip__caret');
+		var name = makeEl('span', 'fieldengine-ip__name');
+		var caret = makeEl('span', 'fieldengine-ip__caret');
 		caret.setAttribute('aria-hidden', 'true');
 		button.append(preview, name, caret);
-		var clear = makeEl('button', 'tfeng-ip__clear', '×');
+		var clear = makeEl('button', 'fieldengine-ip__clear', '×');
 		clear.type = 'button';
 		clear.setAttribute('aria-label', iconText.clear || 'Clear icon');
 		clear.title = iconText.clear || 'Clear icon';
 		bar.append(button, clear);
 
-		var panel = makeEl('div', 'tfeng-ip__panel');
+		var panel = makeEl('div', 'fieldengine-ip__panel');
 		panel.hidden = true;
 		panel.setAttribute('role', 'dialog');
 		panel.setAttribute('aria-label', iconText.choose || 'Choose an icon');
-		var search = makeEl('input', 'tfeng-ip__search');
+		var search = makeEl('input', 'fieldengine-ip__search');
 		search.type = 'search';
 		search.placeholder = iconText.search || 'Search icons';
 		search.setAttribute('aria-label', iconText.search || 'Search icons');
 		search.autocomplete = 'off';
 		panel.appendChild(search);
-		var tabs = makeEl('div', 'tfeng-ip__tabs');
+		var tabs = makeEl('div', 'fieldengine-ip__tabs');
 		var tabButtons = {};
 		if (libs.length > 1) {
 			[['all', iconText.all || 'All'], ['fontawesome', iconText.fa || 'Font Awesome'], ['dashicons', iconText.dash || 'Dashicons']].forEach(function (t) {
-				var b = makeEl('button', 'tfeng-ip__tab', t[1]);
+				var b = makeEl('button', 'fieldengine-ip__tab', t[1]);
 				b.type = 'button';
 				b.dataset.tab = t[0];
 				tabButtons[t[0]] = b;
@@ -195,7 +217,7 @@
 			});
 			panel.appendChild(tabs);
 		}
-		var grid = makeEl('div', 'tfeng-ip__grid');
+		var grid = makeEl('div', 'fieldengine-ip__grid');
 		grid.setAttribute('role', 'listbox');
 		panel.appendChild(grid);
 		ui.append(bar, panel);
@@ -206,7 +228,7 @@
 		// Shows the saved value on the button.
 		function refresh() {
 			var value = input.value || '';
-			preview.className = 'tfeng-ip__preview' + (value ? ' ' + iconClass(value) : '');
+			preview.className = 'fieldengine-ip__preview' + (value ? ' ' + iconClass(value) : '');
 			name.textContent = value ? iconName(value) : (iconText.choose || 'Choose an icon');
 			name.classList.toggle('is-empty', !value);
 			clear.hidden = !value;
@@ -215,7 +237,7 @@
 		}
 
 		function cell(item) {
-			var b = makeEl('button', 'tfeng-ip__cell');
+			var b = makeEl('button', 'fieldengine-ip__cell');
 			b.type = 'button';
 			b.dataset.value = item.value;
 			b.title = item.label;
@@ -240,9 +262,9 @@
 			next.forEach(function (item) { frag.appendChild(cell(item)); });
 			grid.appendChild(frag);
 			shown += next.length;
-			if (!list.length) grid.appendChild(makeEl('p', 'tfeng-ip__empty', iconText.none || 'No icons found'));
+			if (!list.length) grid.appendChild(makeEl('p', 'fieldengine-ip__empty', iconText.none || 'No icons found'));
 			// Exactly one cell is a tab stop: the chosen icon, or the first.
-			var stop = grid.querySelector('[aria-selected="true"]') || grid.querySelector('.tfeng-ip__cell');
+			var stop = grid.querySelector('[aria-selected="true"]') || grid.querySelector('.fieldengine-ip__cell');
 			if (stop) stop.tabIndex = 0;
 		}
 
@@ -289,7 +311,7 @@
 		}
 
 		function place() {
-			fitPopup(panel, ui, bar, 'tfeng-ip__panel--up', grid);
+			fitPopup(panel, ui, bar, 'fieldengine-ip__panel--up', grid);
 		}
 
 		function open() {
@@ -326,14 +348,14 @@
 			timer = setTimeout(function () { query = search.value; filter(); }, 80);
 		});
 		tabs.addEventListener('click', function (e) {
-			var b = e.target.closest('.tfeng-ip__tab');
+			var b = e.target.closest('.fieldengine-ip__tab');
 			if (!b) return;
 			tab = b.dataset.tab;
 			markTabs();
 			filter();
 		});
 		grid.addEventListener('click', function (e) {
-			var c = e.target.closest('.tfeng-ip__cell');
+			var c = e.target.closest('.fieldengine-ip__cell');
 			if (c) choose(c.dataset.value);
 		});
 		grid.addEventListener('scroll', function () {
@@ -351,7 +373,7 @@
 				e.preventDefault();
 				return;
 			}
-			var cells = Array.prototype.slice.call(grid.querySelectorAll('.tfeng-ip__cell'));
+			var cells = Array.prototype.slice.call(grid.querySelectorAll('.fieldengine-ip__cell'));
 			var at = cells.indexOf(document.activeElement);
 			var move = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity }[e.key];
 			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -363,7 +385,7 @@
 			if (move === undefined || at < 0) return;
 			e.preventDefault();
 			var to = move === Infinity ? cells.length - 1 : move === -Infinity ? 0 : Math.max(0, Math.min(cells.length - 1, at + move));
-			if (to >= cells.length - 1 && shown < list.length) { draw(true); cells = Array.prototype.slice.call(grid.querySelectorAll('.tfeng-ip__cell')); }
+			if (to >= cells.length - 1 && shown < list.length) { draw(true); cells = Array.prototype.slice.call(grid.querySelectorAll('.fieldengine-ip__cell')); }
 			cells[at].tabIndex = -1;
 			cells[to].tabIndex = 0;
 			cells[to].focus();
@@ -382,7 +404,7 @@
 	// (above the field near the bottom of a scrolling area) instead of always dropping over the fields below.
 	function initDateField(field, tries) {
 		var wrap = field.querySelector('.flatpickr-wrapper');
-		if (!wrap || wrap.querySelector('.tfeng-dp-clear')) return;
+		if (!wrap || wrap.querySelector('.fieldengine-dp-clear')) return;
 		// Flatpickr keeps its instance on the element Carbon marked as the wrapper (data-wrap).
 		var source = wrap.querySelector('.cf-datetime__inner');
 		var shown = wrap.querySelector('input.cf-datetime__input[type="text"]');
@@ -392,7 +414,7 @@
 			if ((tries || 0) < 10) setTimeout(function () { initDateField(field, (tries || 0) + 1); }, 150);
 			return;
 		}
-		var clear = makeEl('button', 'tfeng-dp-clear', '×');
+		var clear = makeEl('button', 'fieldengine-dp-clear', '×');
 		clear.type = 'button';
 		clear.setAttribute('aria-label', iconText.clearDate || 'Clear');
 		clear.title = iconText.clearDate || 'Clear';
@@ -404,7 +426,7 @@
 		picker.config.onChange.push(sync);
 		picker.config.onValueUpdate.push(sync);
 		picker.config.onOpen.push(function () {
-			var fits = fitPopup(picker.calendarContainer, wrap, wrap, 'tfeng-dp-up', null);
+			var fits = fitPopup(picker.calendarContainer, wrap, wrap, 'fieldengine-dp-up', null);
 			// In a scrolling area too short for the whole calendar, line its top edge up so the month header is visible.
 			picker.calendarContainer.scrollIntoView({ block: fits ? 'nearest' : 'start' });
 		});
@@ -417,19 +439,19 @@
 	// picker itself is untouched.
 	function initColorField(field) {
 		var inner = field.querySelector('.cf-color__inner');
-		if (!inner || inner.dataset.tfengColor) return;
+		if (!inner || inner.dataset.fieldengineColor) return;
 		var input = inner.querySelector('input[type="hidden"]');
 		var preview = inner.querySelector('.cf-color__preview');
 		var text = inner.querySelector('.cf-color__toggle-text');
 		var reset = inner.querySelector('.cf-color__reset');
 		if (!input || !preview || !text || !reset) return;
-		inner.dataset.tfengColor = '1';
+		inner.dataset.fieldengineColor = '1';
 		var placeholder = text.textContent;
 
 		function sync() {
 			var value = input.value || '';
 			var css = value || 'transparent';
-			if (preview.style.getPropertyValue('--tfeng-c') !== css) preview.style.setProperty('--tfeng-c', css);
+			if (preview.style.getPropertyValue('--fieldengine-c') !== css) preview.style.setProperty('--fieldengine-c', css);
 			if (text.textContent !== (value || placeholder)) text.textContent = value || placeholder;
 			text.classList.toggle('is-empty', !value);
 			reset.hidden = !value;
@@ -443,10 +465,10 @@
 	// Without an API key Google replaces the map with an error box. Say why above the field, and where the key goes.
 	function initMapNotice(field) {
 		// wp_localize_script turns false into "" and true into "1", so "no key" is exactly the empty string.
-		if (iconCfg.hasMapKey !== '' || field.querySelector(':scope > .tfeng-map-notice')) return;
+		if (iconCfg.hasMapKey !== '' || field.querySelector(':scope > .fieldengine-map-notice')) return;
 		var body = field.querySelector(':scope > .cf-field__body');
 		if (!body) return;
-		var notice = makeEl('p', 'tfeng-map-notice', (iconText.mapNoKey || 'Google Maps needs an API key before it can show the map.') + ' ');
+		var notice = makeEl('p', 'fieldengine-map-notice', (iconText.mapNoKey || 'Google Maps needs an API key before it can show the map.') + ' ');
 		var add = iconText.mapAddKey || 'Add your key under Tools & Settings.';
 		if (iconCfg.toolsUrl) {
 			var link = makeEl('a', '', add);
@@ -465,7 +487,7 @@
 	function syncTable(field) {
 		var body = field.querySelector(':scope > .cf-field__body');
 		var groups = body && body.querySelector(':scope > .cf-complex__groups');
-		var head = body && body.querySelector(':scope > .tfeng-tbl-head');
+		var head = body && body.querySelector(':scope > .fieldengine-tbl-head');
 		var first = groups && groups.querySelector(':scope > .cf-complex__group');
 		if (!first) {
 			if (head) head.remove();
@@ -476,20 +498,20 @@
 			var label = cell.querySelector('.cf-field__label');
 			return label ? label.textContent : '';
 		});
-		field.style.setProperty('--tfeng-cols', String(Math.max(1, labels.length)));
+		field.style.setProperty('--fieldengine-cols', String(Math.max(1, labels.length)));
 		var signature = labels.join('\u0001');
 		if (head && head.dataset.signature === signature) return;
 		if (!head) {
-			head = makeEl('div', 'tfeng-tbl-head');
+			head = makeEl('div', 'fieldengine-tbl-head');
 			// The labels stay in every row for screen readers, so the heading line is only for the eye.
 			head.setAttribute('aria-hidden', 'true');
 			body.insertBefore(head, groups);
 		}
 		head.dataset.signature = signature;
 		head.textContent = '';
-		head.appendChild(makeEl('span', 'tfeng-tbl-head__spacer'));
-		labels.forEach(function (text) { head.appendChild(makeEl('span', 'tfeng-tbl-head__cell', text)); });
-		head.appendChild(makeEl('span', 'tfeng-tbl-head__spacer'));
+		head.appendChild(makeEl('span', 'fieldengine-tbl-head__spacer'));
+		labels.forEach(function (text) { head.appendChild(makeEl('span', 'fieldengine-tbl-head__cell', text)); });
+		head.appendChild(makeEl('span', 'fieldengine-tbl-head__spacer'));
 	}
 
 	// A table needs about this much room per column, plus the number and action columns. Narrower than that (a phone, a
@@ -498,13 +520,13 @@
 	var TABLE_EDGES = 128;
 
 	function initRepeaterTable(field) {
-		if (field.dataset.tfengTable) return;
-		field.dataset.tfengTable = '1';
+		if (field.dataset.fieldengineTable) return;
+		field.dataset.fieldengineTable = '1';
 		var body = field.querySelector(':scope > .cf-field__body');
 		if (!body) return;
 		function fit() {
-			var cols = parseInt(field.style.getPropertyValue('--tfeng-cols'), 10) || 1;
-			field.classList.toggle('tfeng-tbl-narrow', body.clientWidth > 0 && body.clientWidth < cols * TABLE_COLUMN + TABLE_EDGES);
+			var cols = parseInt(field.style.getPropertyValue('--fieldengine-cols'), 10) || 1;
+			field.classList.toggle('fieldengine-tbl-narrow', body.clientWidth > 0 && body.clientWidth < cols * TABLE_COLUMN + TABLE_EDGES);
 		}
 		new MutationObserver(function () { syncTable(field); fit(); }).observe(body, { childList: true, subtree: true });
 		if (window.ResizeObserver) new ResizeObserver(fit).observe(body);
@@ -521,7 +543,7 @@
 		requestAnimationFrame(function () {
 			var menu = host.querySelector('.cf-complex__inserter-menu');
 			if (!menu || menu.hidden) return;
-			var fits = fitPopup(menu, host, button, 'tfeng-menu-up', null);
+			var fits = fitPopup(menu, host, button, 'fieldengine-menu-up', null);
 			menu.scrollIntoView({ block: fits ? 'nearest' : 'start' });
 		});
 	});
@@ -531,77 +553,77 @@
 	function applyAccordions(parent) {
 		var closed = false;
 		Array.prototype.forEach.call(parent.children, function (el) {
-			if (el.classList.contains('tfeng-accordion')) {
-				if (!el.dataset.tfengAccInit) {
-					el.dataset.tfengAccInit = '1';
-					el.dataset.tfengAccOpen = el.classList.contains('tfeng-accordion--open') ? '1' : '0';
+			if (el.classList.contains('fieldengine-accordion')) {
+				if (!el.dataset.fieldengineAccInit) {
+					el.dataset.fieldengineAccInit = '1';
+					el.dataset.fieldengineAccOpen = el.classList.contains('fieldengine-accordion--open') ? '1' : '0';
 					el.setAttribute('role', 'button');
 					el.setAttribute('tabindex', '0');
 				}
-				closed = el.dataset.tfengAccOpen !== '1';
+				closed = el.dataset.fieldengineAccOpen !== '1';
 				el.setAttribute('aria-expanded', closed ? 'false' : 'true');
 			} else if (closed) {
-				el.setAttribute('data-tfeng-acc-closed', '1');
+				el.setAttribute('data-fieldengine-acc-closed', '1');
 			} else {
-				el.removeAttribute('data-tfeng-acc-closed');
+				el.removeAttribute('data-fieldengine-acc-closed');
 			}
 		});
 	}
 
 	function toggleAccordion(el) {
-		el.dataset.tfengAccOpen = el.dataset.tfengAccOpen === '1' ? '0' : '1';
+		el.dataset.fieldengineAccOpen = el.dataset.fieldengineAccOpen === '1' ? '0' : '1';
 		applyAccordions(el.parentElement);
 	}
 
 	document.addEventListener('click', function (e) {
-		var head = e.target.closest && e.target.closest('.cf-field.tfeng-accordion');
+		var head = e.target.closest && e.target.closest('.cf-field.fieldengine-accordion');
 		if (head) toggleAccordion(head);
 	});
 	document.addEventListener('keydown', function (e) {
 		if (e.key !== 'Enter' && e.key !== ' ') return;
-		var head = e.target.classList && e.target.classList.contains('tfeng-accordion') ? e.target : null;
+		var head = e.target.classList && e.target.classList.contains('fieldengine-accordion') ? e.target : null;
 		if (!head) return;
 		e.preventDefault();
 		toggleAccordion(head);
 	});
 
-	// Text prepend / append: the text is hex in a class (tfeng-pre-… / tfeng-app-…), shown as a label beside the input.
+	// Text prepend / append: the text is hex in a class (fieldengine-pre-… / fieldengine-app-…), shown as a label beside the input.
 	function initAffixes(field) {
 		var input = field.querySelector('.cf-field__body > input, .cf-text__input');
-		if (!input || !input.parentNode || field.dataset.tfengAffix) return;
-		field.dataset.tfengAffix = '1';
-		[['pre', 'tfeng-affix--pre', true], ['app', 'tfeng-affix--app', false]].forEach(function (a) {
-			var cls = Array.prototype.find.call(field.classList, function (c) { return c.indexOf('tfeng-' + a[0] + '-') === 0; });
+		if (!input || !input.parentNode || field.dataset.fieldengineAffix) return;
+		field.dataset.fieldengineAffix = '1';
+		[['pre', 'fieldengine-affix--pre', true], ['app', 'fieldengine-affix--app', false]].forEach(function (a) {
+			var cls = Array.prototype.find.call(field.classList, function (c) { return c.indexOf('fieldengine-' + a[0] + '-') === 0; });
 			if (!cls) return;
-			var hex = cls.slice(('tfeng-' + a[0] + '-').length), bytes = [];
+			var hex = cls.slice(('fieldengine-' + a[0] + '-').length), bytes = [];
 			for (var i = 0; i + 1 < hex.length; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));
 			var span = document.createElement('span');
-			span.className = 'tfeng-affix ' + a[1];
+			span.className = 'fieldengine-affix ' + a[1];
 			try { span.textContent = new TextDecoder().decode(new Uint8Array(bytes)); } catch (e) { return; }
 			input.parentNode.insertBefore(span, a[2] ? input : input.nextSibling);
 		});
-		input.parentNode.classList.add('tfeng-has-affix');
+		input.parentNode.classList.add('fieldengine-has-affix');
 	}
 
 	function scan(root) {
 		var scope = root.querySelectorAll ? root : document;
-		scope.querySelectorAll('.cf-field.cf-text[class*="tfeng-pre-"], .cf-field.cf-text[class*="tfeng-app-"]').forEach(initAffixes);
-		scope.querySelectorAll('.tfeng-ui-range input[type="range"]').forEach(enhance);
-		scope.querySelectorAll('.tfeng-icon-picker input[type="text"]').forEach(initIconPicker);
+		scope.querySelectorAll('.cf-field.cf-text[class*="fieldengine-pre-"], .cf-field.cf-text[class*="fieldengine-app-"]').forEach(initAffixes);
+		scope.querySelectorAll('.fieldengine-ui-range input[type="range"]').forEach(enhance);
+		scope.querySelectorAll('.fieldengine-icon-picker input[type="text"]').forEach(initIconPicker);
 		scope.querySelectorAll('.cf-field.cf-date, .cf-field.cf-time, .cf-field.cf-date-time').forEach(function (f) { initDateField(f); });
 		scope.querySelectorAll('.cf-field.cf-color').forEach(initColorField);
 		scope.querySelectorAll('.cf-field.cf-map').forEach(initMapNotice);
-		scope.querySelectorAll('.cf-field.cf-complex.tfeng-repeater-table').forEach(initRepeaterTable);
-		new Set(Array.prototype.map.call(scope.querySelectorAll('.cf-field.tfeng-accordion'), function (el) { return el.parentElement; })).forEach(applyAccordions);
-		scope.querySelectorAll('.cf-field.tfeng-ui-group').forEach(openGroup);
-		if (root.matches && root.matches('.cf-field.tfeng-ui-group')) openGroup(root);
+		scope.querySelectorAll('.cf-field.cf-complex.fieldengine-repeater-table').forEach(initRepeaterTable);
+		new Set(Array.prototype.map.call(scope.querySelectorAll('.cf-field.fieldengine-accordion'), function (el) { return el.parentElement; })).forEach(applyAccordions);
+		scope.querySelectorAll('.cf-field.fieldengine-ui-group').forEach(openGroup);
+		if (root.matches && root.matches('.cf-field.fieldengine-ui-group')) openGroup(root);
 	}
 
 	document.addEventListener('input', function (e) {
 		var t = e.target;
-		if (t && t.dataset && t.dataset.tfengRange) {
+		if (t && t.dataset && t.dataset.fieldengineRange) {
 			var out = t.nextElementSibling;
-			if (out && out.classList.contains('tfeng-range-value')) out.value = t.value;
+			if (out && out.classList.contains('fieldengine-range-value') && out.value !== t.value) out.value = t.value;
 		}
 	});
 
@@ -644,7 +666,7 @@
 		}
 		var saving = false;
 		function pull() {
-			fetch(window.ajaxurl + '?action=tfeng_validation_notice', { credentials: 'same-origin' })
+			fetch(window.ajaxurl + '?action=fieldengine_validation_notice', { credentials: 'same-origin' })
 				.then(function (r) { return r.json(); })
 				.then(function (res) {
 					if (!res || !res.success || !res.data.errors.length) return;
@@ -666,7 +688,7 @@
 		new MutationObserver(function (list) {
 			list.forEach(function (m) {
 				// The icon grid adds a lot of nodes of its own; there is nothing in them to enhance.
-				m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !(n.closest && n.closest('.tfeng-ip'))) scan(n); });
+				m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !(n.closest && n.closest('.fieldengine-ip'))) scan(n); });
 			});
 		}).observe(document.body, { childList: true, subtree: true });
 	}

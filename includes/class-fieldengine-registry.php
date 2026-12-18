@@ -2,22 +2,22 @@
 /**
  * Storage for field groups.
  *
- * Each group is a post of type tfeng_field_group whose full config lives in the `_tfeng_config`
+ * Each group is a post of type fieldengine_group whose full config lives in the `_fieldengine_config`
  * post meta as JSON. To keep front-end requests free of extra queries, every published group
- * is also compiled into one autoloaded option that TFENG_Registrar reads on each request.
+ * is also compiled into one autoloaded option that FIELDENGINE_Registrar reads on each request.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Registry {
+class FIELDENGINE_Registry {
 
-	const OPTION   = 'tfeng_registry';
-	const META_KEY = '_tfeng_config';
+	const OPTION   = 'fieldengine_registry';
+	const META_KEY = '_fieldengine_config';
 
 	/** Bumped when the compiled shape changes, so old caches are rebuilt. */
 	const SCHEMA = 2;
 
-	/** @var array[] Groups registered from code with tfeng_add_local_group(). */
+	/** @var array[] Groups registered from code with fieldengine_add_local_group(). */
 	private static $local = array();
 
 	/**
@@ -26,7 +26,7 @@ class TFENG_Registry {
 	 */
 	public static function add_local( array $config ) {
 		$title           = isset( $config['title'] ) ? sanitize_text_field( $config['title'] ) : __( 'Field Group', 'tfe-the-field-engine' );
-		$config          = TFENG_Sanitizer::group( $config );
+		$config          = FIELDENGINE_Sanitizer::group( $config );
 		$config['id']    = 0;
 		$config['title'] = $title;
 		$config['local'] = true;
@@ -44,11 +44,11 @@ class TFENG_Registry {
 	public static function get_config( $post_id ) {
 		$json = get_post_meta( $post_id, self::META_KEY, true );
 		$raw  = is_string( $json ) && '' !== $json ? json_decode( $json, true ) : array();
-		return TFENG_Sanitizer::group( $raw );
+		return FIELDENGINE_Sanitizer::group( $raw );
 	}
 
 	public static function save_config( $post_id, array $config ) {
-		$config = TFENG_Sanitizer::group( $config );
+		$config = FIELDENGINE_Sanitizer::group( $config );
 		$json   = wp_json_encode( $config );
 		if ( ! is_string( $json ) || '' === $json ) {
 			// Never overwrite a saved group with an empty value.
@@ -65,7 +65,7 @@ class TFENG_Registry {
 	 */
 	public static function get_groups() {
 		$data = get_option( self::OPTION );
-		if ( ! is_array( $data ) || ! isset( $data['v'] ) || TFENG_VERSION . '.' . self::SCHEMA !== $data['v'] ) {
+		if ( ! is_array( $data ) || ! isset( $data['v'] ) || FIELDENGINE_VERSION . '.' . self::SCHEMA !== $data['v'] ) {
 			$data = self::rebuild();
 		}
 		if ( ! self::$local ) {
@@ -84,7 +84,7 @@ class TFENG_Registry {
 	public static function rebuild() {
 		$posts = get_posts(
 			array(
-				'post_type'        => TFENG_POST_TYPE,
+				'post_type'        => FIELDENGINE_POST_TYPE,
 				'post_status'      => 'publish',
 				'numberposts'      => -1,
 				'orderby'          => array(
@@ -111,7 +111,7 @@ class TFENG_Registry {
 		);
 
 		$data = array(
-			'v'      => TFENG_VERSION . '.' . self::SCHEMA,
+			'v'      => FIELDENGINE_VERSION . '.' . self::SCHEMA,
 			'groups' => $groups,
 		);
 		update_option( self::OPTION, $data, true );
@@ -119,7 +119,7 @@ class TFENG_Registry {
 	}
 
 	/**
-	 * Index of top-level fields by name, so tfeng_get_field() can find out which container
+	 * Index of top-level fields by name, so fieldengine_get() can find out which container
 	 * a field belongs to and how to format it.
 	 *
 	 * @return array<string,array[]> name => [ [container, type, settings], … ]
@@ -134,18 +134,19 @@ class TFENG_Registry {
 			if ( empty( $group['active'] ) ) {
 				continue;
 			}
-			foreach ( TFENG_Location::targets( $group ) as $target ) {
+			foreach ( FIELDENGINE_Location::targets( $group ) as $target ) {
 				if ( 'block' === $target['container'] ) {
 					continue;
 				}
 				foreach ( self::expand_clones( $group['fields'] ) as $field ) {
-					if ( 'tab' === $field['type'] || ! TFENG_Field_Types::all()[ $field['type'] ]['stores'] ) {
+					if ( 'tab' === $field['type'] || ! FIELDENGINE_Field_Types::all()[ $field['type'] ]['stores'] ) {
 						continue;
 					}
 					$index[ $field['name'] ][] = array(
 						'container' => $target['container'],
 						'type'      => $field['type'],
 						'settings'  => $field['settings'],
+						'default_value' => isset( $field['default_value'] ) ? $field['default_value'] : '',
 					);
 				}
 			}

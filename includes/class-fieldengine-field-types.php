@@ -3,7 +3,7 @@
  * Field type schema.
  *
  * This single definition drives three things: the type picker and settings forms in the
- * builder UI, the server-side sanitizer, and (together with TFENG_Registrar) the mapping to
+ * builder UI, the server-side sanitizer, and (together with FIELDENGINE_Registrar) the mapping to
  * Carbon Fields calls.
  *
  * Setting types understood by the UI and the sanitizer:
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class TFENG_Field_Types {
+class FIELDENGINE_Field_Types {
 
 	/** Names Carbon Fields reserves inside complex field groups. */
 	const RESERVED_CHILD_NAMES = array( 'value', '_type' );
@@ -60,7 +60,7 @@ class TFENG_Field_Types {
 				'id'     => 'ID',
 				'object' => 'Object',
 			),
-			'help'    => __( 'What tfeng_get_field() gives back.', 'tfe-the-field-engine' ),
+			'help'    => __( 'What fieldengine_get() gives back.', 'tfe-the-field-engine' ),
 		);
 
 		$statuses = array(
@@ -88,7 +88,7 @@ class TFENG_Field_Types {
 				'value' => 'As stored (ID or URL)',
 				'array' => 'Array (id, url, alt, title, sizes…)',
 			),
-			'help'    => __( 'What tfeng_get_field() gives back. The array also lists the URL of every image size.', 'tfe-the-field-engine' ),
+			'help'    => __( 'What fieldengine_get() gives back. The array also lists the URL of every image size.', 'tfe-the-field-engine' ),
 		);
 
 		$types = array(
@@ -278,15 +278,28 @@ class TFENG_Field_Types {
 				'label'    => __( 'HTML Block', 'tfe-the-field-engine' ),
 				'category' => 'basic',
 				'icon'     => 'dashicons-editor-code',
-				'desc'     => __( 'Static HTML shown in the editor, stores nothing.', 'tfe-the-field-engine' ),
+				'desc'     => __( 'A box where editors type HTML; it is printed as HTML on your site.', 'tfe-the-field-engine' ),
 				'default'  => 'none',
-				'required' => false,
+				'carbon'   => 'textarea',
 				'settings' => array(
 					array(
 						'key'   => 'content',
-						'label' => __( 'HTML content', 'tfe-the-field-engine' ),
+						'label' => __( 'Fixed note (optional)', 'tfe-the-field-engine' ),
 						'type'  => 'textarea',
 						'html'  => true,
+						'help'  => __( 'Fill this to show editors this HTML instead of a text box, as HTML Block did before 2.0.0.', 'tfe-the-field-engine' ),
+					),
+					array(
+						'key'     => 'rows',
+						'label'   => __( 'Rows', 'tfe-the-field-engine' ),
+						'type'    => 'number',
+						'default' => 8,
+					),
+					array(
+						'key'   => 'placeholder',
+						'label' => __( 'Placeholder Text', 'tfe-the-field-engine' ),
+						'help'  => __( 'Appears within the input', 'tfe-the-field-engine' ),
+						'type'  => 'text',
 					),
 				),
 			),
@@ -303,7 +316,7 @@ class TFENG_Field_Types {
 						'key'   => 'message',
 						'label' => __( 'Message', 'tfe-the-field-engine' ),
 						'type'  => 'textarea',
-						'help'  => __( 'Plain text: HTML tags are removed when the field group is saved. Use an HTML Block for markup.', 'tfe-the-field-engine' ),
+						'help'  => __( 'Plain text: HTML tags are removed when the field group is saved..', 'tfe-the-field-engine' ),
 					),
 					array(
 						'key'     => 'newlines',
@@ -364,7 +377,7 @@ class TFENG_Field_Types {
 				'label'    => __( 'True / False', 'tfe-the-field-engine' ),
 				'category' => 'choice',
 				'icon'     => 'dashicons-controls-pause',
-				'desc'     => __( 'A yes/no switch. tfeng_get_field() returns true or false.', 'tfe-the-field-engine' ),
+				'desc'     => __( 'A yes/no switch. fieldengine_get() returns true or false.', 'tfe-the-field-engine' ),
 				'carbon'   => 'checkbox',
 				'default'  => 'bool',
 				'settings' => array(
@@ -559,7 +572,7 @@ class TFENG_Field_Types {
 				'label'    => __( 'Link', 'tfe-the-field-engine' ),
 				'category' => 'content',
 				'icon'     => 'dashicons-admin-links',
-				'desc'     => __( 'URL, link text and "open in a new tab". tfeng_get_field() returns an array.', 'tfe-the-field-engine' ),
+				'desc'     => __( 'URL, link text and "open in a new tab". fieldengine_get() returns an array.', 'tfe-the-field-engine' ),
 				'carbon'   => 'complex',
 				'default'  => 'none',
 				'settings' => array(
@@ -586,7 +599,7 @@ class TFENG_Field_Types {
 						'key'   => 'width',
 						'label' => __( 'Embed width (px)', 'tfe-the-field-engine' ),
 						'type'  => 'number',
-						'help'  => __( 'Used when the embed is printed with tfeng_the_field(). Leave empty to use WordPress\'s default.', 'tfe-the-field-engine' ),
+						'help'  => __( 'Used when the embed is printed with fieldengine_the_field(). Leave empty to use WordPress\'s default.', 'tfe-the-field-engine' ),
 					),
 					array(
 						'key'   => 'height',
@@ -705,7 +718,7 @@ class TFENG_Field_Types {
 				'label'    => __( 'Page Link', 'tfe-the-field-engine' ),
 				'category' => 'relational',
 				'icon'     => 'dashicons-admin-page',
-				'desc'     => __( 'Pick a page or post. tfeng_get_field() returns its URL.', 'tfe-the-field-engine' ),
+				'desc'     => __( 'Pick a page or post. fieldengine_get() returns its URL.', 'tfe-the-field-engine' ),
 				'carbon'   => 'association',
 				'default'  => 'none',
 				'settings' => array(
@@ -891,7 +904,7 @@ class TFENG_Field_Types {
 				'label'    => __( 'Group', 'tfe-the-field-engine' ),
 				'category' => 'layout',
 				'icon'     => 'dashicons-feedback',
-				'desc'     => __( 'Keeps a few sub fields together under one name. tfeng_get_field() returns an array.', 'tfe-the-field-engine' ),
+				'desc'     => __( 'Keeps a few sub fields together under one name. fieldengine_get() returns an array.', 'tfe-the-field-engine' ),
 				'carbon'   => 'complex',
 				'default'  => 'none',
 				'required' => false,
@@ -973,8 +986,8 @@ class TFENG_Field_Types {
 				),
 				$def
 			);
-			// Separator, accordion, HTML, message and tabs never store a value; a clone's fields store under their own names.
-			$types[ $key ]['stores'] = ! in_array( $key, array( 'html', 'message', 'separator', 'accordion', 'tab', 'clone' ), true );
+			// Separator, accordion, message and tabs never store a value; a clone's fields store under their own names.
+			$types[ $key ]['stores'] = ! in_array( $key, array( 'message', 'separator', 'accordion', 'tab', 'clone' ), true );
 		}
 
 		return $types;
@@ -1017,7 +1030,7 @@ class TFENG_Field_Types {
 
 	/**
 	 * The three settings every date and time field shares: how it looks in the editor (a preset, or a custom format),
-	 * and how it is printed by tfeng_the_field().
+	 * and how it is printed by fieldengine_the_field().
 	 *
 	 * @return array<int,array>
 	 */
@@ -1053,7 +1066,7 @@ class TFENG_Field_Types {
 				'key'   => 'output_format',
 				'label' => __( 'Print format', 'tfe-the-field-engine' ),
 				'type'  => 'text',
-				'help'  => __( 'How tfeng_the_field() and the shortcode print the value, as a PHP date format such as F j, Y. Leave empty to print it as stored. tfeng_get_field() always returns the stored value.', 'tfe-the-field-engine' ),
+				'help'  => __( 'How fieldengine_the_field() and the shortcode print the value, as a PHP date format such as F j, Y. Leave empty to print it as stored. fieldengine_get() always returns the stored value.', 'tfe-the-field-engine' ),
 			),
 		);
 	}
@@ -1154,7 +1167,7 @@ class TFENG_Field_Types {
 		$types = get_post_types( array( 'show_ui' => true ), 'objects' );
 		foreach ( $types as $type ) {
 			// Leave out WordPress internals (patterns, navigation menus) and this plugin's own field group type.
-			if ( TFENG_POST_TYPE === $type->name || ( $type->_builtin && ! $type->public ) ) {
+			if ( FIELDENGINE_POST_TYPE === $type->name || ( $type->_builtin && ! $type->public ) ) {
 				continue;
 			}
 			$out[ $type->name ] = $type->labels->singular_name ? $type->labels->singular_name : $type->label;

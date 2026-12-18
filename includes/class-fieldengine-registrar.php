@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 use Carbon_Fields\Container\Container;
 use Carbon_Fields\Field\Field;
 
-class TFENG_Registrar {
+class FIELDENGINE_Registrar {
 
 	/** @var string[] */
 	private static $errors = array();
@@ -36,11 +36,11 @@ class TFENG_Registrar {
 	 */
 	public static function save_terms( $post_id, $container ) {
 		$wanted = array();
-		foreach ( TFENG_Registry::get_groups() as $group ) {
+		foreach ( FIELDENGINE_Registry::get_groups() as $group ) {
 			if ( empty( $group['active'] ) || empty( $group['fields'] ) ) {
 				continue;
 			}
-			foreach ( TFENG_Registry::expand_clones( $group['fields'] ) as $def ) {
+			foreach ( FIELDENGINE_Registry::expand_clones( $group['fields'] ) as $def ) {
 				if ( 'taxonomy' === $def['type'] && ! empty( $def['settings']['save_terms'] ) ) {
 					$wanted[ '_' . $def['name'] ] = ! empty( $def['settings']['taxonomies'] ) ? (array) $def['settings']['taxonomies'] : array( 'category' );
 				}
@@ -71,7 +71,7 @@ class TFENG_Registrar {
 	}
 
 	public static function maps_api_key( $key ) {
-		$settings = get_option( TFENG_Tools::SETTINGS_OPTION, array() );
+		$settings = get_option( FIELDENGINE_Tools::SETTINGS_OPTION, array() );
 		return ! empty( $settings['maps_api_key'] ) ? $settings['maps_api_key'] : $key;
 	}
 
@@ -82,7 +82,7 @@ class TFENG_Registrar {
 	}
 
 	private static function register_groups() {
-		foreach ( TFENG_Registry::get_groups() as $group ) {
+		foreach ( FIELDENGINE_Registry::get_groups() as $group ) {
 			if ( empty( $group['active'] ) ) {
 				continue;
 			}
@@ -115,7 +115,7 @@ class TFENG_Registrar {
 
 	/** One Carbon container per location type; the same fields are registered on each. */
 	private static function register_group( array $group ) {
-		foreach ( TFENG_Location::targets( $group ) as $i => $target ) {
+		foreach ( FIELDENGINE_Location::targets( $group ) as $i => $target ) {
 			$id = 0 === $i ? $group['key'] : $group['key'] . '_' . $target['container'];
 			if ( 'block' === $target['container'] ) {
 				// "Block is equal to Hero": every named block gets its own container with the same fields.
@@ -157,7 +157,7 @@ class TFENG_Registrar {
 	 */
 	private static function register_option_pages() {
 		foreach ( self::$page_groups as $slug => $groups ) {
-			$page = TFENG_Options_Pages::get( $slug );
+			$page = FIELDENGINE_Options_Pages::get( $slug );
 			if ( ! $page ) {
 				continue;
 			}
@@ -174,13 +174,13 @@ class TFENG_Registrar {
 				'slug'          => $slug,
 				'menu_title'    => $page['title'],
 				'parent'        => 'custom',
-				'custom_parent' => TFENG_Options_Pages::TOP_SLUG,
+				'custom_parent' => FIELDENGINE_Options_Pages::TOP_SLUG,
 				'icon'          => '',
 				'position'      => '',
 				'capability'    => $page['capability'],
 			);
 			try {
-				self::register_target( $merged, 'theme_options', array(), 'tfeng_page_' . $slug );
+				self::register_target( $merged, 'theme_options', array(), 'fieldengine_page_' . $slug );
 			} catch ( \Throwable $e ) {
 				self::$errors[] = sprintf(
 					/* translators: 1: options page title, 2: error message */
@@ -217,7 +217,7 @@ class TFENG_Registrar {
 
 	private static function register_target( array $group, $type, array $location, $id, $title = null ) {
 		$title = null === $title ? $group['title'] : $title;
-		$containers = TFENG_Location::containers();
+		$containers = FIELDENGINE_Location::containers();
 		if ( ! isset( $containers[ $type ] ) ) {
 			return;
 		}
@@ -263,7 +263,7 @@ class TFENG_Registrar {
 		$untabbed = array();
 		$tabs     = array();
 		$current  = null;
-		$group['fields'] = TFENG_Registry::expand_clones( $group['fields'] );
+		$group['fields'] = FIELDENGINE_Registry::expand_clones( $group['fields'] );
 		$names    = self::names( $group['fields'] );
 
 		foreach ( $group['fields'] as $def ) {
@@ -327,7 +327,7 @@ class TFENG_Registrar {
 					include $template;
 					return;
 				}
-				echo '<div class="tfeng-block tfeng-block-' . esc_attr( $slug ) . '"><strong>' . esc_html( $title ) . '</strong>';
+				echo '<div class="fieldengine-block fieldengine-block-' . esc_attr( $slug ) . '"><strong>' . esc_html( $title ) . '</strong>';
 				foreach ( (array) $fields as $name => $value ) {
 					if ( is_array( $value ) || is_object( $value ) || '' === (string) $value ) {
 						continue;
@@ -523,7 +523,7 @@ class TFENG_Registrar {
 	 * @return Field[]
 	 */
 	private static function build_fields( array $defs ) {
-		$defs   = TFENG_Registry::expand_clones( $defs );
+		$defs   = FIELDENGINE_Registry::expand_clones( $defs );
 		$names  = self::names( $defs );
 		$fields = array();
 		foreach ( $defs as $def ) {
@@ -549,13 +549,20 @@ class TFENG_Registrar {
 		$label = '' !== $def['label'] ? $def['label'] : $def['name'];
 
 		if ( 'sidebar' === $type ) {
-			$field = new TFENG_Sidebar_Field( 'sidebar', $def['name'], $label );
+			$field = new FIELDENGINE_Sidebar_Field( 'sidebar', $def['name'], $label );
 		} elseif ( 'icon_picker' === $type ) {
-			$field = new TFENG_Icon_Field( 'text', $def['name'], $label );
+			$field = new FIELDENGINE_Icon_Field( 'text', $def['name'], $label );
 		} elseif ( 'date' === $type ) {
-			$field = new TFENG_Date_Field( 'date', $def['name'], $label );
+			$field = new FIELDENGINE_Date_Field( 'date', $def['name'], $label );
+		} elseif ( 'html' === $type && ! empty( $s['content'] ) ) {
+			// An HTML Block saved before 2.0.0: a note for editors, not an input.
+			$field = Field::make( 'html', $def['name'], $label )->set_html(
+				function () use ( $s ) {
+					return (string) $s['content'];
+				}
+			);
 		} else {
-			$field = Field::make( TFENG_Field_Types::all()[ $type ]['carbon'], $def['name'], $label );
+			$field = Field::make( FIELDENGINE_Field_Types::all()[ $type ]['carbon'], $def['name'], $label );
 		}
 		if ( ! $field ) {
 			return null;
@@ -567,13 +574,13 @@ class TFENG_Registrar {
 				self::attr( $field, 'min', $s, 'min' );
 				self::attr( $field, 'max', $s, 'max' );
 				self::attr( $field, 'step', $s, 'step' );
-				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-range' );
+				$def['classes'] = trim( $def['classes'] . ' fieldengine-ui-range' );
 				break;
 
 			case 'true_false':
 				$field->set_option_value( 'yes' );
 				if ( ! empty( $s['ui'] ) ) {
-					$def['classes'] = trim( $def['classes'] . ' tfeng-ui-toggle' );
+					$def['classes'] = trim( $def['classes'] . ' fieldengine-ui-toggle' );
 				}
 				break;
 
@@ -586,7 +593,7 @@ class TFENG_Registrar {
 					return null;
 				}
 				$field->add_options( $options );
-				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-buttons' );
+				$def['classes'] = trim( $def['classes'] . ' fieldengine-ui-buttons' );
 				break;
 
 			case 'link':
@@ -606,7 +613,7 @@ class TFENG_Registrar {
 						'plural_name'   => __( 'Links', 'tfe-the-field-engine' ),
 					)
 				);
-				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-single tfeng-ui-link' );
+				$def['classes'] = trim( $def['classes'] . ' fieldengine-ui-single fieldengine-ui-link' );
 				break;
 
 			case 'group':
@@ -620,7 +627,7 @@ class TFENG_Registrar {
 						'plural_name'   => $label,
 					)
 				);
-				$def['classes'] = trim( $def['classes'] . ' tfeng-ui-single tfeng-ui-group' );
+				$def['classes'] = trim( $def['classes'] . ' fieldengine-ui-single fieldengine-ui-group' );
 				break;
 
 			case 'post_object':
@@ -682,7 +689,7 @@ class TFENG_Registrar {
 				// Carbon only passes a few attributes to the input, so the text rides along as hex in a class name that fields.js turns back into a label.
 					foreach ( array( 'prepend' => 'pre', 'append' => 'app' ) as $setting => $short ) {
 						if ( isset( $s[ $setting ] ) && '' !== trim( (string) $s[ $setting ] ) ) {
-							$def['classes'] = trim( $def['classes'] . ' tfeng-' . $short . '-' . bin2hex( mb_substr( trim( (string) $s[ $setting ] ), 0, 20 ) ) );
+							$def['classes'] = trim( $def['classes'] . ' fieldengine-' . $short . '-' . bin2hex( mb_substr( trim( (string) $s[ $setting ] ), 0, 20 ) ) );
 						}
 					}
 					break;
@@ -713,18 +720,18 @@ class TFENG_Registrar {
 				// fields.css has one class per 50px between 100 and 1000.
 				if ( ! empty( $s['height'] ) ) {
 					$height         = (int) ( round( max( 100, min( 1000, (int) $s['height'] ) ) / 50 ) * 50 );
-					$def['classes'] = trim( $def['classes'] . ' tfeng-rt-h-' . $height );
+					$def['classes'] = trim( $def['classes'] . ' fieldengine-rt-h-' . $height );
 				}
 				break;
 
 			case 'icon_picker':
-				$sets = TFENG_Icons::sets_for( isset( $s['sets'] ) ? $s['sets'] : 'both' );
+				$sets = FIELDENGINE_Icons::sets_for( isset( $s['sets'] ) ? $s['sets'] : 'both' );
 				$field->set_icon_sets( $sets );
-				$def['classes'] = trim( $def['classes'] . ' tfeng-icon-picker tfeng-icons-' . implode( ' tfeng-icons-', $sets ) );
+				$def['classes'] = trim( $def['classes'] . ' fieldengine-icon-picker fieldengine-icons-' . implode( ' fieldengine-icons-', $sets ) );
 				break;
 
 			case 'accordion':
-				$def['classes'] = trim( $def['classes'] . ' tfeng-accordion' . ( ! empty( $s['open'] ) ? ' tfeng-accordion--open' : '' ) );
+				$def['classes'] = trim( $def['classes'] . ' fieldengine-accordion' . ( ! empty( $s['open'] ) ? ' fieldengine-accordion--open' : '' ) );
 				break;
 
 			case 'message':
@@ -741,16 +748,18 @@ class TFENG_Registrar {
 					}
 				);
 				// The label is shown for a message (Carbon hides it for an HTML block).
-				$def['classes'] = trim( $def['classes'] . ' tfeng-message' );
+				$def['classes'] = trim( $def['classes'] . ' fieldengine-message' );
 				break;
 
 			case 'html':
-				$html = isset( $s['content'] ) ? (string) $s['content'] : '';
-				$field->set_html(
-					function () use ( $html ) {
-						return $html;
-					}
-				);
+				if ( ! empty( $s['content'] ) ) {
+					break;
+				}
+				if ( ! empty( $s['rows'] ) ) {
+					$field->set_rows( (int) $s['rows'] );
+				}
+				self::attr( $field, 'placeholder', $s, 'placeholder' );
+				$def['classes'] = trim( $def['classes'] . ' fieldengine-html' );
 				break;
 
 			case 'checkbox':
@@ -794,11 +803,11 @@ class TFENG_Registrar {
 			case 'date':
 			case 'time':
 			case 'date_time':
-				$presets = TFENG_Field_Types::format_presets( $type );
+				$presets = FIELDENGINE_Field_Types::format_presets( $type );
 				$choice  = isset( $s['format'], $presets[ $s['format'] ] ) ? $presets[ $s['format'] ] : reset( $presets );
 				if ( isset( $s['format'] ) && 'custom' === $s['format'] ) {
 					// An unusable custom format falls back to the first preset rather than breaking the field.
-					$custom = TFENG_Field_Types::custom_format( $type, isset( $s['custom_format'] ) ? $s['custom_format'] : '' );
+					$custom = FIELDENGINE_Field_Types::custom_format( $type, isset( $s['custom_format'] ) ? $s['custom_format'] : '' );
 					$choice = $custom ? array( '', $custom[0], $custom[1] ) : $choice;
 				}
 				$field->set_input_format( $choice[1], $choice[2] );
@@ -883,7 +892,7 @@ class TFENG_Registrar {
 				}
 				// The table display is a class on the field; fields.js lays it out. One layout only: with several, rows differ.
 				if ( self::is_table( $def ) ) {
-					$def['classes'] = trim( $def['classes'] . ' tfeng-repeater-table' );
+					$def['classes'] = trim( $def['classes'] . ' fieldengine-repeater-table' );
 				}
 				break;
 		}
@@ -905,7 +914,7 @@ class TFENG_Registrar {
 	 */
 	private static function limit_choices( $name, $type, array $types, array $s ) {
 		if ( 'user' === $type ) {
-			$roles = isset( $s['roles'] ) ? array_values( array_intersect( array_keys( TFENG_Field_Types::user_role_options() ), (array) $s['roles'] ) ) : array();
+			$roles = isset( $s['roles'] ) ? array_values( array_intersect( array_keys( FIELDENGINE_Field_Types::user_role_options() ), (array) $s['roles'] ) ) : array();
 			if ( $roles ) {
 				add_filter(
 					'carbon_fields_association_field_options_' . $name . '_user',
@@ -920,7 +929,7 @@ class TFENG_Registrar {
 		if ( 'post_object' !== $type && 'page_link' !== $type ) {
 			return;
 		}
-		$statuses = isset( $s['post_statuses'] ) ? array_values( array_intersect( array_keys( TFENG_Field_Types::post_status_options() ), (array) $s['post_statuses'] ) ) : array();
+		$statuses = isset( $s['post_statuses'] ) ? array_values( array_intersect( array_keys( FIELDENGINE_Field_Types::post_status_options() ), (array) $s['post_statuses'] ) ) : array();
 		if ( ! $statuses ) {
 			return;
 		}
@@ -1005,7 +1014,7 @@ class TFENG_Registrar {
 	 * Options shared by every type: help text, width, classes, default value, REST and conditional logic.
 	 */
 	private static function apply_common( $field, array $def, array $siblings ) {
-		$type_def = TFENG_Field_Types::all()[ $def['type'] ];
+		$type_def = FIELDENGINE_Field_Types::all()[ $def['type'] ];
 
 		if ( '' !== $def['help_text'] ) {
 			$field->set_help_text( $def['help_text'] );
