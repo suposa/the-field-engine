@@ -3,7 +3,7 @@
  * Plugin Name:       TFE – The Field Engine
  * Plugin URI:        https://www.suposatech.com/plugins/tfe-the-field-engine
  * Description:       Build custom fields, options pages, post types and taxonomies from the WordPress admin with a drag-and-drop interface.
- * Version:           2.0.0
+ * Version:           2.0.1
  * Author:            Abhijit Goswami
  * Author URI:        https://profiles.wordpress.org/abhigt/
  * Requires at least: 5.8
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FIELDENGINE_VERSION', '2.0.0' );
+define( 'FIELDENGINE_VERSION', '2.0.1' );
 define( 'FIELDENGINE_FILE', __FILE__ );
 define( 'FIELDENGINE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FIELDENGINE_URL', plugin_dir_url( __FILE__ ) );
