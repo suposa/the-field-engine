@@ -4,7 +4,7 @@ Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,10 +109,16 @@ values.
 
 == Upgrade Notice ==
 
+= 2.0.1 =
+Readme formatting fix only.
+
 = 2.0.0 =
 Breaking change: old tfeng function, hook, shortcode and CSS names are gone. Update your theme first and back up the database.
 
 == Changelog ==
+
+= 2.0.1 =
+* Readme: code examples now display as formatted code, and the documentation link is clickable.
 
 = 2.0.0 =
 * Major release: every name, file and CSS class now uses the fieldengine prefix.
