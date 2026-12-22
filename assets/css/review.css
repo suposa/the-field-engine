@@ -1,0 +1,135 @@
+/* The "leave a review" notice: a slim strip in the normal admin notice area. Loaded only when it is due. */
+
+.fieldengine-review.notice {
+	--fe-cyan: #00c8ff;
+	--fe-blue: #2f6bff;
+	--fe-violet: #a02cf0;
+	--fe-ink: #101436;
+
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	box-sizing: border-box;
+	margin: 15px 20px 5px 2px;
+	padding: 14px 20px 14px 26px;
+	overflow: hidden;
+	color: #3c4257;
+	font-size: 14px;
+	line-height: 1.5;
+	background: #f7faff;
+	border: 1px solid #dfe5f5;
+	border-inline-start: 0;
+	border-radius: 0 6px 6px 0;
+	box-shadow: 0 1px 2px rgba(16, 20, 54, 0.05);
+	transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* The accent bar on the left, from the logo's gradient. */
+.fieldengine-review.notice::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	width: 5px;
+	background: linear-gradient(180deg, var(--fe-cyan), var(--fe-blue) 55%, var(--fe-violet));
+}
+
+.fieldengine-review.is-hiding {
+	opacity: 0;
+	transform: translateY(-6px);
+	pointer-events: none;
+}
+
+.fieldengine-review__logo {
+	flex: none;
+	display: block;
+	width: 34px;
+	height: auto;
+}
+
+.fieldengine-review .fieldengine-review__text {
+	flex: 1 1 320px;
+	margin: 0;
+	padding: 0;
+	font-size: 14px;
+}
+
+.fieldengine-review__text strong {
+	color: var(--fe-ink);
+}
+
+.fieldengine-review.notice .fieldengine-review__btn,
+.fieldengine-review.notice .fieldengine-review__btn:visited {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 18px;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none !important;
+	background: linear-gradient(120deg, var(--fe-blue), var(--fe-violet));
+	border-radius: 6px;
+	box-shadow: 0 4px 12px -3px rgba(76, 80, 240, 0.5);
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fieldengine-review.notice .fieldengine-review__btn:hover,
+.fieldengine-review.notice .fieldengine-review__btn:focus,
+.fieldengine-review.notice .fieldengine-review__btn:active {
+	color: #fff;
+	box-shadow: 0 7px 16px -3px rgba(76, 80, 240, 0.6);
+	transform: translateY(-1px);
+}
+
+.fieldengine-review.notice .fieldengine-review__dismiss,
+.fieldengine-review.notice .fieldengine-review__dismiss:visited {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-inline-start: auto;
+	color: #6b7287;
+	font-size: 14px;
+	text-decoration: none;
+}
+
+.fieldengine-review.notice .fieldengine-review__dismiss:hover,
+.fieldengine-review.notice .fieldengine-review__dismiss:focus,
+.fieldengine-review.notice .fieldengine-review__dismiss:active {
+	color: var(--fe-ink);
+}
+
+.fieldengine-review__dismiss svg {
+	display: block;
+	width: 12px;
+	height: 12px;
+}
+
+.fieldengine-review.notice .fieldengine-review__btn:focus-visible,
+.fieldengine-review.notice .fieldengine-review__dismiss:focus-visible {
+	outline: 2px solid var(--fe-blue);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+@media (max-width: 782px) {
+	.fieldengine-review.notice {
+		margin: 10px 10px 5px 0;
+	}
+
+	.fieldengine-review__dismiss {
+		margin-inline-start: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fieldengine-review.notice,
+	.fieldengine-review__btn {
+		transition: none;
+	}
+}

@@ -1,10 +1,10 @@
 === TFE – The Field Engine ===
-Contributors: abhigt
+Contributors: abhigt, suposa
 Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,32 +33,32 @@ or endorsed by htmlburger or the Carbon Fields project.
 * Register custom post types and taxonomies without code.
 * Hide items on the post edit screen and set the order of field groups.
 * Local JSON sync, JSON import / export and PHP export.
-* Template API: `fieldengine_get()`, `fieldengine_the_field()` and the `[fieldengine_field]` shortcode.
+* Template API: `fieldengine_get()`, `fieldengine_the()` and the `[fieldengine_field]` shortcode.
+* Elementor dynamic tags for text, URLs, numbers, colours, images, files, galleries and dates.
 
 = Reading values =
 
     <?php echo esc_html( fieldengine_get( 'subtitle' ) ); ?>
-    <?php fieldengine_the_field( 'footer_text', 'option' ); ?>
+    <?php fieldengine_the( 'footer_text', 'option' ); ?>
 
 = What each field returns =
 
-`fieldengine_get()` gives you the stored value, shaped by the field type. `fieldengine_the_field()` and `fieldengine_format_field()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
+The function `fieldengine_get()` gives you the stored value, shaped by the field type. `fieldengine_the()` and `fieldengine_format()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
 
 * **True / False:** `true` or `false`.
-* **Date, Time and Date & Time:** a string, saved as `2026-10-25`, `15:45:00` and `2026-10-25 15:45:00`. A Date field's "Stored as" setting can save `20261025` instead. `fieldengine_the_field()` prints the value as stored, or in the field's **Print format** (a PHP date format such as `F j, Y`) if you set one. The **Display format** is how the field looks in the editor: pick a preset, or choose Custom and type a format of your own.
+* **Date, Time and Date & Time:** a string, saved as `2026-10-25`, `15:45:00` and `2026-10-25 15:45:00`. A Date field's "Stored as" setting can save `20261025` instead. `fieldengine_the()` prints the value as stored, or in the field's **Print format** (a PHP date format such as `F j, Y`) if you set one. The **Display format** is how the field looks in the editor: pick a preset, or choose Custom and type a format of your own.
 * **Message:** shows a note to editors and stores nothing, so there is no value to read.
-* **oEmbed:** the URL you pasted, not the embed code. `fieldengine_the_field()` prints the embed HTML at the field's **Embed width** and **Embed height** if you set them, or use `wp_oembed_get( fieldengine_get( 'video' ) )`.
-* **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `fieldengine_the_field()` prints nothing for this field.
-* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng` (a string). `lat` and `lng` are numbers with decimals and `zoom` is a whole number. `fieldengine_the_field()` prints nothing for this field.
-* **Image and File:** the attachment ID, or the URL when the field is set to store a URL. Set **Return format** to Array to get `id`, `url`, `filename`, `title`, `alt`, `caption`, `description`, `mime_type`, `width`, `height` and `sizes` (the URL of every image size, such as `sizes['medium']`). With no file chosen it returns `null`. `fieldengine_the_field()` prints the image, or a link for a file, either way.
-* **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `fieldengine_the_field()` and the `[fieldengine_field]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `fieldengine_get()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
+* **oEmbed:** the URL you pasted, not the embed code. `fieldengine_the()` prints the embed HTML at the field's **Embed width** and **Embed height** if you set them, or use `wp_oembed_get( fieldengine_get( 'video' ) )`.
+* **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `fieldengine_the()` prints nothing for this field.
+* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng` (a string). `lat` and `lng` are numbers with decimals and `zoom` is a whole number. `fieldengine_the()` prints nothing for this field.
+* **Image and File:** the attachment ID, or the URL when the field is set to store a URL. Set **Return format** to Array to get `id`, `url`, `filename`, `title`, `alt`, `caption`, `description`, `mime_type`, `width`, `height` and `sizes` (the URL of every image size, such as `sizes['medium']`). With no file chosen it returns `null`. `fieldengine_the()` prints the image, or a link for a file, either way.
+* **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `fieldengine_the()` and the `[fieldengine_field]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `fieldengine_get()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
 * **Link:** an array with `url`, `title` and `target`, or only the URL when the field is set to return the URL.
 * **Post object, page link, user, taxonomy:** the ID (or an object, depending on the field's return setting). Page link returns the URL. With "multiple" on, you get a list.
 * **Repeater, flexible content, group:** a list of rows (a group is a single row). Flexible content rows carry a `_type` key.
 
 Example with a relationship field and a map field:
 
-    <?php
     foreach ( (array) fieldengine_get( 'related' ) as $item ) {
         echo esc_html( get_the_title( (int) $item['id'] ) );
     }
@@ -91,8 +91,7 @@ No. Carbon Fields 3.6 is bundled. If another plugin or your theme already loads 
 
 = What happens to my data if I deactivate the plugin? =
 
-Values stay in the database as normal post, term, user and option meta. Deleting a field group never deletes stored
-values.
+Values stay in the database as normal post, term, user and option meta. Deleting a field group never deletes stored values.
 
 == Screenshots ==
 
@@ -107,6 +106,9 @@ values.
 
 == Upgrade Notice ==
 
+= 2.1.0 =
+Two template functions were renamed: fieldengine_the_field() is now fieldengine_the(), and fieldengine_format_field() is now fieldengine_format(). The old names no longer work, so update your theme before upgrading.
+
 = 2.0.2 =
 Readme formatting fix only.
 
@@ -117,6 +119,14 @@ Readme formatting fix only.
 Breaking change: old tfeng function, hook, shortcode and CSS names are gone. Update your theme first and back up the database.
 
 == Changelog ==
+
+= 2.1.0 =
+* New: Elementor dynamic tags (Elementor 3.5 or later). A "The Field Engine" group adds Text, URL, Number, Color, Image, File, Gallery and Date Time tags. Pick a field from a list grouped by field group, then read it from the current page, an options page or a specific post.
+* New: inside a taxonomy loop, a field that lives on terms is read from the term being looped over.
+* Text fields set to the Password input type are never offered to Elementor and never printed by it.
+* Breaking change: fieldengine_the_field() is now fieldengine_the(), and fieldengine_format_field() is now fieldengine_format(). The old names no longer work.
+* New: a one-time notice asks for a review on WordPress.org seven days after the plugin is first used. It shows only to administrators, on the plugin's own screens, the Dashboard and the Plugins page. "Leave a review" or "Dismiss" ends it for good.
+* Fixed: Carbon Fields logged "Could not find DOM element for container" in the Elementor editor.
 
 = 2.0.2 =
 * Readme: fixed the code examples so they display correctly.

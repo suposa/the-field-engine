@@ -3,7 +3,7 @@
  * Plugin Name:       TFE – The Field Engine
  * Plugin URI:        https://www.suposatech.com/plugins/tfe-the-field-engine
  * Description:       Build custom fields, options pages, post types and taxonomies from the WordPress admin with a drag-and-drop interface.
- * Version:           2.0.2
+ * Version:           2.1.0
  * Author:            Abhijit Goswami
  * Author URI:        https://profiles.wordpress.org/abhigt/
  * Requires at least: 5.8
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FIELDENGINE_VERSION', '2.0.2' );
+define( 'FIELDENGINE_VERSION', '2.1.0' );
 define( 'FIELDENGINE_FILE', __FILE__ );
 define( 'FIELDENGINE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FIELDENGINE_URL', plugin_dir_url( __FILE__ ) );
@@ -49,6 +49,8 @@ require_once FIELDENGINE_DIR . 'includes/class-fieldengine-screen.php';
 require_once FIELDENGINE_DIR . 'includes/class-fieldengine-validator.php';
 require_once FIELDENGINE_DIR . 'includes/class-fieldengine-local-json.php';
 require_once FIELDENGINE_DIR . 'includes/class-fieldengine-content-types.php';
+require_once FIELDENGINE_DIR . 'includes/class-fieldengine-elementor.php';
+require_once FIELDENGINE_DIR . 'includes/class-fieldengine-review.php';
 require_once FIELDENGINE_DIR . 'includes/functions.php';
 require_once FIELDENGINE_DIR . 'includes/migrate.php';
 fieldengine_migrate();
@@ -77,6 +79,8 @@ FIELDENGINE_Screen::init();
 FIELDENGINE_Validator::init();
 FIELDENGINE_Local_JSON::init();
 FIELDENGINE_Content_Types::init();
+FIELDENGINE_Elementor::init();
+FIELDENGINE_Review::init();
 
 register_activation_hook(
 	__FILE__,

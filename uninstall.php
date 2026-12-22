@@ -8,6 +8,6 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-foreach ( array( 'fieldengine_registry', 'fieldengine_settings', 'fieldengine_options_pages', 'fieldengine_post_types', 'fieldengine_taxonomies', 'fieldengine_flush_rewrites', 'fieldengine_db_version' ) as $fieldengine_option ) {
+foreach ( array( 'fieldengine_registry', 'fieldengine_settings', 'fieldengine_options_pages', 'fieldengine_post_types', 'fieldengine_taxonomies', 'fieldengine_flush_rewrites', 'fieldengine_db_version', 'fieldengine_review' ) as $fieldengine_option ) {
 	delete_option( $fieldengine_option );
 }
