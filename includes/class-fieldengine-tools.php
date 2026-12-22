@@ -140,7 +140,7 @@ class FIELDENGINE_Tools {
 					<?php if ( '' === $json_path ) : ?>
 						<div class="fieldengine-ct-field">
 							<span class="fieldengine-status"><?php esc_html_e( 'No files yet', 'tfe-the-field-engine' ); ?></span>
-							<p class="fieldengine-ct-field__help"><?php esc_html_e( 'Every field group you save is also written as a JSON file to wp-content/uploads/field-engine/json, so you can copy groups to other sites and sync them there.', 'tfe-the-field-engine' ); ?></p>
+							<p class="fieldengine-ct-field__help"><?php esc_html_e( 'Every field group you save is also written as a JSON file to wp-content/uploads/tfe-the-field-engine/json, so you can copy groups to other sites and sync them there.', 'tfe-the-field-engine' ); ?></p>
 						</div>
 					<?php else : ?>
 						<div class="fieldengine-ct-field">

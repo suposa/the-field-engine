@@ -3,7 +3,9 @@
 A **visual field builder** for WordPress, powered by [Carbon Fields](https://github.com/htmlburger/carbon-fields).
 Create field groups from the admin with a drag-and-drop interface — no PHP required. Behind the scenes every
 group is registered as a real Carbon Fields container, so you get Carbon Fields' editing UI, storage and
-`carbon_get_*()` functions.
+`carbon_get_*()` functions. There are 38 field types, all free.
+
+[Install from WordPress.org](https://wordpress.org/plugins/tfe-the-field-engine/) · [Documentation](https://www.suposatech.com/plugins/tfe-the-field-engine)
 
 ## Requirements
 
@@ -35,16 +37,17 @@ If you cloned without `vendor/`, run `composer install --no-dev` inside the plug
 
 ### Field types
 
-| Basic | Choice | Content | Date & Time | Advanced | Layout |
-|---|---|---|---|---|---|
-| Text (email, URL, number…) | Checkbox | Image | Date | Color | Repeater / Layouts |
-| Text Area | Radio | File | Time | Google Map | Tab |
-| Rich Text | Select | Media Gallery | Date & Time | Relationship | Accordion |
-| Hidden | Multi Select | oEmbed | | Sidebar | |
-| HTML Block | Checkbox Set | | | | |
-| Message | | | | | |
-| Separator | Radio Image | | | | |
-| | Icon Picker | | | | |
+| Basic | Choice | Content | Date & Time | Advanced | Relational | Layout |
+|---|---|---|---|---|---|---|
+| Text (email, URL, number…) | Checkbox | Image | Date | Color | Post Object | Repeater / Layouts |
+| Text Area | True / False | File | Time | Google Map | Page Link | Group |
+| Rich Text | Button Group | Media Gallery | Date & Time | Sidebar | User | Clone |
+| Range | Radio | Link | | | Taxonomy | Tab |
+| Hidden | Select | oEmbed | | | Relationship | |
+| HTML Block | Multi Select | | | | | |
+| Message | Checkbox Set | | | | | |
+| Separator | Radio Image | | | | | |
+| Accordion | Icon Picker | | | | | |
 
 *Prepend* and *Append* on a Text field show a label before or after the input in the editor (for example `$` or `kg`); it is not saved with the value.
 
@@ -142,9 +145,19 @@ Each field panel shows the exact snippet to copy.
 
 ## Tools & Settings
 
+**The Field Engine → Tools & Settings**
+
+* **Export** field groups as JSON, or as PHP that registers them from code.
+* **Import** a JSON file. A group whose key already exists is skipped unless you choose to replace it.
+* **Local JSON:** every saved group is also written to `wp-content/uploads/tfe-the-field-engine/json`; sync those files from the same screen.
 * **Google Maps API key** for the Map field.
-* **Export / Import** field groups as JSON (groups with a matching key are updated, others created).
-* **Duplicate** a group from the list table's row actions.
+
+Also in **The Field Engine** menu:
+
+* **Options Pages:** create pages for site-wide settings.
+* **Post Types** and **Taxonomies:** register your own without code.
+
+To copy a group, use **Duplicate** in the field group list.
 
 ## Notes & limits
 
