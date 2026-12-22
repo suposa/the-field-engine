@@ -1,0 +1,21 @@
+name: Readme update on WordPress.org
+
+on:
+  push:
+    branches: [main]
+    paths: [readme.txt]
+
+jobs:
+  readme:
+    name: Push readme to WordPress.org
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: WordPress.org readme update
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: tfe-the-field-engine
+          SKIP_ASSETS: true
+          IGNORE_OTHER_FILES: true

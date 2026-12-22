@@ -12,22 +12,16 @@ Build custom fields, options pages, post types and taxonomies visually from the 
 
 == Description ==
 
-The Field Engine lets you create field groups with a drag-and-drop builder, without writing PHP. Every group is
-registered as a real Carbon Fields container, so editors get a fast, familiar editing screen and developers can read
-values with simple template functions.
+The Field Engine lets you create field groups with a drag-and-drop builder, without writing PHP. Every group is registered as a real Carbon Fields container, so editors get a fast, familiar editing screen and developers can read values with simple template functions.
 
-**Powered by Carbon Fields.** The editing interface, storage and validation on posts, terms, users, comments, menu
-items, options pages and blocks come from the open source [Carbon Fields](https://carbonfields.net/) library by
-htmlburger, which is bundled with the plugin. The Field Engine is an independent project and is not affiliated with
-or endorsed by htmlburger or the Carbon Fields project.
+Everything is free: repeaters, flexible content, options pages and all 38 field types. There is no paid version.
+
+**Powered by Carbon Fields.** The editing interface, storage and validation on posts, terms, users, comments, menu items, options pages and blocks come from the open source [Carbon Fields](https://carbonfields.net/) library by htmlburger, which is bundled with the plugin. The Field Engine is an independent project and is not affiliated with or endorsed by htmlburger or the Carbon Fields project.
 
 = Features =
 
-* 38 field types: text, textarea, rich text, range, true / false, button group, select, checkbox, radio, image, file,
-  gallery, link, oEmbed, date, time, colour, Google Map, post object, page link, user, taxonomy, relationship,
-  repeater, flexible content, group, clone, tabs and more.
-* Location rules for post types, page templates, categories, terms, users, comments, menu items, options pages and
-  Gutenberg blocks, with AND / OR rule groups.
+* 38 field types: text, textarea, rich text, range, true / false, button group, select, checkbox, radio, image, file, gallery, link, oEmbed, date, time, colour, Google Map, post object, page link, user, taxonomy, relationship, repeater, flexible content, group, clone, tabs and more.
+* Location rules for post types, page templates, categories, terms, users, comments, menu items, options pages and Gutenberg blocks, with AND / OR rule groups.
 * Conditional logic, validation, field width and CSS classes. Text fields can show a prepend and append label (such as $ or kg) in the editor.
 * Options pages under one "Theme Options" menu.
 * Register custom post types and taxonomies without code.
@@ -85,6 +79,18 @@ This plugin does not contact any external service by itself. The one exception i
 
 == Frequently Asked Questions ==
 
+= Is it free? =
+
+Yes. Every feature is free, including repeaters, flexible content, options pages and all 38 field types. There is no paid version.
+
+= Do I need to code? =
+
+Not to build fields. You create field groups, options pages, post types and taxonomies from the WordPress admin. To show the values on your site, use an Elementor dynamic tag, the `[fieldengine_field]` shortcode or a template function.
+
+= Does it work with Elementor? =
+
+Yes, with Elementor 3.5 or later. A "The Field Engine" group in the dynamic tag menu offers Text, URL, Number, Color, Image, File, Gallery and Date Time tags. Each reads a field from the current page, an options page or a specific post.
+
 = Do I need to install Carbon Fields separately? =
 
 No. Carbon Fields 3.6 is bundled. If another plugin or your theme already loads Carbon Fields, that copy is used.
@@ -97,7 +103,7 @@ Values stay in the database as normal post, term, user and option meta. Deleting
 
 1. The field group builder: drag fields into order, with tabs, required fields and repeaters at a glance.
 2. Every field opens in place, with General, Validation, Options, Presentation and Conditional Logic settings.
-3. Pick from more than 30 field types, grouped and searchable.
+3. Pick from 38 field types, grouped and searchable.
 4. Fields on the post edit screen, arranged in tabs and side-by-side columns.
 5. An options page for site-wide settings, built from a field group.
 6. All field groups with their location rules and field counts.
@@ -151,22 +157,14 @@ Breaking change: old tfeng function, hook, shortcode and CSS names are gone. Upd
 
 == Credits and licences ==
 
-The Field Engine is free software released under the GNU General Public License version 2 or (at your option) any
-later version. The full licence text is in `license.txt`.
+The Field Engine is free software released under the GNU General Public License version 2 or (at your option) any later version. The full licence text is in `license.txt`.
 
 It bundles the following third-party libraries. Their licence notices are kept in the bundled files.
 
-* **Carbon Fields** 3.6.11 by htmlburger: https://github.com/htmlburger/carbon-fields. Licence: GNU GPL version 2 or
-  later, as stated in its licence notice (`vendor/htmlburger/carbon-fields/license.txt`); its package metadata lists
-  GPL-2.0-only. Either way it is compatible with this plugin's GPL-2.0-or-later licence, and the plugin as distributed
-  can always be used under GPL version 2.
-* **Vue** 3.5.13. Copyright (c) 2018-present, Yuxi (Evan) You and Vue contributors. https://vuejs.org. Licence: MIT
-  (`assets/js/vendor/vue.LICENSE.txt`).
-* **SortableJS** 1.15.7. Copyright (c) 2019 All contributors to Sortable. https://github.com/SortableJS/Sortable.
-  Licence: MIT (`assets/js/vendor/Sortable.LICENSE.txt`).
-* **Font Awesome Free** 6.7.2 by Fonticons, Inc. https://fontawesome.com. Used for the Icon Picker. Licences: icons CC BY
-  4.0, fonts SIL OFL 1.1, code MIT (`assets/vendor/fontawesome/LICENSE.txt`). Font Awesome states that its Free licence is
-  GPL friendly. Only the stylesheet and the three web fonts the free set uses are included.
+* **Carbon Fields** 3.6.11 by htmlburger: https://github.com/htmlburger/carbon-fields. Licence: GNU GPL version 2 or later, as stated in its licence notice (`vendor/htmlburger/carbon-fields/license.txt`); its package metadata lists GPL-2.0-only. Either way it is compatible with this plugin's GPL-2.0-or-later licence, and the plugin as distributed can always be used under GPL version 2.
+* **Vue** 3.5.13. Copyright (c) 2018-present, Yuxi (Evan) You and Vue contributors. https://vuejs.org. Licence: MIT (`assets/js/vendor/vue.LICENSE.txt`).
+* **SortableJS** 1.15.7. Copyright (c) 2019 All contributors to Sortable. https://github.com/SortableJS/Sortable. Licence: MIT (`assets/js/vendor/Sortable.LICENSE.txt`).
+* **Font Awesome Free** 6.7.2 by Fonticons, Inc. https://fontawesome.com. Used for the Icon Picker. Licences: icons CC BY 4.0, fonts SIL OFL 1.1, code MIT (`assets/vendor/fontawesome/LICENSE.txt`). Font Awesome states that its Free licence is GPL friendly. Only the stylesheet and the three web fonts the free set uses are included.
 
 The MIT licence is compatible with the GPL.
 
