@@ -748,7 +748,7 @@
 				var n = this.field.name;
 				var out = [
 					{ key: 'get', label: 'Get the value', code: this.usage },
-					{ key: 'the', label: 'Print the value', code: "fieldengine_the_field( '" + n + "' )" },
+					{ key: 'the', label: 'Print the value', code: "fieldengine_the( '" + n + "' )" },
 					{ key: 'short', label: 'Shortcode', code: '[fieldengine_field name="' + n + '"]' }
 				];
 				if (this.usageLong) out.push({ key: 'native', label: 'Native function', code: this.usageLong });

@@ -81,7 +81,20 @@ class FIELDENGINE_Registrar {
 		self::register_option_pages();
 	}
 
+	/**
+	 * Whether this request is Elementor's editor page. It is a post edit screen, but it has no metabox area, so Carbon
+	 * Fields' box script finds nothing to attach to and logs "Could not find DOM element for container" for every group.
+	 * Values are still read in the preview, which is a front-end request, and Elementor saves through admin-ajax.
+	 */
+	private static function is_elementor_editor() {
+		global $pagenow;
+		return is_admin() && 'post.php' === $pagenow && isset( $_GET['action'] ) && 'elementor' === $_GET['action']; // phpcs:ignore WordPress.Security.NonceVerification
+	}
+
 	private static function register_groups() {
+		if ( self::is_elementor_editor() ) {
+			return;
+		}
 		foreach ( FIELDENGINE_Registry::get_groups() as $group ) {
 			if ( empty( $group['active'] ) ) {
 				continue;

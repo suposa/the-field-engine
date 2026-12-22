@@ -70,7 +70,7 @@ fieldengine_get( 'subtitle', 42 );        // post 42
 fieldengine_get( 'footer_text', 'option' ); // options page
 fieldengine_get( 'color', 'term_7' );     // term 7   (also user_3, comment_9, menu_item_5)
 
-fieldengine_the_field( 'subtitle' );            // echo, escaped according to the field type
+fieldengine_the( 'subtitle' );            // echo, escaped according to the field type
 
 // Repeaters come back as arrays:
 foreach ( (array) fieldengine_get( 'speakers' ) as $row ) {
@@ -80,13 +80,40 @@ foreach ( (array) fieldengine_get( 'speakers' ) as $row ) {
 
 Shortcode: `[fieldengine_field name="subtitle" source="option"]`
 
+### Elementor dynamic tags
+
+With Elementor 3.5+ active, a **The Field Engine** group appears in every dynamic tag menu. Pick a field, then choose where
+to read it: the current page, an options page, or a specific post ID.
+
+| Tag | For controls that take | Field types offered |
+|---|---|---|
+| Text | text, headings, editors, the HTML widget, post-meta controls | text, textarea, HTML |
+| URL | link and URL controls | text, link, page link, file, image, oEmbed, post object, taxonomy, user |
+| Number | number and post-meta controls | text, range, hidden, select, radio |
+| Color | color controls | color, text |
+| Image | image controls | image |
+| File | media controls (audio, video) | file |
+| Gallery | gallery controls | media gallery |
+| Date Time | date-time controls (a countdown's due date) | date, time, date & time |
+
+- Fields are listed under their field group. Inside a taxonomy loop, a field that lives on terms is read from the term being looped over.
+- The Text tag prints a Text, Textarea or HTML field. A textarea keeps its line breaks and an HTML field has scripts removed.
+- In the URL tag an Email-type text field becomes a `mailto:` link, a Phone-type one a `tel:` link,
+  and a post object, taxonomy or user becomes the address of that post, term or author page.
+- Date Time gives `Y-m-d H:i:s` in the site timezone. A date alone is midnight; a time alone is today.
+- Text, URL and Number use Elementor's own **Fallback** (Advanced tab). Image, File, Color and Date Time have a Fallback control of their own.
+- A text field set to the **Password** input type is never offered to a tag and never read by one, so a page built in Elementor cannot print it.
+
+Values are read with `fieldengine_get()`, so what you see matches the template functions. A specific post is only read when
+a visitor could already read it, as with the shortcode.
+
 ### What each field returns
 
-`fieldengine_get()` returns the stored value, shaped by the field type; `fieldengine_the_field()` / `fieldengine_format_field()` return a string
+`fieldengine_get()` returns the stored value, shaped by the field type; `fieldengine_the()` / `fieldengine_format()` return a string
 that is safe to print. Text, textarea, select, radio, color and range fields return a plain string. Fields whose
 value is not a plain string include:
 
-| Field | `fieldengine_get()` returns | `fieldengine_the_field()` prints |
+| Field | `fieldengine_get()` returns | `fieldengine_the()` prints |
 |---|---|---|
 | True / False | `true` / `false` | Yes / No |
 | Date / Time / Date & Time | string as stored — `2026-10-25`, or `20261025` when a Date's **Stored as** is Ymd; `15:45:00`; `2026-10-25 15:45:00` | the stored value, or the field's **Print format** (PHP date format, e.g. `F j, Y`) in the site timezone |

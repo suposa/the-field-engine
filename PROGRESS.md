@@ -39,7 +39,7 @@ taxonomy terms · users · comments · menu items · options pages (title, slug,
 Rules: AND within a set, OR between sets.
 
 ### Front-end API
-`fieldengine_get()`, `fieldengine_the_field()`, `fieldengine_format_field()`, `fieldengine_resolve_source()` (each guarded by `function_exists`),
+`fieldengine_get()`, `fieldengine_the()`, `fieldengine_format()`, `fieldengine_resolve_source()` (each guarded by `function_exists`),
 shortcode `[fieldengine_field name="" source=""]`. Sources: current object (auto), post ID, `option`, `term_N`, `user_N`, `comment_N`, `menu_item_N`.
 Carbon Fields' own `carbon_get_*()` also works.
 

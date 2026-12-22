@@ -599,7 +599,7 @@ class FIELDENGINE_Field_Types {
 						'key'   => 'width',
 						'label' => __( 'Embed width (px)', 'tfe-the-field-engine' ),
 						'type'  => 'number',
-						'help'  => __( 'Used when the embed is printed with fieldengine_the_field(). Leave empty to use WordPress\'s default.', 'tfe-the-field-engine' ),
+						'help'  => __( 'Used when the embed is printed with fieldengine_the(). Leave empty to use WordPress\'s default.', 'tfe-the-field-engine' ),
 					),
 					array(
 						'key'   => 'height',
@@ -1030,7 +1030,7 @@ class FIELDENGINE_Field_Types {
 
 	/**
 	 * The three settings every date and time field shares: how it looks in the editor (a preset, or a custom format),
-	 * and how it is printed by fieldengine_the_field().
+	 * and how it is printed by fieldengine_the().
 	 *
 	 * @return array<int,array>
 	 */
@@ -1066,7 +1066,7 @@ class FIELDENGINE_Field_Types {
 				'key'   => 'output_format',
 				'label' => __( 'Print format', 'tfe-the-field-engine' ),
 				'type'  => 'text',
-				'help'  => __( 'How fieldengine_the_field() and the shortcode print the value, as a PHP date format such as F j, Y. Leave empty to print it as stored. fieldengine_get() always returns the stored value.', 'tfe-the-field-engine' ),
+				'help'  => __( 'How fieldengine_the() and the shortcode print the value, as a PHP date format such as F j, Y. Leave empty to print it as stored. fieldengine_get() always returns the stored value.', 'tfe-the-field-engine' ),
 			),
 		);
 	}

@@ -6,7 +6,7 @@
  *   fieldengine_get( 'subtitle', 42 )          // post 42
  *   fieldengine_get( 'logo', 'option' )        // options page
  *   fieldengine_get( 'color', 'term_7' )       // term 7   (also user_3, comment_9, menu_item_5)
- *   fieldengine_the_field( 'subtitle' )              // echo, escaped according to the field type
+ *   fieldengine_the( 'subtitle' )              // echo, escaped according to the field type
  *   [fieldengine_field name="subtitle" source="option"]
  *
  * For anything fancier, Carbon Fields' own carbon_get_post_meta() & friends work as usual.
@@ -331,8 +331,8 @@ endif;
  * Value converted to a string that is safe to print, according to the field type.
  * Repeaters and other array values return an empty string — loop over fieldengine_get() instead.
  */
-if ( ! function_exists( 'fieldengine_format_field' ) ) :
-function fieldengine_format_field( $name, $source = null ) {
+if ( ! function_exists( 'fieldengine_format' ) ) :
+function fieldengine_format( $name, $source = null ) {
 	$value    = fieldengine_get( $name, $source );
 	$resolved = fieldengine_resolve_source( $name, $source );
 	$def      = $resolved ? fieldengine_field_def( $name, $resolved[0] ) : null;
@@ -445,9 +445,9 @@ function fieldengine_embed_allowed_html() {
 	return $allowed;
 }
 
-if ( ! function_exists( 'fieldengine_the_field' ) ) :
-function fieldengine_the_field( $name, $source = null ) {
-	echo fieldengine_format_field( $name, $source ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped per field type.
+if ( ! function_exists( 'fieldengine_the' ) ) :
+function fieldengine_the( $name, $source = null ) {
+	echo fieldengine_format( $name, $source ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped per field type.
 }
 endif;
 
@@ -473,7 +473,7 @@ add_shortcode(
 				return '';
 			}
 		}
-		return wp_kses( fieldengine_format_field( sanitize_key( $atts['name'] ), $source ), fieldengine_embed_allowed_html() );
+		return wp_kses( fieldengine_format( sanitize_key( $atts['name'] ), $source ), fieldengine_embed_allowed_html() );
 	}
 );
 
