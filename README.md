@@ -83,6 +83,10 @@ foreach ( (array) fieldengine_get( 'speakers' ) as $row ) {
 
 Shortcode: `[fieldengine_field name="subtitle" source="option"]`
 
+Everything Carbon Fields offers also works: `carbon_get_post_meta( $id, 'name' )`,
+`carbon_get_theme_option( 'name' )`, `carbon_get_term_meta()`, `carbon_get_user_meta()` …
+Each field panel shows the exact snippet to copy.
+
 ### Elementor dynamic tags
 
 With Elementor 3.5+ active, a **The Field Engine** group appears in every dynamic tag menu. Pick a field, then choose where
@@ -109,39 +113,6 @@ to read it: the current page, an options page, or a specific post ID.
 
 Values are read with `fieldengine_get()`, so what you see matches the template functions. A specific post is only read when
 a visitor could already read it, as with the shortcode.
-
-### What each field returns
-
-`fieldengine_get()` returns the stored value, shaped by the field type; `fieldengine_the()` / `fieldengine_format()` return a string
-that is safe to print. Text, textarea, select, radio, color and range fields return a plain string. Fields whose
-value is not a plain string include:
-
-| Field | `fieldengine_get()` returns | `fieldengine_the()` prints |
-|---|---|---|
-| True / False | `true` / `false` | Yes / No |
-| Date / Time / Date & Time | string as stored — `2026-10-25`, or `20261025` when a Date's **Stored as** is Ymd; `15:45:00`; `2026-10-25 15:45:00` | the stored value, or the field's **Print format** (PHP date format, e.g. `F j, Y`) in the site timezone |
-| Message | nothing: it only shows a note in the editor | nothing |
-| oEmbed | the pasted **URL** | the embed HTML, at the field's **Embed width / height** if set (or call `wp_oembed_get()` yourself) |
-| Relationship | list of `{ value, type, subtype, id }`; `type` is `post`/`term`/`user`/`comment`; `id` is a string | nothing |
-| Google Map | `{ lat, lng, zoom, address, value }`; `lat` / `lng` are floats, `zoom` an integer, `value` the string `lat,lng` | nothing |
-| Image / File | the attachment ID (or URL, per **Store as**); with **Return format: Array**, `{ id, url, filename, title, alt, caption, description, mime_type, width, height, sizes }` — `null` when empty | the image, or a link for a file |
-| Icon Picker | the icon's class(es): `dashicons-admin-home` or `fa-solid fa-house` (load the matching stylesheet if you print it yourself) | the icon, as `<span class="…" aria-hidden="true"></span>`, with its stylesheet loaded on that page |
-| Link | `{ url, title, target }`, or just the URL (field setting) | a link |
-| Post object / Page link / User / Taxonomy | ID, object, or list (field settings); Page link returns the URL | a link or name |
-| Repeater / Flexible content / Group | list of rows (a group is one row); flexible rows carry `_type` | nothing |
-
-```php
-foreach ( (array) fieldengine_get( 'related' ) as $item ) {
-	echo esc_html( get_the_title( (int) $item['id'] ) );   // cast: ids come back as strings
-}
-
-$map = fieldengine_get( 'office' );
-$lat = $map ? $map['lat'] : 0;
-```
-
-Everything Carbon Fields offers also works: `carbon_get_post_meta( $id, 'name' )`,
-`carbon_get_theme_option( 'name' )`, `carbon_get_term_meta()`, `carbon_get_user_meta()` …
-Each field panel shows the exact snippet to copy.
 
 ## Tools & Settings
 

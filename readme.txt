@@ -35,31 +35,6 @@ Everything is free: repeaters, flexible content, options pages and all 38 field 
     <?php echo esc_html( fieldengine_get( 'subtitle' ) ); ?>
     <?php fieldengine_the( 'footer_text', 'option' ); ?>
 
-= What each field returns =
-
-The function `fieldengine_get()` gives you the stored value, shaped by the field type. `fieldengine_the()` and `fieldengine_format()` instead give you a string that is safe to print. Text, textarea, select, radio, colour and range fields return a plain string. Fields whose value is not a plain string include:
-
-* **True / False:** `true` or `false`.
-* **Date, Time and Date & Time:** a string, saved as `2026-10-25`, `15:45:00` and `2026-10-25 15:45:00`. A Date field's "Stored as" setting can save `20261025` instead. `fieldengine_the()` prints the value as stored, or in the field's **Print format** (a PHP date format such as `F j, Y`) if you set one. The **Display format** is how the field looks in the editor: pick a preset, or choose Custom and type a format of your own.
-* **Message:** shows a note to editors and stores nothing, so there is no value to read.
-* **oEmbed:** the URL you pasted, not the embed code. `fieldengine_the()` prints the embed HTML at the field's **Embed width** and **Embed height** if you set them, or use `wp_oembed_get( fieldengine_get( 'video' ) )`.
-* **Relationship:** a list of rows, each with `type` (`post`, `term`, `user` or `comment`), `subtype` (the post type or taxonomy), `id` and `value`. The `id` is a string, so cast it: `(int) $row['id']`. `fieldengine_the()` prints nothing for this field.
-* **Google Map:** an array with `lat`, `lng`, `zoom` and `address`, plus `value`, the pair joined as `lat,lng` (a string). `lat` and `lng` are numbers with decimals and `zoom` is a whole number. `fieldengine_the()` prints nothing for this field.
-* **Image and File:** the attachment ID, or the URL when the field is set to store a URL. Set **Return format** to Array to get `id`, `url`, `filename`, `title`, `alt`, `caption`, `description`, `mime_type`, `width`, `height` and `sizes` (the URL of every image size, such as `sizes['medium']`). With no file chosen it returns `null`. `fieldengine_the()` prints the image, or a link for a file, either way.
-* **Icon Picker:** the icon's CSS class(es) as a string, such as `dashicons-admin-home` or `fa-solid fa-house`. `fieldengine_the()` and the `[fieldengine_field]` shortcode print the icon itself, as `<span class="fa-solid fa-house" aria-hidden="true"></span>`, and load the stylesheet that draws it (Dashicons from WordPress, or the Font Awesome Free copy in the plugin's `assets/vendor/fontawesome/` folder) on that page. If you print the class yourself from `fieldengine_get()`, load the stylesheet too, for example `wp_enqueue_style( 'dashicons' )`.
-* **Link:** an array with `url`, `title` and `target`, or only the URL when the field is set to return the URL.
-* **Post object, page link, user, taxonomy:** the ID (or an object, depending on the field's return setting). Page link returns the URL. With "multiple" on, you get a list.
-* **Repeater, flexible content, group:** a list of rows (a group is a single row). Flexible content rows carry a `_type` key.
-
-Example with a relationship field and a map field:
-
-    foreach ( (array) fieldengine_get( 'related' ) as $item ) {
-        echo esc_html( get_the_title( (int) $item['id'] ) );
-    }
-
-    $map = fieldengine_get( 'office' );
-    $lat = $map ? $map['lat'] : 0;
-
 Documentation and custom development: [suposatech.com/plugins/tfe-the-field-engine](https://www.suposatech.com/plugins/tfe-the-field-engine)
 
 == External services ==
