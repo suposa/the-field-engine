@@ -126,30 +126,11 @@ Breaking change: old tfeng function, hook, shortcode and CSS names are gone. Upd
 
 == Credits and licences ==
 
-The Field Engine is free software released under the GNU General Public License version 2 or (at your option) any
-later version. The full licence text is in `license.txt`.
+GPL version 2 or later (see `license.txt`). Bundled libraries, with their human-readable source (licence notices are kept with the bundled files):
 
-It bundles the following third-party libraries. Their licence notices are kept in the bundled files.
+* [Carbon Fields](https://github.com/htmlburger/carbon-fields) 3.6.11 by htmlburger: GPL 2.0 or later (package metadata says GPL-2.0-only)
+* [Vue](https://github.com/vuejs/core) 3.5.13: MIT
+* [SortableJS](https://github.com/SortableJS/Sortable) 1.15.7: MIT
+* [Font Awesome Free](https://github.com/FortAwesome/Font-Awesome) 6.7.2: icons CC BY 4.0, fonts SIL OFL 1.1, code MIT
 
-* **Carbon Fields** 3.6.11 by htmlburger: https://github.com/htmlburger/carbon-fields. Licence: GNU GPL version 2 or
-  later, as stated in its licence notice (`vendor/htmlburger/carbon-fields/license.txt`); its package metadata lists
-  GPL-2.0-only. Either way it is compatible with this plugin's GPL-2.0-or-later licence, and the plugin as distributed
-  can always be used under GPL version 2.
-* **Vue** 3.5.13. Copyright (c) 2018-present, Yuxi (Evan) You and Vue contributors. https://vuejs.org. Licence: MIT
-  (`assets/js/vendor/vue.LICENSE.txt`).
-* **SortableJS** 1.15.7. Copyright (c) 2019 All contributors to Sortable. https://github.com/SortableJS/Sortable.
-  Licence: MIT (`assets/js/vendor/Sortable.LICENSE.txt`).
-* **Font Awesome Free** 6.7.2 by Fonticons, Inc. https://fontawesome.com. Used for the Icon Picker. Licences: icons CC BY
-  4.0, fonts SIL OFL 1.1, code MIT (`assets/vendor/fontawesome/LICENSE.txt`). Font Awesome states that its Free licence is
-  GPL friendly. Only the stylesheet and the three web fonts the free set uses are included.
-
-The MIT licence is compatible with the GPL.
-
-= Upstream source repositories =
-
-The bundled JavaScript in `assets/js/vendor/`, the Carbon Fields assets and the Font Awesome files in `assets/vendor/fontawesome/` are built files. The icon lists in `assets/data/` are generated from Font Awesome's icon metadata and WordPress's Dashicons stylesheet. Their human-readable source is available here:
-
-* Vue: https://github.com/vuejs/core
-* SortableJS: https://github.com/SortableJS/Sortable
-* Carbon Fields: https://github.com/htmlburger/carbon-fields
-* Font Awesome: https://github.com/FortAwesome/Font-Awesome
+The icon lists in `assets/data/` are generated from Font Awesome's icon metadata and WordPress's Dashicons stylesheet.
