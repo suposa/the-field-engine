@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       TFE – The Field Engine
+ * Plugin Name:       TFE – The Field Engine: Custom Fields, Repeater & Options Page Builder
  * Plugin URI:        https://www.suposatech.com/plugins/tfe-the-field-engine
  * Description:       Build custom fields, options pages, post types and taxonomies from the WordPress admin with a drag-and-drop interface.
  * Version:           2.1.0
