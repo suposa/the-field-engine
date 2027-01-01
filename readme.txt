@@ -4,7 +4,7 @@ Tags: custom fields, field builder, options page, custom post types, repeater
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,9 @@ Values stay in the database as normal post, term, user and option meta. Deleting
 
 == Upgrade Notice ==
 
+= 2.1.1 =
+Corrects the Local JSON folder path shown under Tools & Settings, and shortens the readme.
+
 = 2.1.0 =
 Two template functions were renamed: fieldengine_the_field() is now fieldengine_the(), and fieldengine_format_field() is now fieldengine_format(). The old names no longer work, so update your theme before upgrading.
 
@@ -92,6 +95,10 @@ Readme formatting fix only.
 Breaking change: old tfeng function, hook, shortcode and CSS names are gone. Update your theme first and back up the database.
 
 == Changelog ==
+
+= 2.1.1 =
+* Fixed: Tools & Settings showed the wrong Local JSON folder path.
+* Readme: shorter description and credits, and new questions in the FAQ.
 
 = 2.1.0 =
 * New: Elementor dynamic tags (Elementor 3.5 or later). A "The Field Engine" group adds Text, URL, Number, Color, Image, File, Gallery and Date Time tags. Pick a field from a list grouped by field group, then read it from the current page, an options page or a specific post.
