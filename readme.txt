@@ -12,9 +12,7 @@ Build custom fields, options pages, post types and taxonomies visually from the 
 
 == Description ==
 
-The Field Engine lets you create field groups with a drag-and-drop builder, without writing PHP. Every group is
-registered as a real Carbon Fields container, so editors get a fast, familiar editing screen and developers can read
-values with simple template functions.
+The Field Engine lets you build custom fields, repeaters and options pages with a drag-and-drop builder, without writing PHP. Every group is registered as a real Carbon Fields container, so editors get a fast, familiar editing screen and developers can read values with simple template functions.
 
 **Powered by Carbon Fields.** The editing interface, storage and validation on posts, terms, users, comments, menu
 items, options pages and blocks come from the open source [Carbon Fields](https://carbonfields.net/) library by
